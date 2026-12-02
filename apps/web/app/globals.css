@@ -35,12 +35,19 @@
   --header-h: 72px;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   color-scheme: light;
+  /* Honeycomb texture: hairline pointy-top cells, barely above the ground colour so text stays calm. */
+  --hex-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.71' height='48.00' viewBox='0 0 27.71 48.00'%3E%3Cpath d='M0.00 -16.00 L13.86 -8.00 L13.86 8.00 L0.00 16.00 L-13.86 8.00 L-13.86 -8.00Z M27.71 -16.00 L41.57 -8.00 L41.57 8.00 L27.71 16.00 L13.86 8.00 L13.86 -8.00Z M13.86 8.00 L27.71 16.00 L27.71 32.00 L13.86 40.00 L-0.00 32.00 L0.00 16.00Z M0.00 32.00 L13.86 40.00 L13.86 56.00 L0.00 64.00 L-13.86 56.00 L-13.86 40.00Z M27.71 32.00 L41.57 40.00 L41.57 56.00 L27.71 64.00 L13.86 56.00 L13.86 40.00Z' fill='none' stroke='%236b3a12' stroke-opacity='0.09' stroke-width='1'/%3E%3C/svg%3E");
+  --hex-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27.71' height='48.00' viewBox='0 0 27.71 48.00'%3E%3Cpath d='M0.00 -16.00 L13.86 -8.00 L13.86 8.00 L0.00 16.00 L-13.86 8.00 L-13.86 -8.00Z M27.71 -16.00 L41.57 -8.00 L41.57 8.00 L27.71 16.00 L13.86 8.00 L13.86 -8.00Z M13.86 8.00 L27.71 16.00 L27.71 32.00 L13.86 40.00 L-0.00 32.00 L0.00 16.00Z M0.00 32.00 L13.86 40.00 L13.86 56.00 L0.00 64.00 L-13.86 56.00 L-13.86 40.00Z M27.71 32.00 L41.57 40.00 L41.57 56.00 L27.71 64.00 L13.86 56.00 L13.86 40.00Z' fill='none' stroke='%23e9a23b' stroke-opacity='0.075' stroke-width='1'/%3E%3C/svg%3E");
+  --hex-size: 41.57px 72.00px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 1rem); }
 body {
-  margin: 0; background: var(--wax); color: var(--ink);
+  margin: 0; color: var(--ink);
+  background-color: var(--wax);
+  background-image: radial-gradient(120% 70% at 50% 0%, transparent 30%, rgb(246 235 211 / 0.55) 100%), var(--hex-light);
+  background-size: auto, var(--hex-size);
   font: 400 var(--step-0)/1.6 var(--font-text); font-feature-settings: 'kern', 'liga';
   text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
 }
@@ -62,7 +69,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .wrap { width: min(100% - 2 * var(--gutter), 1320px); margin-inline: auto; }
 .narrow { max-width: var(--measure); }
 .section { padding-block: var(--space-6); }
-.on-dark { background: var(--comb); color: var(--on-dark); }
+.on-dark { background-color: var(--comb); background-image: radial-gradient(110% 80% at 50% 0%, rgb(233 162 59 / 0.06), transparent 60%), var(--hex-dark); background-size: auto, var(--hex-size); color: var(--on-dark); }
 .on-dark .muted { color: var(--on-dark-soft); }
 .muted { color: var(--ink-soft); }
 .lede { font-size: var(--step-1); line-height: 1.5; max-width: 38ch; }
@@ -75,7 +82,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .site-header {
   position: fixed; inset: 0 0 auto; z-index: 50; height: var(--header-h);
   display: flex; align-items: center; color: var(--on-dark);
-  background: linear-gradient(to bottom, rgb(26 18 8 / 0.92), rgb(26 18 8 / 0.72));
+  background-color: rgb(26 18 8 / 0.96);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid rgb(233 162 59 / 0.16);
 }
@@ -141,7 +148,8 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 
 /* ------------------------------------------------------------------ home: immersive scroll story */
 .experience { position: relative; background: var(--comb); color: var(--on-dark); }
-.experience-canvas { position: sticky; top: 0; height: 100svh; width: 100%; margin-bottom: -100svh; }
+.experience-track { position: absolute; inset: 0; pointer-events: none; }
+.experience-canvas { position: sticky; top: 0; height: 100svh; width: 100%; }
 .experience-canvas canvas { touch-action: pan-y; }
 .chapter { min-height: 100svh; display: flex; align-items: center; position: relative; z-index: 1; pointer-events: none; }
 .chapter .wrap > * { pointer-events: auto; }
@@ -250,7 +258,7 @@ table.data th, table.data td { padding: 0.7rem 1rem 0.7rem 0; border-bottom: 1px
 .showroom-panel li button[aria-current='true'], .showroom-panel li button:hover { color: var(--on-dark); background: rgb(233 162 59 / 0.14); }
 
 /* ------------------------------------------------------------------ footer */
-.site-footer { background: var(--comb); color: var(--on-dark-soft); padding: var(--space-5) 0 var(--space-4); }
+.site-footer { color: var(--on-dark-soft); padding: var(--space-5) 0 var(--space-4); }
 .site-footer h2 { font-family: var(--font-text); font-size: 0.95rem; font-weight: 600; color: var(--on-dark); letter-spacing: 0.02em; margin-bottom: 0.8rem; }
 .footer-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }

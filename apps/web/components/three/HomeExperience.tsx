@@ -32,9 +32,12 @@ export function HomeExperience({ locale, t, chapters }: Props) {
   }, []);
   return (
     <div className="experience on-dark" ref={root}>
+      {/* The track spans the whole story, so the sticky canvas can never outlive it (no overlap with later sections). */}
+      <div className="experience-track">
       <div className="experience-canvas">
         <div className="scene-fallback" aria-hidden="true"><img src="/renders/jar-original.webp" alt="" fetchPriority="high" width={900} height={900} /></div>
         {ready && webgl && near && started && <div style={{ position: 'absolute', inset: 0 }}><HomeScene progress={progress} tier={settings} still={reduced} active={visible} label={t.accessibleScene} /></div>}
+      </div>
       </div>
       <section className="chapter hero" aria-labelledby="hero-title">
         <div className="wrap">
