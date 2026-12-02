@@ -17,6 +17,12 @@ export function LeadForm({ kind, locale, m, withLines = false }: { kind: Kind; l
   const [status, setStatus] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const started = useRef(0); useEffect(() => { started.current = Date.now(); }, []);
+  // Prefill the subject from ?topic= (e.g. "Ask about Ginger" on Flavour Discovery).
+  useEffect(() => {
+    const x = new URLSearchParams(location.search).get('topic');
+    const el = document.getElementById('f-subject') as HTMLInputElement | null;
+    if (x && el && !el.value) el.value = x.slice(0, 120);
+  }, []);
   const key = useRef(idempotencyKey());
   const summary = useRef<HTMLDivElement>(null);
   const business = kind !== 'contact';

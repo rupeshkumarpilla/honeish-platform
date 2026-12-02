@@ -10,8 +10,9 @@ import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { Analytics } from '@/components/site/Analytics';
 
-const display = Bodoni_Moda({ subsets: ['latin'], variable: '--f-display', display: 'swap', style: ['normal', 'italic'] });
-const text = Hanken_Grotesk({ subsets: ['latin'], variable: '--f-text', display: 'swap' });
+const display = Bodoni_Moda({ subsets: ['latin'], variable: '--f-display', display: 'swap' });
+// Only the headline face is preloaded; body text renders immediately in a metric-matched fallback.
+const text = Hanken_Grotesk({ subsets: ['latin'], variable: '--f-text', display: 'swap', preload: false });
 
 export const viewport: Viewport = { themeColor: '#1a1208', width: 'device-width', initialScale: 1 };
 
@@ -39,11 +40,23 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const enabled = site.locales.map((l) => l.code);
   if (locale !== 'en' && !enabled.includes(locale)) notFound();
   const L = (p: string) => `/${locale}${p}`;
-  const items = [
-    { href: L('/story'), label: m.nav.story }, { href: L('/collection'), label: m.nav.collection },
-    { href: L('/showroom'), label: m.nav.showroom }, { href: L('/lab-reports'), label: m.nav.labReports },
-    { href: L('/journal'), label: m.nav.journal }, { href: L('/b2b'), label: m.nav.b2b },
-    { href: L('/careers'), label: m.nav.careers }, { href: L('/contact'), label: m.nav.contact },
+  const g = m.nav.groups;
+  const groups = [
+    { id: 'honey', label: g.honey.label, links: [
+      { href: L('/collection'), label: m.nav.collection, note: g.honey.links.collection },
+      { href: L('/flavours'), label: m.nav.flavours, note: g.honey.links.flavours },
+      { href: L('/showroom'), label: m.nav.showroom, note: g.honey.links.showroom },
+      { href: L('/lab-reports'), label: m.nav.labReports, note: g.honey.links.labReports }] },
+    { id: 'story', label: g.story.label, links: [
+      { href: L('/story'), label: m.nav.story, note: g.story.links.story },
+      { href: L('/journal'), label: m.nav.insights, note: g.story.links.insights },
+      { href: L('/careers'), label: m.nav.careers, note: g.story.links.careers }] },
+    { id: 'business', label: g.business.label, links: [
+      { href: L('/b2b'), label: m.nav.b2b, note: g.business.links.b2b },
+      { href: L('/enquiry'), label: m.common.requestQuote, note: g.business.links.enquiry }] },
+    { id: 'help', label: g.help.label, links: [
+      { href: L('/support'), label: m.nav.support, note: g.help.links.support },
+      { href: L('/contact'), label: m.nav.contact, note: g.help.links.contact }] },
   ];
   const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', name: 'HONEISH', url: SITE_URL, logo: `${SITE_URL}/icon.svg`,
     ...(site.contact.email ? { email: site.contact.email } : {}) };
@@ -53,7 +66,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <a className="skip-link" href="#main">{m.nav.skip}</a>
         <EnquiryProvider>
           {site.banners[0] && <div className="banner">{site.banners[0].href ? <a href={site.banners[0].href}>{site.banners[0].text}</a> : site.banners[0].text}</div>}
-          <SiteHeader locale={locale} items={items} locales={site.locales} t={{ menu: m.nav.menu, close: m.nav.close, enquiry: m.nav.enquiry, language: m.nav.language, primary: m.nav.primary }} />
+          <SiteHeader locale={locale} groups={groups} enquire={{ href: L('/enquiry'), label: m.nav.enquire }} locales={site.locales} t={{ menu: m.nav.menu, close: m.nav.close, enquiry: m.nav.enquiry, language: m.nav.language, primary: m.nav.primary }} />
           <main id="main" tabIndex={-1}>{children}</main>
           <SiteFooter locale={locale} m={m} site={site} />
         </EnquiryProvider>

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { track } from '@/lib/client';
 import type { ModelKey } from './ProductModel';
 import { SIZE_SCALE } from './ProductModel';
-import { useNearViewport, useTier } from './useTier';
+import { useDeferredStart, useNearViewport, useTier } from './useTier';
 
 const ViewerScene = dynamic(() => import('./ViewerScene'), { ssr: false });
 
@@ -19,7 +19,9 @@ export function ProductViewer({ model, flavour, size, tone, still, label, t }: P
   const [rotateBy, setRotateBy] = useState(0);
   const tracked = useRef(false);
   const interact = () => { if (!tracked.current) { tracked.current = true; track('model_interact', { model }); } };
-  const show3d = ready && webgl && near && mode === '3d';
+  const fine = typeof window !== 'undefined' && matchMedia('(pointer: fine)').matches;
+  const { started, start } = useDeferredStart(ready && fine && settings.lod === 'hero', ready, false);
+  const show3d = ready && webgl && near && started && mode === '3d';
   return (
     <figure style={{ margin: 0 }}>
       <div className="viewer" ref={box} style={{ ['--tone' as string]: tone }}
@@ -31,10 +33,10 @@ export function ProductViewer({ model, flavour, size, tone, still, label, t }: P
         {ready && webgl && (
           <div className="viewer-toolbar on-dark">
             {mode === '3d' && <>
-              <button type="button" className="icon-button" onClick={() => { interact(); setRotateBy((r) => r - 0.5 + 1e-6 * Math.random()); }} aria-label="Turn left">◀</button>
-              <button type="button" className="icon-button" onClick={() => { interact(); setRotateBy((r) => r + 0.5 + 1e-6 * Math.random()); }} aria-label="Turn right">▶</button>
+              <button type="button" className="icon-button" onClick={() => { start(); interact(); setRotateBy((r) => r - 0.5 + 1e-6 * Math.random()); }} aria-label="Turn left">◀</button>
+              <button type="button" className="icon-button" onClick={() => { start(); interact(); setRotateBy((r) => r + 0.5 + 1e-6 * Math.random()); }} aria-label="Turn right">▶</button>
             </>}
-            <button type="button" className="icon-button" aria-pressed={mode === 'still'} onClick={() => setMode(mode === '3d' ? 'still' : '3d')}>{mode === '3d' ? t.staticView : t.viewIn3d}</button>
+            <button type="button" className="icon-button" onClick={() => { if (!started) { start(); setMode('3d'); return; } setMode(mode === '3d' ? 'still' : '3d'); }}>{mode === '3d' && started ? t.staticView : t.viewIn3d}</button>
           </div>
         )}
       </div>

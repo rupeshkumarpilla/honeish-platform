@@ -19,7 +19,44 @@
     "close": "Close",
     "skip": "Skip to content",
     "language": "Language",
-    "primary": "Primary"
+    "primary": "Primary",
+    "home": "Home",
+    "flavours": "Flavour Discovery",
+    "insights": "Journal & Insights",
+    "enquire": "Enquire",
+    "groups": {
+      "honey": {
+        "label": "Honey",
+        "links": {
+          "collection": "Browse every format and size",
+          "flavours": "Five proposed flavours, side by side",
+          "showroom": "Walk the collection in 3D",
+          "labReports": "Laboratory documents and batch lookup"
+        }
+      },
+      "story": {
+        "label": "Our Story",
+        "links": {
+          "story": "What we believe and how we work",
+          "insights": "Honey knowledge, recipes and research",
+          "careers": "Work with HONEISH"
+        }
+      },
+      "business": {
+        "label": "For Business",
+        "links": {
+          "b2b": "Distributors, retail, hospitality and institutions",
+          "enquiry": "One quotation across products and quantities"
+        }
+      },
+      "help": {
+        "label": "Help",
+        "links": {
+          "support": "Answers, requests and tracking",
+          "contact": "Write to the team"
+        }
+      }
+    }
   },
   "common": {
     "concept": "Concept presentation",
@@ -97,10 +134,22 @@
     "values": {
       "title": "What guides us",
       "items": [
-        { "name": "Care", "text": "Treat honey as an ingredient worth handling well." },
-        { "name": "Candour", "text": "Separate what is confirmed from what is still in development." },
-        { "name": "Usefulness", "text": "Choose formats for how honey is really used." },
-        { "name": "Openness", "text": "Make batch information easy to find." }
+        {
+          "name": "Care",
+          "text": "Treat honey as an ingredient worth handling well."
+        },
+        {
+          "name": "Candour",
+          "text": "Separate what is confirmed from what is still in development."
+        },
+        {
+          "name": "Usefulness",
+          "text": "Choose formats for how honey is really used."
+        },
+        {
+          "name": "Openness",
+          "text": "Make batch information easy to find."
+        }
       ]
     },
     "note": "This page describes our philosophy and approach. Company history, sourcing and partnership details will be published only once confirmed."
@@ -122,7 +171,12 @@
     "related": "In the same family",
     "confirmed": "What is confirmed",
     "pending": "Still being confirmed",
-    "pendingItems": ["Final flavour name and recipe", "Ingredients and nutrition information", "Exact dimensions and final label", "Prices for your region"],
+    "pendingItems": [
+      "Final flavour name and recipe",
+      "Ingredients and nutrition information",
+      "Exact dimensions and final label",
+      "Prices for your region"
+    ],
     "batchesPublished": "{n} published batches",
     "rotateHint": "Drag to turn. Use the arrow keys when the viewer is focused.",
     "viewerLabel": "3D concept model of {name}",
@@ -193,10 +247,22 @@
     "title": "B2B & Wholesale",
     "lede": "For distributors, retailers, hospitality, institutions and gifting programmes — in India and internationally.",
     "segments": [
-      { "name": "Distributors and importers", "text": "Tell us your markets and channels." },
-      { "name": "Retail", "text": "Shelf formats from 250 g jars to 1 L." },
-      { "name": "Hospitality", "text": "Portion packs and sticks for breakfast service and room trays." },
-      { "name": "Institutions and gifting", "text": "Consistent formats for offices, events and gifts." }
+      {
+        "name": "Distributors and importers",
+        "text": "Tell us your markets and channels."
+      },
+      {
+        "name": "Retail",
+        "text": "Shelf formats from 250 g jars to 1 L."
+      },
+      {
+        "name": "Hospitality",
+        "text": "Portion packs and sticks for breakfast service and room trays."
+      },
+      {
+        "name": "Institutions and gifting",
+        "text": "Consistent formats for offices, events and gifts."
+      }
     ],
     "how": "How it works",
     "steps": [
@@ -227,7 +293,12 @@
     "unit": "Unit",
     "packaging": "Packaging preference",
     "remove": "Remove",
-    "units": { "units": "Units", "cases": "Cases", "kg": "Kilograms", "litres": "Litres" },
+    "units": {
+      "units": "Units",
+      "cases": "Cases",
+      "kg": "Kilograms",
+      "litres": "Litres"
+    },
     "success": "Thank you. Your reference is {ref}. We will reply by email.",
     "browse": "Browse the collection"
   },
@@ -302,7 +373,12 @@
     "check": "Check status",
     "reply": "Add information",
     "sendReply": "Send",
-    "status": { "open": "Open", "pending": "Awaiting your reply", "resolved": "Resolved", "closed": "Closed" },
+    "status": {
+      "open": "Open",
+      "pending": "Awaiting your reply",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
     "you": "You",
     "team": "HONEISH",
     "notFound": "No request matches that reference and code.",
@@ -328,5 +404,22 @@
     "title": "This page could not be found",
     "body": "The link may be old, or the page may have moved.",
     "home": "Go to the home page"
+  },
+  "flavours": {
+    "title": "Flavour Discovery",
+    "lede": "Five flavour directions in development. Explore how each looks across the three formats, and tell us which you would like to see first.",
+    "status": "Proposed — not yet available",
+    "statusNote": "Names, recipes and ingredients are still being finalised. Nothing on this page is a product specification.",
+    "choose": "Choose a flavour",
+    "formats": "In every format",
+    "compare": "Compare the directions",
+    "colFlavour": "Flavour",
+    "colStatus": "Status",
+    "colFormats": "Planned formats",
+    "colDetails": "Recipe and ingredients",
+    "pending": "Being finalised",
+    "ask": "Ask about {name}",
+    "seeProducts": "See {name} in the collection",
+    "showroom": "See them in the 3D showroom"
   }
 }

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/en', '/en/story', '/en/collection', '/en/collection/original-honey-glass-jars-500-g', '/en/showroom', '/en/lab-reports',
+const PAGES = ['/en', '/en/story', '/en/collection', '/en/flavours', '/en/collection/original-honey-glass-jars-500-g', '/en/showroom', '/en/lab-reports',
   '/en/journal', '/en/contact', '/en/b2b', '/en/careers', '/en/support', '/en/enquiry', '/en/legal/privacy-policy'];
 
 for (const path of PAGES) {
@@ -26,13 +26,32 @@ test('root redirects to the default locale and unknown pages 404', async ({ page
   expect(res?.status()).toBe(404);
 });
 
-test('desktop navigation stays on one line @desktop-only', async ({ page }) => {
+test('desktop navigation: four grouped menus on one line, keyboard and Escape work @desktop-only', async ({ page }) => {
   await page.goto('/en');
-  const heights = await page.locator('.nav-primary a').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
-  expect(heights.length).toBe(8);
-  expect(Math.max(...heights)).toBeLessThan(40);
-  const tops = await page.locator('.nav-primary a').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-  expect(new Set(tops).size).toBe(1);
+  const triggers = page.locator('.nav-trigger');
+  await expect(triggers).toHaveCount(4);
+  const boxes = await triggers.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), h: r.height })));
+  expect(new Set(boxes.map((b) => b.top)).size).toBe(1);
+  expect(Math.max(...boxes.map((b) => b.h))).toBeLessThan(48);
+  await page.getByRole('button', { name: 'Honey' }).click();
+  await expect(page.getByRole('link', { name: /Flavour Discovery/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#panel-honey')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Honey' })).toBeFocused();
+  await page.getByRole('button', { name: 'For Business' }).click();
+  await page.locator('#panel-business').getByRole('link', { name: /B2B & Wholesale/ }).click();
+  await expect(page).toHaveURL(/\/en\/b2b$/);
+  await expect(page.getByRole('link', { name: 'Enquire', exact: true })).toBeVisible();
+});
+
+test('legacy site URLs redirect permanently to their new pages', async ({ page }) => {
+  for (const [from, to] of [['/Website-for-testing-/products/glass-jars/original-honey/1-litre/', '/en/collection/original-honey-glass-jars-1-l'],
+    ['/Website-for-testing-/about/', '/en/story'], ['/Website-for-testing-/products/honey-sticks/ginger-honey/', '/en/collection/ginger-honey-honey-sticks']]) {
+    const res = await page.goto(from);
+    expect(res?.status()).toBe(200);
+    expect(new URL(page.url()).pathname).toBe(to);
+    expect(res?.request().redirectedFrom()).not.toBeNull(); // reached via redirect (Next trims the slash, then the legacy map; both 308)
+  }
 });
 
 test('mobile menu opens, traps background and closes with Escape', async ({ page, isMobile }) => {
@@ -47,6 +66,8 @@ test('mobile menu opens, traps background and closes with Escape', async ({ page
 
 test('3D home scene mounts a canvas with an accessible description', async ({ page }) => {
   await page.goto('/en');
+  await expect(page.locator('.scene-fallback img')).toBeVisible(); // static render first, no WebGL cost at load
+  await page.mouse.wheel(0, 200); // first interaction starts the 3D scene
   const canvas = page.locator('.experience-canvas canvas');
   await expect(canvas).toHaveCount(1, { timeout: 30_000 });
   // R3F puts role/label on the canvas wrapper, which is what assistive tech reads.
@@ -56,8 +77,9 @@ test('3D home scene mounts a canvas with an accessible description', async ({ pa
 
 test('product page: viewer has still-image fallback and enquiry basket persists', async ({ page }) => {
   await page.goto('/en/collection/ginger-honey-portion-packs');
-  await page.getByRole('button', { name: 'Still view' }).click();
-  await expect(page.locator('.viewer img')).toBeVisible();
+  await expect(page.locator('.viewer img')).toBeVisible(); // still render until 3D is requested
+  await page.getByRole('button', { name: 'Turn in 3D' }).click();
+  await expect(page.locator('.viewer canvas')).toHaveCount(1, { timeout: 30_000 });
   await page.getByRole('button', { name: 'Add to enquiry' }).click();
   await expect(page.getByRole('button', { name: 'In your enquiry' })).toBeVisible();
   await page.goto('/en/enquiry');
@@ -78,6 +100,16 @@ test('consolidated quotation request end-to-end', async ({ page }) => {
   await page.locator('#f-consent_contact').check();
   await page.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(page.getByRole('status')).toContainText(/reference is HQ-/);
+});
+
+test('flavour discovery: arrow keys switch flavours and Ask prefills the contact subject', async ({ page }) => {
+  await page.goto('/en/flavours');
+  await page.getByRole('radio', { name: 'Original' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Ginger' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByText('Proposed — not yet available').first()).toBeVisible();
+  await page.getByRole('link', { name: 'Ask about Ginger' }).click();
+  await expect(page.locator('#f-subject')).toHaveValue('Ginger');
 });
 
 test('batch lookup shows a clear message for unknown batches', async ({ page }) => {

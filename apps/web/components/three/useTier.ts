@@ -25,3 +25,33 @@ export function useNearViewport(ref: React.RefObject<Element | null>, margin = '
   }, [ref, margin]);
   return { near, visible };
 }
+
+/** Starts heavy 3D only when it won't compete with page load: after load + idle on capable devices (`auto`), otherwise on
+    the visitor's first interaction. The static render stays visible until then, so nothing is lost visually. */
+export function useDeferredStart(auto: boolean, ready: boolean, onInteraction = true) {
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    if (!ready || started) return;
+    let cancelled = false;
+    const go = () => { if (!cancelled) setStarted(true); };
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
+    if (onInteraction) events.forEach((e) => addEventListener(e, go, { once: true, passive: true }));
+    let idleId: number | undefined; let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      timer = setTimeout(() => {
+        const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+        if (ric) idleId = ric(go, { timeout: 4000 }); else go();
+      }, 1200);
+    };
+    if (auto) { if (document.readyState === 'complete') schedule(); else addEventListener('load', schedule, { once: true }); }
+    return () => {
+      cancelled = true;
+      events.forEach((e) => removeEventListener(e, go));
+      removeEventListener('load', schedule);
+      if (timer) clearTimeout(timer);
+      const cic = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+      if (idleId && cic) cic(idleId);
+    };
+  }, [auto, ready, started, onInteraction]);
+  return { started, start: () => setStarted(true) };
+}

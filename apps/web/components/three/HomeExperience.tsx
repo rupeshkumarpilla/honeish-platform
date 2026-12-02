@@ -2,8 +2,10 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
-import { useNearViewport, useTier } from './useTier';
+import { useDeferredStart, useNearViewport, useTier } from './useTier';
 import { track } from '@/lib/client';
+
+const matchMediaCoarse = () => typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
 const HomeScene = dynamic(() => import('./HomeScene'), { ssr: false });
 
@@ -16,6 +18,7 @@ export function HomeExperience({ locale, t, chapters }: Props) {
   const progress = useRef(0);
   const { ready, webgl, settings, reduced } = useTier();
   const { near, visible } = useNearViewport(root, '0px');
+  const { started } = useDeferredStart(ready && settings.lod === 'hero' && !matchMediaCoarse(), ready);
   useEffect(() => {
     const onScroll = () => {
       const el = root.current; if (!el) return;
@@ -31,7 +34,7 @@ export function HomeExperience({ locale, t, chapters }: Props) {
     <div className="experience on-dark" ref={root}>
       <div className="experience-canvas">
         <div className="scene-fallback" aria-hidden="true"><img src="/renders/jar-original.webp" alt="" fetchPriority="high" width={900} height={900} /></div>
-        {ready && webgl && near && <div style={{ position: 'absolute', inset: 0 }}><HomeScene progress={progress} tier={settings} still={reduced} active={visible} label={t.accessibleScene} /></div>}
+        {ready && webgl && near && started && <div style={{ position: 'absolute', inset: 0 }}><HomeScene progress={progress} tier={settings} still={reduced} active={visible} label={t.accessibleScene} /></div>}
       </div>
       <section className="chapter hero" aria-labelledby="hero-title">
         <div className="wrap">

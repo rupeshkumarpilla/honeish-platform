@@ -1,5 +1,10 @@
 # HONEISH — project state (resume here)
 
+> **Platform decision (owner, in chat, 2026-12-03): option B.** This Next.js monorepo becomes the HONEISH platform.
+> It replaces the live Vite site only after matching its Lighthouse scores and passing the carried-over tests. It will be
+> moved into the existing GitHub repo `rupeshkumarpilla/Website-for-testing-` on a new branch (needs approval for each
+> git operation there). The original repo's own roadmap (option A) is superseded; its session should not continue M1.
+
 _Updated 2026-12-03._ New monorepo in this folder. The previous project at `~/AI-Developer/Projects/Website-for-testing-` is untouched and serves as the backup of the old implementation (its git history, GitHub Pages deployment and assets are intact). Valuable content was migrated: 8 draft journal articles (as drafts, with sources), flavour/format catalogue (25 concept configurations), hero renders, brand logo files (`assets/brand-archive`).
 
 ## Done and verified (2026-12-03)
@@ -8,6 +13,19 @@ _Updated 2026-12-03._ New monorepo in this folder. The previous project at `~/AI
 - Web (Next.js 16): all pages incl. 6 mandatory, 3D home scroll story, product viewer, showroom, QR batch lookup, enquiry basket, support tracking, legal drafts, sitemap/robots/structured data. Admin at `/admin`. Playwright 46 e2e (desktop + mobile, axe WCAG 2.2 AA) pass; lint/typecheck/unit pass; npm audit 0; first-load JS 180 KB gz.
 - Blender: 5 concept models (.blend + GLB + lite LOD, meshopt) + 17 renders.
 - Infra: Dockerfiles (built and smoke-tested), full-stack compose, k8s kustomize (staging/production render), CI workflow (not pushed), backup/verify/restore scripts (backup + restore drill passed), gitleaks clean.
+
+## Option B progress (2026-12-03)
+- Navigation: 4 grouped menus (Honey, Our Story, For Business, Help) + one Enquire action with list count; disclosure menus with Escape/outside-click; grouped mobile menu.
+- 3D deferred: static render first; WebGL starts after load+idle on capable desktops or on first interaction; product viewer on idle or "Turn in 3D". Mobile Lighthouse: home 66→95–96, product 57→96, TBT 8.3 s→40–90 ms; accessibility 100; SEO deduction only from the intentional non-production noindex.
+- New Flavour Discovery page (/en/flavours): picker, per-format concept renders, comparison table, "Ask about" prefilled contact.
+- Old-site URLs (incl. /Website-for-testing-/ prefix) 308-redirect to new pages (unit + e2e tested).
+- Tests: 52 e2e (desktop+mobile, axe), 19 unit, API 40 mocked + 3 live; types/lint clean; home JS 181 KB gz.
+
+## Next (option B)
+1. LCP 2.7–3.1 s (simulated mobile) vs 2.5 s target: investigate render delay on the hero render and text.
+2. Move this monorepo into `rupeshkumarpilla/Website-for-testing-` on a new branch (approval per git step); tell the original repo's session its option-A roadmap is superseded.
+3. Firefox/WebKit e2e (needs approval to download Playwright browsers), visual-regression snapshots.
+4. Hosting choice for one small server (API + web + Postgres) and staging; then the release checklist.
 
 ## Waiting on the business (placeholders in place)
 Flavour names/recipes, ingredients, nutrition, dimensions, prices, SKUs/Item codes, certifications/lab reports, contact details, grievance officer, FSSAI number, legal review of drafts in Admin → Content (legal), company history/sourcing, job openings, operating countries, notification architecture, Telugu/Hindi translations, whether the new design/logo is approved, git repository choice for this folder.

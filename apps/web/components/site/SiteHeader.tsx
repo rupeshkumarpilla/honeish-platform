@@ -5,18 +5,35 @@ import { useEffect, useRef, useState } from 'react';
 import { Wordmark } from './Wordmark';
 import { useEnquiry } from './EnquiryContext';
 
-type NavItem = { href: string; label: string };
-type Props = { locale: string; items: NavItem[]; t: { menu: string; close: string; enquiry: string; language: string; primary: string }; locales: { code: string; name: string }[] };
+export type NavGroup = { id: string; label: string; links: { href: string; label: string; note: string }[] };
+type Props = { locale: string; groups: NavGroup[]; enquire: { href: string; label: string };
+  t: { menu: string; close: string; enquiry: string; language: string; primary: string }; locales: { code: string; name: string }[] };
 
-export function SiteHeader({ locale, items, t, locales }: Props) {
+/** Four grouped menus plus one enquiry action. Menus are disclosure buttons (click, Enter/Space, Escape, outside click). */
+export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const { lines } = useEnquiry();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);          // mobile menu
+  const [panel, setPanel] = useState<string | null>(null); // desktop group
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- close the menu on navigation
-  useEffect(() => setOpen(false), [pathname]);
+  const navRef = useRef<HTMLElement>(null);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- close menus on navigation
+  useEffect(() => { setOpen(false); setPanel(null); }, [pathname]);
+  useEffect(() => {
+    if (!panel) return;
+    const onDown = (e: PointerEvent) => { if (!navRef.current?.contains(e.target as Node)) setPanel(null); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const btn = navRef.current?.querySelector<HTMLButtonElement>(`[data-group="${panel}"]`);
+      setPanel(null); btn?.focus();
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
+  }, [panel]);
   useEffect(() => {
     if (!open) return;
     document.documentElement.style.overflow = 'hidden';
@@ -25,35 +42,48 @@ export function SiteHeader({ locale, items, t, locales }: Props) {
     menuRef.current?.querySelector('a')?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); toggleRef.current?.focus(); } };
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.documentElement.style.overflow = '';
-      behind.forEach((el) => { el.inert = false; });
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => { document.documentElement.style.overflow = ''; behind.forEach((el) => { el.inert = false; }); document.removeEventListener('keydown', onKey); };
   }, [open]);
+
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(href + '/');
+  const groupCurrent = (g: NavGroup) => g.links.some((l) => isCurrent(l.href));
   const switchLocale = (code: string) => {
     document.cookie = `honeish_locale=${code}; path=/; max-age=31536000; samesite=lax`;
     router.push(pathname.replace(/^\/[a-z]{2}(?=\/|$)/, `/${code}`));
   };
+  const count = lines.length;
+
   return (
     <header className="site-header on-dark">
       <div className="wrap">
         <Link href={`/${locale}`} className="brand" aria-label="HONEISH home"><Wordmark /></Link>
-        <nav className="nav-primary" aria-label={t.primary}>
-          <ul>{items.map((i) => <li key={i.href}><Link href={i.href} aria-current={isCurrent(i.href) ? 'page' : undefined}>{i.label}</Link></li>)}</ul>
+        <nav className="nav-primary" aria-label={t.primary} ref={navRef}>
+          <ul>
+            {groups.map((g) => (
+              <li key={g.id} className="nav-group">
+                <button type="button" className="nav-trigger" data-group={g.id} aria-expanded={panel === g.id} aria-controls={`panel-${g.id}`}
+                  data-current={groupCurrent(g) || undefined} onClick={() => setPanel(panel === g.id ? null : g.id)}>
+                  {g.label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+                </button>
+                <div id={`panel-${g.id}`} className="nav-panel" hidden={panel !== g.id}>
+                  <ul>{g.links.map((l) => (
+                    <li key={l.href}><Link href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}><span className="nav-link-label">{l.label}</span><span className="nav-link-note">{l.note}</span></Link></li>
+                  ))}</ul>
+                </div>
+              </li>
+            ))}
+          </ul>
         </nav>
         <div className="header-tools">
           {locales.length > 1 && (
-            <label><span className="visually-hidden">{t.language}</span>
+            <label className="locale-wrap"><span className="visually-hidden">{t.language}</span>
               <select className="locale-select" value={locale} onChange={(e) => switchLocale(e.target.value)}>
                 {locales.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
               </select>
             </label>
           )}
-          <Link className="icon-button" href={`/${locale}/enquiry`} aria-label={`${t.enquiry}: ${lines.length}`}>
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.3 12.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9Z M9 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-            <span className="badge" aria-hidden="true">{lines.length}</span>
+          <Link className="enquire-cta" href={enquire.href} aria-label={count ? `${enquire.label}, ${t.enquiry}: ${count}` : enquire.label}>
+            {enquire.label}{count > 0 && <span className="badge" aria-hidden="true">{count}</span>}
           </Link>
           <button ref={toggleRef} type="button" className="icon-button menu-toggle" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
             {open ? t.close : t.menu}
@@ -62,7 +92,14 @@ export function SiteHeader({ locale, items, t, locales }: Props) {
       </div>
       {open && (
         <div id="mobile-menu" className="mobile-menu" ref={menuRef}>
-          <nav aria-label={t.primary}><ul>{items.map((i) => <li key={i.href}><Link href={i.href} aria-current={isCurrent(i.href) ? 'page' : undefined}>{i.label}</Link></li>)}</ul></nav>
+          <nav aria-label={t.primary}>
+            {groups.map((g) => (
+              <section key={g.id} aria-labelledby={`m-${g.id}`}>
+                <h2 id={`m-${g.id}`} className="mobile-group">{g.label}</h2>
+                <ul>{g.links.map((l) => <li key={l.href}><Link href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</Link></li>)}</ul>
+              </section>
+            ))}
+          </nav>
         </div>
       )}
     </header>
