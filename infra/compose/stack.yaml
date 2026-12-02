@@ -1,0 +1,39 @@
+# Full HONEISH stack in containers (testing / staging rehearsal). Secrets come from infra/compose/stack.env (git-ignored).
+#   docker compose -f infra/compose/stack.yaml --env-file infra/compose/stack.env up -d --build
+name: honeish-stack
+x-api: &api
+  build: ../../services/api
+  env_file: stack.env
+  environment:
+    HONEISH_DATABASE_URL: postgresql+psycopg://honeish:${POSTGRES_PASSWORD}@db:5432/honeish
+  volumes: [storage:/data/storage]
+  depends_on: { db: { condition: service_healthy } }
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: honeish, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: honeish }
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U honeish"], interval: 5s, retries: 20 }
+  migrate:
+    <<: *api
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+  api:
+    <<: *api
+    depends_on: { migrate: { condition: service_completed_successfully } }
+  worker:
+    <<: *api
+    command: ["python", "-m", "app.worker"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+  web:
+    build: { context: ../../apps/web, args: { NEXT_PUBLIC_SITE_URL: "${SITE_URL}" } }
+    environment: { HONEISH_API_INTERNAL_URL: "http://api:8000", HONEISH_INDEXABLE: "${INDEXABLE:-false}" }
+    ports: ["127.0.0.1:3001:3000"]
+    depends_on: [api]
+  connector:
+    <<: *api
+    profiles: [erp]
+    command: ["python", "-m", "app.erp.connector"]
+    environment: { HONEISH_CONNECTOR_API_URL: "http://api:8000" }
+    extra_hosts: ["host.docker.internal:host-gateway"]
+volumes: { pg: {}, storage: {} }

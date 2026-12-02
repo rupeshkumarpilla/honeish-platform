@@ -1,0 +1,12 @@
+# Non-secret configuration. Secrets live in the "honeish-secrets" Secret, created from your secret manager
+# (e.g. External Secrets / SOPS / sealed-secrets) — never committed. Required keys are listed in secret.example.yaml.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: honeish-config }
+data:
+  HONEISH_ENV: production
+  HONEISH_COOKIE_SECURE: "true"
+  HONEISH_TRUSTED_PROXY_COUNT: "2"   # ingress controller + Next.js proxy
+  HONEISH_STORAGE_BACKEND: local
+  HONEISH_STORAGE_ROOT: /data/storage
+  HONEISH_API_INTERNAL_URL: http://honeish-api:8000

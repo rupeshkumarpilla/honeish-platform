@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: honeish-api, labels: { app: honeish-api } }
+spec:
+  replicas: 2
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: honeish-api } }
+  template:
+    metadata: { labels: { app: honeish-api } }
+    spec:
+      containers:
+        - name: api
+          image: honeish/api
+          ports: [{ containerPort: 8000 }]
+          envFrom: [{ configMapRef: { name: honeish-config } }, { secretRef: { name: honeish-secrets } }]
+          readinessProbe: { httpGet: { path: /v1/health/ready, port: 8000 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /v1/health/live, port: 8000 }, periodSeconds: 20 }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 768Mi } }
+          volumeMounts: [{ name: storage, mountPath: /data/storage }, { name: tmp, mountPath: /tmp }]
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] }, seccompProfile: { type: RuntimeDefault } }
+      volumes: [{ name: storage, persistentVolumeClaim: { claimName: honeish-storage } }, { name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: honeish-api }
+spec: { selector: { app: honeish-api }, ports: [{ port: 8000, targetPort: 8000 }] }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: honeish-api }
+spec: { minAvailable: 1, selector: { matchLabels: { app: honeish-api } } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: honeish-api }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: honeish-api }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics: [{ type: Resource, resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } } }]

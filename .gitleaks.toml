@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+[allowlist]
+description = "build output, local env files (git-ignored) and known non-secret identifiers"
+paths = ['''apps/web/\.next/''', '''node_modules/''', '''\.venv/''', '''services/api/\.env$''', '''data/''']
+regexes = ['''honeish_enquiry_v1''', '''abc12345-key''']

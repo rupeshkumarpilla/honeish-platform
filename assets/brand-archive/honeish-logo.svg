@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="honey-gradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9b76b"/>
+      <stop offset="1" stop-color="#b3935c"/>
+    </linearGradient>
+    <linearGradient id="honey-drip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1e8d5"/>
+      <stop offset="1" stop-color="#d9b76b"/>
+    </linearGradient>
+    <radialGradient id="bee-wax" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f9f7f0"/>
+      <stop offset="1" stop-color="#e8e0d0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Honeycomb base hexagon -->
+  <polygon points="100,15 155,50 155,110 100,145 45,110 45,50"
+           fill="url(#honey-gradient)"
+           stroke="#5d6251"
+           stroke-width="2"/>
+
+  <!-- Center honeycomb cells -->
+  <polygon points="100,35 130,50 130,85 100,100 70,85 70,50"
+           fill="rgba(255,255,255,0.3)"
+           stroke="rgba(93,98,81,0.2)"
+           stroke-width="1"/>
+
+  <!-- Honey drips -->
+  <path d="M85 120 C85 130, 95 135, 100 125 C105 135, 115 130, 115 120"
+        fill="url(#honey-drip)"
+        stroke="none"/>
+  <path d="M95 135 C95 142, 105 146, 110 138 C115 146, 125 142, 125 135"
+        fill="url(#honey-drip)"
+        stroke="none"/>
+
+  <!-- Honeycomb H letter -->
+  <g fill="#211F1A">
+    <!-- Left bar of H -->
+    <rect x="65" y="40" width="12" height="60" rx="2"/>
+    <!-- Right bar of H -->
+    <rect x="123" y="40" width="12" height="60" rx="2"/>
+    <!-- Crossbar of H -->
+    <rect x="65" y="65" width="50" height="12" rx="2"/>
+  </g>
+
+  <!-- Bee silhouette (minimal) -->
+  <g fill="#211F1A">
+    <ellipse cx="100" cy="155" rx="8" ry="5"/>
+    <circle cx="98" cy="152" r="1.5"/>
+    <circle cx="102" cy="152" r="1.5"/>
+  </g>
+</svg>

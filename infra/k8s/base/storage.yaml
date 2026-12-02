@@ -1,0 +1,5 @@
+# Media/DAM storage until object storage is enabled (HONEISH_STORAGE_BACKEND=s3). RWX so API and worker can share it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: honeish-storage }
+spec: { accessModes: [ReadWriteMany], resources: { requests: { storage: 50Gi } } }

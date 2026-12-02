@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: honeish-web }
+spec:
+  replicas: 2
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  selector: { matchLabels: { app: honeish-web } }
+  template:
+    metadata: { labels: { app: honeish-web } }
+    spec:
+      containers:
+        - name: web
+          image: honeish/web
+          ports: [{ containerPort: 3000 }]
+          env: [{ name: HONEISH_API_INTERNAL_URL, value: http://honeish-api:8000 }, { name: HONEISH_INDEXABLE, value: "false" }]
+          readinessProbe: { httpGet: { path: /robots.txt, port: 3000 }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /robots.txt, port: 3000 }, periodSeconds: 20 }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 768Mi } }
+          volumeMounts: [{ name: cache, mountPath: /app/.next/cache }, { name: tmp, mountPath: /tmp }]
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] }, seccompProfile: { type: RuntimeDefault } }
+      volumes: [{ name: cache, emptyDir: {} }, { name: tmp, emptyDir: {} }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: honeish-web }
+spec: { selector: { app: honeish-web }, ports: [{ port: 80, targetPort: 3000 }] }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: honeish-web }
+spec: { minAvailable: 1, selector: { matchLabels: { app: honeish-web } } }

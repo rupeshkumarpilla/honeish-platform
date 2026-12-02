@@ -1,0 +1,22 @@
+# dependencies & builds
+node_modules/
+.next/
+out/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+playwright-report/
+test-results/
+# runtime data and secrets (never commit)
+data/
+.env
+.env.*
+!.env.example
+*.pem
+# OS / editor
+.DS_Store
+*.blend1
+infra/compose/stack.env

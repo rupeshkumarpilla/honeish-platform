@@ -1,0 +1,15 @@
+# Run before rolling out a new API version (expand/contract migrations keep old pods working during rollout).
+apiVersion: batch/v1
+kind: Job
+metadata: { name: honeish-migrate, annotations: { argocd.argoproj.io/hook: PreSync } }
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: honeish/api
+          command: ["alembic", "upgrade", "head"]
+          envFrom: [{ configMapRef: { name: honeish-config } }, { secretRef: { name: honeish-secrets } }]
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] }, seccompProfile: { type: RuntimeDefault } }

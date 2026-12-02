@@ -1,0 +1,20 @@
+# Logical backup of the database + media to S3-compatible storage, with checksums (complements CNPG PITR).
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: honeish-backup }
+spec:
+  schedule: "15 21 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: honeish/api
+              command: ["sh", "/app/ops/backup.sh"]
+              env: [{ name: BACKUP_DIR, value: /tmp/backup }, { name: STORAGE_DIR, value: /data/storage }]
+              envFrom: [{ secretRef: { name: honeish-secrets } }, { secretRef: { name: honeish-backup-s3 } }]
+              volumeMounts: [{ name: storage, mountPath: /data/storage, readOnly: true }, { name: tmp, mountPath: /tmp }]
+          volumes: [{ name: storage, persistentVolumeClaim: { claimName: honeish-storage } }, { name: tmp, emptyDir: {} }]

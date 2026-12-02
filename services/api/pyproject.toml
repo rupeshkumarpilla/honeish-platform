@@ -1,0 +1,51 @@
+[project]
+name = "honeish-api"
+version = "2.0.0"
+description = "HONEISH platform API: website content, catalogue presentation, enquiries, CRM, support, DAM and the ERPNext sync."
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "sqlalchemy>=2.0.30,<2.1",
+  "psycopg[binary]>=3.2,<4",
+  "alembic>=1.13,<2",
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2.3,<3",
+  "email-validator>=2.1,<3",
+  "argon2-cffi>=23.1,<26",
+  "httpx>=0.27,<1",
+  "python-multipart>=0.0.18",
+  "pillow>=11",
+  "pyotp>=2.9",
+  "qrcode>=8",
+  "cryptography>=43",
+  "markdown-it-py>=3",
+]
+
+[project.optional-dependencies]
+s3 = ["boto3>=1.35"]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.0.3,<10",
+  "ruff>=0.6,<1",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["live_erp: requires the local ERPNext instance (HONEISH_ERP_LIVE_TESTS=1)"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM"]
+ignore = ["B008", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311"]

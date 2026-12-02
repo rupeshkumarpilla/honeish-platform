@@ -1,0 +1,19 @@
+# HONEISH — project state (resume here)
+
+_Updated 2026-12-03._ New monorepo in this folder. The previous project at `~/AI-Developer/Projects/Website-for-testing-` is untouched and serves as the backup of the old implementation (its git history, GitHub Pages deployment and assets are intact). Valuable content was migrated: 8 draft journal articles (as drafts, with sources), flavour/format catalogue (25 concept configurations), hero renders, brand logo files (`assets/brand-archive`).
+
+## Done and verified (2026-12-03)
+- API (FastAPI/Postgres): 45-table schema + Alembic, public/admin/connector routers, workflows, audit chain, DAM, CRM, support, careers, marketing (inactive promotions/loyalty), analytics + BI, settings with locked business switches. 40 mocked tests + 3 live ERPNext tests pass; ruff clean; `alembic check` no drift; pip-audit 0.
+- ERPNext: integration role/user created (least privilege), roles synced, connector cycle verified live; live tests create/remove HONEISH-TEST records only.
+- Web (Next.js 16): all pages incl. 6 mandatory, 3D home scroll story, product viewer, showroom, QR batch lookup, enquiry basket, support tracking, legal drafts, sitemap/robots/structured data. Admin at `/admin`. Playwright 46 e2e (desktop + mobile, axe WCAG 2.2 AA) pass; lint/typecheck/unit pass; npm audit 0; first-load JS 180 KB gz.
+- Blender: 5 concept models (.blend + GLB + lite LOD, meshopt) + 17 renders.
+- Infra: Dockerfiles (built and smoke-tested), full-stack compose, k8s kustomize (staging/production render), CI workflow (not pushed), backup/verify/restore scripts (backup + restore drill passed), gitleaks clean.
+
+## Waiting on the business (placeholders in place)
+Flavour names/recipes, ingredients, nutrition, dimensions, prices, SKUs/Item codes, certifications/lab reports, contact details, grievance officer, FSSAI number, legal review of drafts in Admin → Content (legal), company history/sourcing, job openings, operating countries, notification architecture, Telugu/Hindi translations, whether the new design/logo is approved, git repository choice for this folder.
+
+## Not built yet / next
+Search Console + competitor monitoring integrations (need accounts), visual-regression snapshots, video transcoding (no ffmpeg in images), per-locale translated UI strings, product photography pipeline once real packaging exists.
+
+## Run
+See `docs/setup.md`. Local admin: `admin@honeish.local`, password in `data/secrets/break-glass-admin.txt`.

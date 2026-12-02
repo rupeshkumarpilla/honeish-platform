@@ -1,0 +1,332 @@
+{
+  "meta": {
+    "siteName": "HONEISH",
+    "tagline": "Honey, thoughtfully brought to everyday life.",
+    "description": "HONEISH is a honey brand built around considered formats, transparent batch information and a collection of flavours in development."
+  },
+  "nav": {
+    "story": "Our Story",
+    "collection": "Collection",
+    "showroom": "Showroom",
+    "labReports": "Lab Reports",
+    "journal": "Journal",
+    "b2b": "B2B & Wholesale",
+    "contact": "Contact",
+    "careers": "Careers",
+    "support": "Support",
+    "enquiry": "Enquiry list",
+    "menu": "Menu",
+    "close": "Close",
+    "skip": "Skip to content",
+    "language": "Language",
+    "primary": "Primary"
+  },
+  "common": {
+    "concept": "Concept presentation",
+    "conceptNote": "3D models and visuals are concept presentations, not final packaging.",
+    "proposedFlavour": "Proposed flavour",
+    "notConfirmed": "Not yet confirmed",
+    "addToEnquiry": "Add to enquiry",
+    "inEnquiry": "In your enquiry",
+    "requestQuote": "Request a quotation",
+    "viewAll": "View all",
+    "readMore": "Read",
+    "loading": "Loading",
+    "error": "Something went wrong. Try again in a moment.",
+    "required": "Required",
+    "optional": "optional",
+    "send": "Send",
+    "sending": "Sending",
+    "back": "Back"
+  },
+  "home": {
+    "title": "Honey, held to the light.",
+    "intro": "A collection of honey in considered formats — from the breakfast table to the hotel tray — with every batch open to look up.",
+    "exploreCollection": "Explore the collection",
+    "enterShowroom": "Enter the showroom",
+    "chapters": [
+      {
+        "id": "light",
+        "title": "Made to be looked at closely",
+        "body": "Honey is a material you read with light: colour, clarity, the way it moves. Everything we make starts from that."
+      },
+      {
+        "id": "flavours",
+        "title": "Five flavour directions",
+        "body": "Original, ginger, lemon, cinnamon and cardamom are the directions we are developing. Names and recipes are still being finalised."
+      },
+      {
+        "id": "formats",
+        "title": "Three ways to pour",
+        "body": "Glass jars in 250 g, 500 g and 1 L. Boxes of twenty 8 g sticks with a lift-off lid. Split-open boxes of thirty 8 g portion packs."
+      },
+      {
+        "id": "trace",
+        "title": "Every box carries its batch",
+        "body": "A batch sticker in every box links to what we can show about that batch. Laboratory reports appear only once we have verified them."
+      },
+      {
+        "id": "trade",
+        "title": "For tables beyond your own",
+        "body": "Cafés, hotels, retailers and distributors can build one quotation across flavours, formats and quantities."
+      }
+    ],
+    "accessibleScene": "An animated scene of honey pouring into a glass jar, with bees circling. The same information is written on this page."
+  },
+  "story": {
+    "title": "Our Story",
+    "lede": "HONEISH begins with a simple conviction: honey deserves the same attention as any fine ingredient — in how it is chosen, how it is packed and how it is described.",
+    "sections": [
+      {
+        "title": "Considered, not complicated",
+        "body": "We are building a small collection rather than a long list. Each flavour direction and each format has to earn its place by being genuinely useful: a jar for the kitchen shelf, a stick for the bag, a portion pack for the breakfast service."
+      },
+      {
+        "title": "Say only what we can show",
+        "body": "We will not describe origins, processes or qualities we cannot evidence. Where a detail is still being confirmed, this website says so plainly. When we publish a laboratory report, it is because we have checked it against the laboratory's own document."
+      },
+      {
+        "title": "Open by the batch",
+        "body": "Every box includes a batch sticker. Its number — or its QR code — opens a page for that batch, with whatever we have verified and chosen to publish about it."
+      },
+      {
+        "title": "Made for everyday use",
+        "body": "Honey is at its best when it is easy to reach for. Our formats are designed around the moments people actually use it: stirred, drizzled, spread, packed for later."
+      }
+    ],
+    "values": {
+      "title": "What guides us",
+      "items": [
+        { "name": "Care", "text": "Treat honey as an ingredient worth handling well." },
+        { "name": "Candour", "text": "Separate what is confirmed from what is still in development." },
+        { "name": "Usefulness", "text": "Choose formats for how honey is really used." },
+        { "name": "Openness", "text": "Make batch information easy to find." }
+      ]
+    },
+    "note": "This page describes our philosophy and approach. Company history, sourcing and partnership details will be published only once confirmed."
+  },
+  "collection": {
+    "title": "The Collection",
+    "lede": "Five proposed flavours across three formats. Every piece is shown as a concept presentation while recipes and packaging are finalised.",
+    "filterFlavour": "Flavour",
+    "filterFormat": "Format",
+    "all": "All",
+    "count": "{n} products",
+    "empty": "No products match these filters.",
+    "price": "Price",
+    "priceHidden": "Request a quotation for pricing",
+    "availability": "Availability",
+    "format": "Format",
+    "size": "Size",
+    "pack": "Pack",
+    "related": "In the same family",
+    "confirmed": "What is confirmed",
+    "pending": "Still being confirmed",
+    "pendingItems": ["Final flavour name and recipe", "Ingredients and nutrition information", "Exact dimensions and final label", "Prices for your region"],
+    "batchesPublished": "{n} published batches",
+    "rotateHint": "Drag to turn. Use the arrow keys when the viewer is focused.",
+    "viewerLabel": "3D concept model of {name}",
+    "viewIn3d": "Turn in 3D",
+    "staticView": "Still view"
+  },
+  "showroom": {
+    "title": "The Showroom",
+    "lede": "Walk the collection. Choose a pedestal to bring a piece forward, or use the list beside the room.",
+    "enter": "Enter the showroom",
+    "listLabel": "Showroom pieces",
+    "controls": "Drag to look around · scroll or pinch to move closer · Tab through the list to visit each piece",
+    "quality": "Visual quality",
+    "auto": "Auto",
+    "high": "High",
+    "balanced": "Balanced",
+    "light": "Light"
+  },
+  "lab": {
+    "title": "Lab Reports & Batch Lookup",
+    "lede": "Enter the batch number from the sticker in your box, or scan its QR code.",
+    "batchLabel": "Batch number",
+    "lookup": "Look up batch",
+    "scan": "Scan QR code",
+    "stopScan": "Stop scanning",
+    "scanUnsupported": "QR scanning is not available in this browser. Type the batch number instead.",
+    "notFound": "No published batch matches that number. Check the sticker, or contact support with a photo of it.",
+    "manufactured": "Manufactured",
+    "expires": "Best before",
+    "reports": "Laboratory reports",
+    "noReports": "No laboratory report has been published for this batch yet.",
+    "inspections": "Quality inspections",
+    "laboratory": "Laboratory",
+    "reportNumber": "Report number",
+    "issued": "Issued",
+    "download": "Open the report (PDF)",
+    "parameter": "Parameter",
+    "result": "Result",
+    "unit": "Unit",
+    "method": "Method",
+    "published": "Published batches",
+    "nonePublished": "No batches have been published yet. Batch pages appear here as soon as their information is verified.",
+    "stickerNote": "Every box includes a batch sticker. It refers to HONEISH's own batch record; it does not on its own mean certification by an external authority.",
+    "status": "Status",
+    "date": "Date"
+  },
+  "journal": {
+    "title": "Journal",
+    "lede": "Notes on honey, its uses and its formats.",
+    "search": "Search the journal",
+    "allCategories": "All topics",
+    "empty": "Nothing has been published here yet.",
+    "noResults": "No articles match your search.",
+    "related": "Keep reading",
+    "sources": "Sources",
+    "published": "Published",
+    "updated": "Updated",
+    "by": "By"
+  },
+  "contact": {
+    "title": "Contact Us",
+    "lede": "Questions, feedback or a conversation about the collection — write to us and we will reply.",
+    "details": "Ways to reach us",
+    "detailsPending": "Our direct contact details are being confirmed. Please use the form; every message reaches the team.",
+    "whatsapp": "Message us on WhatsApp"
+  },
+  "b2b": {
+    "title": "B2B & Wholesale",
+    "lede": "For distributors, retailers, hospitality, institutions and gifting programmes — in India and internationally.",
+    "segments": [
+      { "name": "Distributors and importers", "text": "Tell us your markets and channels." },
+      { "name": "Retail", "text": "Shelf formats from 250 g jars to 1 L." },
+      { "name": "Hospitality", "text": "Portion packs and sticks for breakfast service and room trays." },
+      { "name": "Institutions and gifting", "text": "Consistent formats for offices, events and gifts." }
+    ],
+    "how": "How it works",
+    "steps": [
+      "Add products and quantities to your enquiry list, or describe your needs below.",
+      "We review your requirements and reply with questions or a quotation.",
+      "Terms, pricing and supply are agreed in writing."
+    ],
+    "termsNote": "Wholesale prices, minimum quantities and supply terms are agreed per enquiry. Availability in a country depends on regulatory approval there.",
+    "form": "Tell us about your business"
+  },
+  "careers": {
+    "title": "Careers",
+    "lede": "We are building a small team that cares about detail.",
+    "open": "Open roles",
+    "none": "There are no open roles right now. You can still send us your CV and we will keep it for up to 12 months.",
+    "apply": "Apply",
+    "general": "Send a general application",
+    "department": "Team",
+    "location": "Location",
+    "type": "Type",
+    "closes": "Applications close"
+  },
+  "enquiry": {
+    "title": "Your enquiry",
+    "lede": "One request for everything you are interested in. We reply with questions or a quotation.",
+    "empty": "Your enquiry list is empty. Add products from the collection, or send a general request below.",
+    "quantity": "Quantity",
+    "unit": "Unit",
+    "packaging": "Packaging preference",
+    "remove": "Remove",
+    "units": { "units": "Units", "cases": "Cases", "kg": "Kilograms", "litres": "Litres" },
+    "success": "Thank you. Your reference is {ref}. We will reply by email.",
+    "browse": "Browse the collection"
+  },
+  "form": {
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "company": "Company",
+    "businessType": "Type of business",
+    "businessTypes": {
+      "individual": "Individual",
+      "distributor": "Distributor",
+      "retailer": "Retailer",
+      "hospitality": "Hotel, café or restaurant",
+      "institution": "Institution",
+      "corporate_gifting": "Corporate gifting",
+      "importer": "Importer",
+      "other": "Other"
+    },
+    "country": "Country",
+    "city": "City",
+    "taxId": "GSTIN or tax ID",
+    "subject": "Subject",
+    "message": "Message",
+    "volumes": "Expected monthly volume",
+    "frequency": "Order frequency",
+    "privateLabel": "Interested in private label",
+    "markets": "Markets you serve",
+    "consentContact": "I agree that HONEISH may use these details to reply to this request.",
+    "consentMarketing": "Send me occasional news from HONEISH. I can unsubscribe at any time.",
+    "privacy": "How we use your information",
+    "honeypot": "Leave this field empty",
+    "errorsTitle": "Please correct the following:",
+    "invalidEmail": "Enter a valid email address.",
+    "tooShort": "Enter at least {n} characters.",
+    "submitEnquiry": "Send enquiry",
+    "submitContact": "Send message",
+    "submitB2b": "Send business enquiry",
+    "received": "Thank you. Your reference is {ref}.",
+    "rateLimited": "Too many requests from your connection. Please try again later.",
+    "cv": "CV (PDF or Word, up to 5 MB)",
+    "links": "Portfolio or profile links (https)",
+    "coverLetter": "Why HONEISH?",
+    "location": "Where you are based",
+    "consentApplication": "I agree that HONEISH may process my application and keep it for up to 12 months.",
+    "submitApplication": "Send application"
+  },
+  "support": {
+    "title": "Support",
+    "lede": "Find an answer, open a request, or check on one you have already sent.",
+    "faq": "Common questions",
+    "searchFaq": "Search questions",
+    "noFaq": "No questions match. Open a request below.",
+    "newRequest": "Open a support request",
+    "category": "Topic",
+    "categories": {
+      "general": "General",
+      "product": "Product",
+      "order": "Order",
+      "quality": "Quality concern",
+      "batch": "Batch information",
+      "wholesale": "Wholesale",
+      "privacy": "My personal data",
+      "other": "Other"
+    },
+    "batchNo": "Batch number",
+    "submit": "Open request",
+    "created": "Request {ref} is open. Keep this tracking code — it is shown only once: {code}",
+    "track": "Track a request",
+    "reference": "Reference",
+    "trackingCode": "Tracking code",
+    "check": "Check status",
+    "reply": "Add information",
+    "sendReply": "Send",
+    "status": { "open": "Open", "pending": "Awaiting your reply", "resolved": "Resolved", "closed": "Closed" },
+    "you": "You",
+    "team": "HONEISH",
+    "notFound": "No request matches that reference and code.",
+    "channels": "Other ways to reach us"
+  },
+  "footer": {
+    "newsletter": "News from HONEISH",
+    "newsletterText": "Occasional updates when something is ready to share.",
+    "subscribe": "Subscribe",
+    "subscribed": "Thank you. You are on the list.",
+    "legal": "Legal",
+    "company": "Company",
+    "explore": "Explore",
+    "rights": "© {year} HONEISH",
+    "conceptNote": "Product visuals are concept presentations. Specifications are published only when confirmed."
+  },
+  "legal": {
+    "draft": "This document is a draft awaiting professional review.",
+    "pending": "This document is being finalised and will be published here soon.",
+    "updated": "Last updated"
+  },
+  "notFound": {
+    "title": "This page could not be found",
+    "body": "The link may be old, or the page may have moved.",
+    "home": "Go to the home page"
+  }
+}

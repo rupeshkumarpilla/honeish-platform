@@ -1,0 +1,65 @@
+import type { Metadata, Viewport } from 'next';
+import { Bodoni_Moda, Hanken_Grotesk } from 'next/font/google';
+import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
+import '../globals.css';
+import { apiOr, EMPTY_SITE, SITE_URL, type Site } from '@/lib/api';
+import { getMessages, isLocale, LOCALES } from '@/lib/i18n';
+import { EnquiryProvider } from '@/components/site/EnquiryContext';
+import { SiteHeader } from '@/components/site/SiteHeader';
+import { SiteFooter } from '@/components/site/SiteFooter';
+import { Analytics } from '@/components/site/Analytics';
+
+const display = Bodoni_Moda({ subsets: ['latin'], variable: '--f-display', display: 'swap', style: ['normal', 'italic'] });
+const text = Hanken_Grotesk({ subsets: ['latin'], variable: '--f-text', display: 'swap' });
+
+export const viewport: Viewport = { themeColor: '#1a1208', width: 'device-width', initialScale: 1 };
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const m = await getMessages(locale);
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: `HONEISH — ${m.meta.tagline}`, template: '%s | HONEISH' },
+    description: m.meta.description,
+    applicationName: 'HONEISH',
+    openGraph: { siteName: 'HONEISH', type: 'website', locale },
+    alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
+  };
+}
+
+export function generateStaticParams() {
+  return [{ locale: 'en' }];
+}
+
+export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const [m, site] = await Promise.all([getMessages(locale), apiOr<Site>('/site', EMPTY_SITE, { revalidate: 120 })]);
+  const enabled = site.locales.map((l) => l.code);
+  if (locale !== 'en' && !enabled.includes(locale)) notFound();
+  const L = (p: string) => `/${locale}${p}`;
+  const items = [
+    { href: L('/story'), label: m.nav.story }, { href: L('/collection'), label: m.nav.collection },
+    { href: L('/showroom'), label: m.nav.showroom }, { href: L('/lab-reports'), label: m.nav.labReports },
+    { href: L('/journal'), label: m.nav.journal }, { href: L('/b2b'), label: m.nav.b2b },
+    { href: L('/careers'), label: m.nav.careers }, { href: L('/contact'), label: m.nav.contact },
+  ];
+  const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', name: 'HONEISH', url: SITE_URL, logo: `${SITE_URL}/icon.svg`,
+    ...(site.contact.email ? { email: site.contact.email } : {}) };
+  return (
+    <html lang={locale} dir={site.locales.find((l) => l.code === locale)?.dir ?? 'ltr'} className={`${display.variable} ${text.variable}`}>
+      <body>
+        <a className="skip-link" href="#main">{m.nav.skip}</a>
+        <EnquiryProvider>
+          {site.banners[0] && <div className="banner">{site.banners[0].href ? <a href={site.banners[0].href}>{site.banners[0].text}</a> : site.banners[0].text}</div>}
+          <SiteHeader locale={locale} items={items} locales={site.locales} t={{ menu: m.nav.menu, close: m.nav.close, enquiry: m.nav.enquiry, language: m.nav.language, primary: m.nav.primary }} />
+          <main id="main" tabIndex={-1}>{children}</main>
+          <SiteFooter locale={locale} m={m} site={site} />
+        </EnquiryProvider>
+        <Analytics />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, '\\u003c') }} />
+      </body>
+    </html>
+  );
+}

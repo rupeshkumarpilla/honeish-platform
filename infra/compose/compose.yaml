@@ -1,0 +1,19 @@
+# Local development data services. Bound to 127.0.0.1 only. Run: docker compose -f infra/compose/compose.yaml up -d
+name: honeish
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: honeish
+      POSTGRES_PASSWORD: honeish-local-dev   # local development only; production uses a managed secret
+      POSTGRES_DB: honeish
+    ports: ["127.0.0.1:5434:5432"]
+    volumes:
+      - honeish-pg:/var/lib/postgresql/data
+      - ./init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U honeish"]
+      interval: 5s
+      retries: 20
+volumes:
+  honeish-pg:

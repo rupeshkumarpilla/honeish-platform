@@ -1,0 +1,23 @@
+# PostgreSQL via the CloudNativePG operator (provider-independent): HA replicas, PITR backups to any S3-compatible store.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata: { name: honeish-db }
+spec:
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:17
+  storage: { size: 20Gi }
+  bootstrap: { initdb: { database: honeish, owner: honeish } }
+  backup:
+    retentionPolicy: 30d
+    barmanObjectStore:
+      destinationPath: s3://CHANGE-ME-backups/honeish-db
+      endpointURL: https://CHANGE-ME-s3-endpoint
+      s3Credentials:
+        accessKeyId: { name: honeish-backup-s3, key: ACCESS_KEY_ID }
+        secretAccessKey: { name: honeish-backup-s3, key: SECRET_ACCESS_KEY }
+      wal: { compression: gzip }
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata: { name: honeish-db-daily }
+spec: { schedule: "0 30 20 * * *", cluster: { name: honeish-db }, backupOwnerReference: self }
