@@ -7,7 +7,6 @@
   "nav": {
     "story": "Our Story",
     "collection": "Collection",
-    "showroom": "Showroom",
     "labReports": "Lab Reports",
     "journal": "Journal",
     "b2b": "B2B & Wholesale",
@@ -30,7 +29,6 @@
         "links": {
           "collection": "Browse every format and size",
           "flavours": "Five proposed flavours, side by side",
-          "showroom": "Walk the collection in 3D",
           "labReports": "Laboratory documents and batch lookup"
         }
       },
@@ -60,7 +58,7 @@
   },
   "common": {
     "concept": "Concept presentation",
-    "conceptNote": "3D models and visuals are concept presentations, not final packaging.",
+    "conceptNote": "Product visuals are concept renders, not final packaging.",
     "proposedFlavour": "Proposed flavour",
     "notConfirmed": "Not yet confirmed",
     "addToEnquiry": "Add to enquiry",
@@ -80,7 +78,6 @@
     "title": "Honey, held to the light.",
     "intro": "A collection of honey in considered formats — from the breakfast table to the hotel tray — with every batch open to look up.",
     "exploreCollection": "Explore the collection",
-    "enterShowroom": "Enter the showroom",
     "chapters": [
       {
         "id": "light",
@@ -108,7 +105,12 @@
         "body": "Cafés, hotels, retailers and distributors can build one quotation across flavours, formats and quantities."
       }
     ],
-    "accessibleScene": "An animated scene of honey pouring into a glass jar, with bees circling. The same information is written on this page."
+    "flavoursCta": "Discover the flavours",
+    "formatsCta": "Browse the collection",
+    "quoteCta": "Request a quotation",
+    "heroAlt": "Honey pouring into an open glass jar, with its lid and a wooden dipper beside it (concept render)",
+    "lineupAlt": "Five glass jars in a row, one for each proposed flavour (concept render)",
+    "formatsAlt": "A glass jar, a box of honey sticks with its lid lifted, and an open box of portion packs (concept render)"
   },
   "story": {
     "title": "Our Story",
@@ -178,22 +180,10 @@
       "Prices for your region"
     ],
     "batchesPublished": "{n} published batches",
-    "rotateHint": "Drag to turn. Use the arrow keys when the viewer is focused.",
-    "viewerLabel": "3D concept model of {name}",
-    "viewIn3d": "Turn in 3D",
-    "staticView": "Still view"
-  },
-  "showroom": {
-    "title": "The Showroom",
-    "lede": "Walk the collection. Choose a pedestal to bring a piece forward, or use the list beside the room.",
-    "enter": "Enter the showroom",
-    "listLabel": "Showroom pieces",
-    "controls": "Drag to look around · scroll or pinch to move closer · Tab through the list to visit each piece",
-    "quality": "Visual quality",
-    "auto": "Auto",
-    "high": "High",
-    "balanced": "Balanced",
-    "light": "Light"
+    "viewerLabel": "{name}, concept render, view {n} of {total}",
+    "turntable": "Drag, or use the arrow keys, to turn the pack.",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right"
   },
   "lab": {
     "title": "Lab Reports & Batch Lookup",
@@ -419,7 +409,6 @@
     "colDetails": "Recipe and ingredients",
     "pending": "Being finalised",
     "ask": "Ask about {name}",
-    "seeProducts": "See {name} in the collection",
-    "showroom": "See them in the 3D showroom"
+    "seeProducts": "See {name} in the collection"
   }
 }

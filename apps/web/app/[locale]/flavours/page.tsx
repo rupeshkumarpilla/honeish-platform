@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { apiOr, type Product } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { FlavourExplorer } from '@/components/flavours/FlavourExplorer';
@@ -27,7 +26,6 @@ export default async function Flavours({ params }: { params: Promise<{ locale: s
               <td>{f.approved ? '' : t.status}</td><td>{formatsFor(f.slug).join(', ')}</td><td>{t.pending}</td></tr>
           ))}</tbody>
         </table></div>
-        <p style={{ marginTop: 'var(--space-3)' }}><Link href={`/${locale}/showroom`}>{t.showroom}</Link></p>
       </section>
     </div>
   );

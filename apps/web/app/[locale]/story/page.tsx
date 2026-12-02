@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getMessages } from '@/lib/i18n';
-import { StoryScene } from '@/components/three/StoryScene';
+import { HoneyDrip } from '@/components/media/HoneyDrip';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const m = await getMessages((await params).locale);
@@ -13,11 +13,11 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
   return (
     <>
       <section className="on-dark" style={{ position: 'relative', overflow: 'hidden' }}>
-        <StoryScene label={m.home.accessibleScene} />
-        <div className="wrap page-head" style={{ position: 'relative', minHeight: '78svh', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-          <h1>{m.story.title}</h1>
-          <p className="lede muted">{m.story.lede}</p>
+        <div className="wrap page-head story-hero">
+          <div><h1>{m.story.title}</h1><p className="lede muted">{m.story.lede}</p></div>
+          <img src="/renders/site/spin/jar-original-01.webp" alt="" width={720} height={720} />
         </div>
+        <HoneyDrip className="honey-drip" />
       </section>
       <section className="wrap section">
         {m.story.sections.map((s) => (

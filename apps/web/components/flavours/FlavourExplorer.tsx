@@ -1,17 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { frameFor, type ModelKey } from '@/lib/catalogue';
 
 type Flavour = { slug: string; name: string; accent: string };
 type T = { choose: string; formats: string; status: string; ask: string; seeProducts: string };
-const FORMATS = [{ model: 'jar', label: 'Glass jar' }, { model: 'stick-tube', label: 'Honey sticks' }, { model: 'portion-box', label: 'Portion packs' }];
+const FORMATS: { model: ModelKey; label: string }[] = [{ model: 'jar', label: 'Glass jar' }, { model: 'stick-tube', label: 'Honey sticks' }, { model: 'portion-box', label: 'Portion packs' }];
 
 /** Radio-style flavour picker (arrow keys move between flavours) with each format's concept render. */
 export function FlavourExplorer({ flavours, locale, t }: { flavours: Flavour[]; locale: string; t: T }) {
   const [i, setI] = useState(0);
   const f = flavours[i];
   if (!f) return null;
-  const key = f.slug.replace('-honey', '');
   const move = (d: number) => setI((i + d + flavours.length) % flavours.length);
   return (
     <section className="flavour-explorer" style={{ ['--tone' as string]: f.accent }} aria-labelledby="fx-h">
@@ -36,7 +36,7 @@ export function FlavourExplorer({ flavours, locale, t }: { flavours: Flavour[]; 
         </div>
         <ul className="flavour-formats" aria-label={t.formats}>
           {FORMATS.map((fm) => (
-            <li key={fm.model}><img src={`/renders/${fm.model}-${key}.webp`} alt={`${f.name} honey, ${fm.label.toLowerCase()} (concept render)`} width={300} height={300} loading="lazy" decoding="async" /><span>{fm.label}</span></li>
+            <li key={fm.model}><img src={frameFor(fm.model, f.slug, 1)} alt={`${f.name} honey, ${fm.label.toLowerCase()} (concept render)`} width={300} height={300} loading="lazy" decoding="async" /><span>{fm.label}</span></li>
           ))}
         </ul>
       </div>

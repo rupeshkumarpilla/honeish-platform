@@ -16,7 +16,7 @@ export function SiteFooter({ locale, m, site }: { locale: string; m: Messages; s
           </div>
           <nav aria-labelledby="f-explore"><h2 id="f-explore">{m.footer.explore}</h2><ul>
             <li><Link href={L('/collection')}>{m.nav.collection}</Link></li>
-            <li><Link href={L('/showroom')}>{m.nav.showroom}</Link></li>
+            <li><Link href={L('/flavours')}>{m.nav.flavours}</Link></li>
             <li><Link href={L('/lab-reports')}>{m.nav.labReports}</Link></li>
             <li><Link href={L('/journal')}>{m.nav.journal}</Link></li>
           </ul></nav>

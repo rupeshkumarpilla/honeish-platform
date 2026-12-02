@@ -4,8 +4,8 @@ import { notFound } from 'next/navigation';
 import { api, ApiNotFound, SITE_URL, type Product } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { fmtMoney, interpolate } from '@/lib/format';
-import { modelFor, stillFor } from '@/lib/catalogue';
-import { ProductViewer } from '@/components/three/ProductViewer';
+import { modelFor, SIZE_SCALE, stillFor } from '@/lib/catalogue';
+import { Turntable } from '@/components/media/Turntable';
 import { AddToEnquiry } from '@/components/site/AddToEnquiry';
 import { TrackView } from '@/components/site/TrackView';
 
@@ -33,8 +33,8 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
     <>
       <TrackView name="product_view" props={{ slug: p.slug }} />
       <div className="wrap product-hero">
-        <ProductViewer model={modelFor(p)} flavour={p.flavour.slug} size={p.size_label} tone={p.flavour.accent} still={stillFor(p)}
-          label={interpolate(c.viewerLabel, { name: p.name })} t={{ rotateHint: c.rotateHint, viewIn3d: c.viewIn3d, staticView: c.staticView, concept: m.common.concept }} />
+        <Turntable model={modelFor(p)} flavour={p.flavour.slug} scale={SIZE_SCALE[p.size_label ?? ''] ?? 1} tone={p.flavour.accent}
+          label={interpolate(c.viewerLabel, { name: p.name })} t={{ turntable: c.turntable, turnLeft: c.turnLeft, turnRight: c.turnRight, concept: m.common.concept }} />
         <div>
           <p><Link href={`/${locale}/collection?format=${p.family.slug}`}>{p.family.name}</Link></p>
           <h1 style={{ fontSize: 'var(--step-4)' }}>{p.name}</h1>

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getMessages, isLocale } from './i18n';
 import { interpolate } from './format';
-import { TIERS } from './quality';
 
 describe('i18n', () => {
   it('falls back to English and keeps arrays intact', async () => {
@@ -22,8 +21,4 @@ describe('i18n', () => {
 
 describe('helpers', () => {
   it('interpolates', () => expect(interpolate('{n} products', { n: 3 })).toBe('3 products'));
-  it('light tier still renders 3D (never off)', () => {
-    expect(TIERS.light.lod).toBe('lite');
-    expect(TIERS.light.bees).toBeGreaterThan(0);
-  });
 });

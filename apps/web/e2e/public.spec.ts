@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const PAGES = ['/en', '/en/story', '/en/collection', '/en/flavours', '/en/collection/original-honey-glass-jars-500-g', '/en/showroom', '/en/lab-reports',
+const PAGES = ['/en', '/en/story', '/en/collection', '/en/flavours', '/en/collection/original-honey-glass-jars-500-g', '/en/lab-reports',
   '/en/journal', '/en/contact', '/en/b2b', '/en/careers', '/en/support', '/en/enquiry', '/en/legal/privacy-policy'];
 
 for (const path of PAGES) {
@@ -64,22 +64,24 @@ test('mobile menu opens, traps background and closes with Escape', async ({ page
   await expect(page.locator('#mobile-menu')).toHaveCount(0);
 });
 
-test('3D home scene mounts a canvas with an accessible description', async ({ page }) => {
+test('home: no WebGL, hero render loads, old showroom URL redirects', async ({ page }) => {
   await page.goto('/en');
-  await expect(page.locator('.scene-fallback img')).toBeVisible(); // static render first, no WebGL cost at load
-  await page.mouse.wheel(0, 200); // first interaction starts the 3D scene
-  const canvas = page.locator('.experience-canvas canvas');
-  await expect(canvas).toHaveCount(1, { timeout: 30_000 });
-  // R3F puts role/label on the canvas wrapper, which is what assistive tech reads.
-  await expect(page.locator('.experience-canvas [role="img"]')).toHaveAttribute('aria-label', /honey pouring/);
-  await expect(page.locator('.chapter h2')).toHaveCount(5); // every scene message is also in the HTML
+  await expect(page.locator('canvas')).toHaveCount(0);
+  const ok = await page.locator('.home-hero-art img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+  expect(ok).toBe(true);
+  await page.goto('/en/showroom');
+  await expect(page).toHaveURL(/\/en\/flavours$/);
 });
 
-test('product page: viewer has still-image fallback and enquiry basket persists', async ({ page }) => {
+test('product page: image turntable turns by button and keyboard; enquiry basket persists', async ({ page }) => {
   await page.goto('/en/collection/ginger-honey-portion-packs');
-  await expect(page.locator('.viewer img')).toBeVisible(); // still render until 3D is requested
-  await page.getByRole('button', { name: 'Turn in 3D' }).click();
-  await expect(page.locator('.viewer canvas')).toHaveCount(1, { timeout: 30_000 });
+  const view = page.locator('.turntable');
+  await expect(view).toHaveAttribute('aria-label', /view 2 of 16/);
+  await page.getByRole('button', { name: 'Turn right' }).click();
+  await expect(view).toHaveAttribute('aria-label', /view 3 of 16/);
+  await view.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(view).toHaveAttribute('aria-label', /view 2 of 16/);
   await page.getByRole('button', { name: 'Add to enquiry' }).click();
   await expect(page.getByRole('button', { name: 'In your enquiry' })).toBeVisible();
   await page.goto('/en/enquiry');

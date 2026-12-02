@@ -17,7 +17,7 @@ export function idempotencyKey(): string {
 }
 
 /** Cookie-less first-party analytics; skipped entirely when the browser asks not to be tracked. */
-type EventName = 'pageview' | 'product_view' | 'enquiry_add' | 'enquiry_submit' | 'batch_lookup' | 'showroom_enter' | 'model_interact' | 'search' | 'web_vital' | 'outbound' | 'download';
+type EventName = 'pageview' | 'product_view' | 'enquiry_add' | 'enquiry_submit' | 'batch_lookup' | 'model_interact' | 'search' | 'web_vital' | 'outbound' | 'download';
 const queue: unknown[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 export function track(name: EventName, props: Record<string, string | number | boolean> = {}) {

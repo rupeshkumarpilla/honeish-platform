@@ -7,7 +7,7 @@ type SM = { products: { slug: string; updated_at: string }[]; content: { kind: s
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const d = await apiOr<SM>('/sitemap', { products: [], content: [], jobs: [] });
   const L = 'en';
-  const statics = ['', '/story', '/collection', '/showroom', '/lab-reports', '/journal', '/contact', '/b2b', '/careers', '/support'];
+  const statics = ['', '/story', '/collection', '/flavours', '/lab-reports', '/journal', '/contact', '/b2b', '/careers', '/support'];
   const path: Record<string, string> = { article: 'journal', legal: 'legal', page: 'p', landing: 'l' };
   return [
     ...statics.map((s) => ({ url: `${SITE_URL}/${L}${s}`, changeFrequency: 'weekly' as const, priority: s === '' ? 1 : 0.7 })),

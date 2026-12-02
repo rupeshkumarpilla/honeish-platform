@@ -45,7 +45,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     { id: 'honey', label: g.honey.label, links: [
       { href: L('/collection'), label: m.nav.collection, note: g.honey.links.collection },
       { href: L('/flavours'), label: m.nav.flavours, note: g.honey.links.flavours },
-      { href: L('/showroom'), label: m.nav.showroom, note: g.honey.links.showroom },
       { href: L('/lab-reports'), label: m.nav.labReports, note: g.honey.links.labReports }] },
     { id: 'story', label: g.story.label, links: [
       { href: L('/story'), label: m.nav.story, note: g.story.links.story },
