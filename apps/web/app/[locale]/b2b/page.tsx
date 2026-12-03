@@ -1,3 +1,4 @@
+import { plain } from '@/lib/tokens';
 import type { Metadata } from 'next';
 import { getMessages } from '@/lib/i18n';
 import { LeadForm } from '@/components/forms/LeadForm';
@@ -5,14 +6,14 @@ import { Txt } from '@/components/site/Txt';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; const m = await getMessages(locale);
-  return { title: m.b2b.title, description: m.b2b.lede, alternates: { canonical: `/${locale}/b2b` } };
+  return { title: plain(m.b2b.title), description: m.b2b.lede, alternates: { canonical: `/${locale}/b2b` } };
 }
 
 export default async function B2B({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params; const m = await getMessages(locale);
   return (
     <>
-      <div className="on-dark"><div className="wrap page-head"><h1>{m.b2b.title}</h1><p className="lede muted">{m.b2b.lede}</p></div></div>
+      <div className="on-dark"><div className="wrap page-head"><h1><Txt>{m.b2b.title}</Txt></h1><p className="lede muted">{m.b2b.lede}</p></div></div>
       <section className="wrap section">
         <dl className="values" style={{ color: 'var(--ink)' }}>{m.b2b.segments.map((s) => <div key={s.name}><dt style={{ color: 'var(--propolis)' }}><Txt>{s.name}</Txt></dt><dd style={{ color: 'var(--ink-soft)' }}>{s.text}</dd></div>)}</dl>
       </section>

@@ -44,7 +44,7 @@ def test_health(client):
 
 def test_catalogue_is_concept_and_has_no_unapproved_prices(client, db):
     r = client.get("/v1/public/products").json()
-    assert r["total"] == 25
+    assert r["total"] == 30  # 5 flavours x (SnapCard, 3 jar sizes, sticks, portion packs)
     assert all(p["is_concept"] and p["prices"] == [] for p in r["items"])
     assert all(not p["flavour"]["approved"] for p in r["items"])
 

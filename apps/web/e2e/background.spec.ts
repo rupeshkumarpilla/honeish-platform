@@ -49,8 +49,9 @@ test('reduced motion: decorative layers do not move @desktop-only', async ({ bro
   await page.goto('/en');
   await page.evaluate(() => scrollTo(0, 2000));
   await page.waitForTimeout(400);
-  const t = await page.evaluate(() => [getComputedStyle(document.querySelector('.film-comb')!).transform, getComputedStyle(document.querySelector('.film-hex')!).transform]);
-  expect(t).toEqual(['none', 'none']);
+  const t = await page.evaluate(() => getComputedStyle(document.querySelector('.film-comb')!).transform);
+  expect(t).toBe('none');
+  expect(await page.locator('.film-hex').count()).toBe(0); // floating hexagons were removed after visual review
   await ctx.close();
 });
 

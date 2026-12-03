@@ -41,6 +41,11 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
 - `GET /v1/shop/session` returns the customer or null (no 401 console errors for guests); `/me` unchanged.
 - Specs: `~/.claude/design/tests/2026-12-03-empty-cart/`. Copy line "Explore the collection to find a flavour and format for you." is neutral placeholder copy for the owner to confirm.
 
+## SnapCard-led redesign (2026-12-03) — not committed
+- SnapCard is the hero product (owner facts: 12 g card that breaks in half, box of 15, tagline "Nature's Promise"; Bee Earth reference/slogans never used). Original gold artwork, procedural Blender model (`assets/3d/scripts/snapcard.py`, `assets/3d/source/snapcard.blend`, `assets/3d/export/snapcard.glb`), 166 renders.
+- Home: Taste-dealt product hero, film with break sequence + SnapCard flavours, word-highlight statement, B2B counter band (picture-develops), close section. Catalogue: SnapCard family first (5 products). Small-phone header fixed (Menu button was off-screen at 360/390).
+- Docs: `docs/HONEISH_DESIGN_DIRECTION.md`, `DESIGN_REFERENCE_RESEARCH.md`, `DESIGN_SKILL_VERIFICATION.md`, `VISUAL_QA_REPORT.md`; performance/testing/design-system updated. Tests: API 59 (+3 skipped), e2e 75 (+1 skipped), unit 19.
+
 ## Next (option B)
 1. LCP 2.7–3.1 s (simulated mobile) vs 2.5 s target: investigate render delay on the hero render and text.
 2. Move this monorepo into `rupeshkumarpilla/Website-for-testing-` on a new branch (approval per git step); tell the original repo's session its option-A roadmap is superseded.

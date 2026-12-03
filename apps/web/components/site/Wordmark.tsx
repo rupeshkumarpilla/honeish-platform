@@ -14,7 +14,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem' }}>
       <Monogram />
-      <span style={{ fontFamily: 'var(--font-display)', fontSize: '1.32rem', letterSpacing: '0.24em', fontWeight: 500, lineHeight: 1 }}>HONEISH</span>
+      <span className="wm-text" translate="no">HONEISH</span>
     </span>
   );
 }

@@ -64,16 +64,53 @@ test('mobile menu opens, traps background and closes with Escape', async ({ page
   await expect(page.locator('#mobile-menu')).toHaveCount(0);
 });
 
-test('home: scroll film plays from pre-rendered images, no WebGL; old showroom URL redirects', async ({ page }) => {
+test('home: SnapCard hero, then a scroll film from pre-rendered images (no WebGL); old showroom URL redirects', async ({ page }) => {
   await page.goto('/en');
-  const pour = page.locator('.film-pour');
-  expect(await pour.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Honey that opens with a snap.');
+  const hero = page.locator('.snap-stage img');
+  await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(page.locator('.snap-hero').getByRole('link', { name: /Explore SnapCard/ })).toHaveAttribute('href', '/en/collection?format=snapcard');
+  await expect(page.locator('.snap-hero').getByRole('link', { name: /Order for your business/ })).toHaveAttribute('href', '/en/b2b');
   expect(await page.locator('canvas').evaluateAll((cs) => cs.every((c) => !(c as HTMLCanvasElement).getContext('webgl2') && !(c as HTMLCanvasElement).getContext('webgl')))).toBe(true);
-  await expect(page.locator('.film-chapter h2')).toHaveCount(5); // every film message is also real text
-  await page.evaluate(() => scrollTo(0, innerHeight * 2.4));
+  await expect(page.locator('.film-chapter h2')).toHaveCount(6); // every film message is also real text
+  // the break sequence frames are requested once the film is near
+  await page.evaluate(() => scrollTo(0, innerHeight * 1.2));
+  await expect.poll(() => page.evaluate(() => performance.getEntriesByType('resource').filter((e) => /\/renders\/site\/snap\/snapcard-snap-\d+\.webp/.test(e.name)).length), { timeout: 15_000 }).toBeGreaterThan(20);
+  await page.evaluate(() => scrollTo(0, innerHeight * 3.6));
   await expect.poll(async () => Number(await page.locator('.film-stage').evaluate((e) => getComputedStyle(e).getPropertyValue('--p')))).toBeGreaterThan(2);
   await page.goto('/en/showroom');
   await expect(page).toHaveURL(/\/en\/flavours$/);
+});
+
+test('SnapCard: menu link, catalogue filter, product turntable, statement and counter band', async ({ page, isMobile }) => {
+  await page.goto('/en');
+  if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+  else await page.getByRole('button', { name: /Honey/ }).first().click();
+  await page.getByRole('link', { name: /SnapCard/ }).first().click();
+  await expect(page).toHaveURL(/format=snapcard/);
+  await expect(page.locator('.product-tile')).toHaveCount(5);
+  await page.locator('.product-tile a').first().click();
+  await expect(page.locator('.turntable')).toHaveAttribute('aria-label', /view 2 of 16/);
+  await expect(page.getByText('15 × 12 g snap-open portions').first()).toBeVisible();
+  await page.goto('/en');
+  const st = page.locator('.statement');
+  await st.scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, innerHeight * 0.3));
+  await expect.poll(() => page.locator('.statement span.on').count()).toBeGreaterThan(0);
+  const dev = page.locator('.counter-band img.develop');
+  await dev.scrollIntoViewIfNeeded();
+  await expect(dev).toHaveClass(/\bin\b/);
+});
+
+test('reduced motion: statement fully inked, counter image developed, hero static @desktop-only', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto('/en');
+  await page.locator('.statement').scrollIntoViewIfNeeded();
+  await expect.poll(() => page.locator('.statement span.on').count()).toBe(10);
+  await page.locator('.counter-band img').scrollIntoViewIfNeeded();
+  await expect(page.locator('.counter-band img')).toHaveClass(/\bin\b/);
+  await ctx.close();
 });
 
 test('product page: image turntable turns by button and keyboard; enquiry basket persists', async ({ page }) => {

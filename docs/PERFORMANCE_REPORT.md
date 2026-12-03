@@ -1,5 +1,19 @@
 # Performance report — 2026-12-03
 
+## After the SnapCard redesign (production build, Lighthouse mobile, 2 runs each)
+| Page | Perf | A11y | Best Pr. | SEO* | LCP | TBT | CLS | JS gz |
+|---|---|---|---|---|---|---|---|---|
+| `/en` | 94 (cold first run 79) | 100 | 100 | 66 | 3.1–3.2 s | 10 ms (cold 580) | 0.002 | 183.9 KB |
+| `/en/collection/ginger-honey-snapcard` | 95 | 100 | 100 | 69 | 2.9 s | 10 ms | 0.002 | 191.2 KB |
+| `/en/collection` | 93 | 100 | 100 | 69 | 3.2 s | 20 ms | 0.002 | 180.7 KB |
+*SEO is reduced only by the intentional `noindex` on non-production builds.
+Baseline (before, same method): home 92–94, LCP 3.2–3.3 s, JS 183.5 KB, best practices 96. No regression; best practices +4.
+New assets: hero 178 KB (desktop) / 68 KB (1200w) / 48 KB (mobile); counter 80/75 KB; break sequence 36 frames + SnapCard
+turn 48 + flavour turntables 80 (lazy, loaded just ahead of their chapter). `snapcard.glb` (510 KB, Draco) is exported for
+future use and **not** loaded by the site. LCP element on home is now the hero lead text (render delay), unchanged open item.
+
+## Earlier
+
 Production build (`next build && next start`), local machine, Lighthouse mobile defaults (simulated throttling).
 
 | Page | Perf | A11y | LCP | TBT | CLS | JS (gz) |

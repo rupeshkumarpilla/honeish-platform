@@ -44,3 +44,16 @@ Light: Deep Amber at 17 % opacity; dark: Gold at 8.5 %. See `VISUAL_MOTION_AUDIT
 Website (header, hero film, catalogue, product page, cart, checkout, account, footer, mobile menu), favicon/monogram
 (`app/icon.svg`), honey drip, 3D film glow colour, admin (sidebar, KPIs, charts, chips, alerts). Product renders are
 unchanged image assets.
+
+## SnapCard packaging (concept, 2026-12-03)
+Original artwork (`assets/3d/snapcard/labels.html` → textures → `assets/3d/scripts/snapcard.py`). Front: signature gold
+with a tone-on-tone honeycomb, bee mark (site icon), HONEISH wordmark (Bodoni) in deep green, *Nature's Promise*, a dashed
+**break line at the middle** with edge notches and "BREAK HERE", large "12 g", flavour name, deep-green foot band with a
+flavour-coloured drop. Back: deep green, gold honeycomb, "Fold at the line until it breaks, then squeeze." Box: gold front
+"HONEISH SnapCard · 15 × 12 g", deep-green sides. Rendering uses a warmer print gold (#D8981F) so it reads as #E5AD32
+under studio light. Flavour drops: original #E5AD32, ginger #C9692E, lemon #F1D66A, cinnamon #9A5A3C, cardamom #8FA36A.
+
+## Home composition (SnapCard-led)
+Ivory product hero → forest film (break sequence, SnapCard turning, five SnapCard flavours, formats, batch, trade) →
+ivory statement (word-highlight) → soft-honey counter band (B2B, picture-develops) → journal → close → deep-green footer.
+Floating decorative hexagons were removed; the honeycomb ground stays.

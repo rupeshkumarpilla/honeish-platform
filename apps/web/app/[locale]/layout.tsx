@@ -45,6 +45,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const g = m.nav.groups;
   const groups = [
     { id: 'honey', label: g.honey.label, links: [
+      { href: L('/collection?format=snapcard'), label: m.nav.snapcard, note: g.honey.links.snapcard },
       { href: L('/collection'), label: m.nav.collection, note: g.honey.links.collection },
       { href: L('/flavours'), label: m.nav.flavours, note: g.honey.links.flavours },
       { href: L('/lab-reports'), label: m.nav.labReports, note: g.honey.links.labReports }] },
