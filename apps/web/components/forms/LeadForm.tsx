@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ClientApiError, idempotencyKey, post, track } from '@/lib/client';
 import { useEnquiry, type EnquiryLine } from '../site/EnquiryContext';
 import type { Messages } from '@/lib/i18n';
+import { Txt } from '@/components/site/Txt';
 
 type Kind = 'contact' | 'quote' | 'b2b';
 type Errors = Record<string, string>;
@@ -72,7 +73,7 @@ export function LeadForm({ kind, locale, m, withLines = false }: { kind: Kind; l
     }
   }
 
-  if (status === 'done') return <div className="notice success" role="status" tabIndex={-1} ref={(el) => el?.focus()}><p style={{ margin: 0 }}>{message}</p></div>;
+  if (status === 'done') return <div className="notice success" role="status" tabIndex={-1} ref={(el) => el?.focus()}><p style={{ margin: 0 }}><Txt>{message}</Txt></p></div>;
 
   const field = (name: string, label: string, props: Record<string, unknown> = {}, opt = false) => (
     <div className="field">
@@ -90,7 +91,7 @@ export function LeadForm({ kind, locale, m, withLines = false }: { kind: Kind; l
           <ul>{Object.entries(errors).map(([k, msg]) => <li key={k}><a href={`#f-${k}`}>{(f as Record<string, unknown>)[k === 'consent_contact' ? 'consentContact' : k] as string ?? k}: {msg}</a></li>)}</ul>
         </div>
       )}
-      {withLines && (lines.length === 0 ? <p className="notice">{m.enquiry.empty} <Link href={`/${locale}/collection`}>{m.enquiry.browse}</Link></p> : (
+      {withLines && (lines.length === 0 ? <p className="notice">{m.enquiry.empty} <Link href={`/${locale}/collection`}><Txt>{m.enquiry.browse}</Txt></Link></p> : (
         <ul className="line-items" aria-label={m.enquiry.title}>
           {lines.map((l) => (
             <li className="line-item" key={l.slug}>
@@ -146,7 +147,7 @@ export function LeadForm({ kind, locale, m, withLines = false }: { kind: Kind; l
       <div className="hp" aria-hidden="true"><label htmlFor="f-website">{f.honeypot}</label><input id="f-website" name="website" tabIndex={-1} autoComplete="off" /></div>
       <div className="check">
         <input id="f-consent_contact" name="consent_contact" type="checkbox" aria-invalid={!!errors.consent_contact} aria-describedby={errors.consent_contact ? 'e-consent_contact' : undefined} />
-        <label htmlFor="f-consent_contact">{f.consentContact} <Link href={`/${locale}/legal/privacy-policy`}>{f.privacy}</Link></label>
+        <label htmlFor="f-consent_contact">{f.consentContact} <Link href={`/${locale}/legal/privacy-policy`}><Txt>{f.privacy}</Txt></Link></label>
       </div>
       {errors.consent_contact && <span className="error" id="e-consent_contact">{errors.consent_contact}</span>}
       <div className="check"><input id="f-consent_marketing" name="consent_marketing" type="checkbox" /><label htmlFor="f-consent_marketing">{f.consentMarketing}</label></div>

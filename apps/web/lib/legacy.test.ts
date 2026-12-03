@@ -22,3 +22,12 @@ describe('legacy redirects', () => {
     expect(legacyRedirect('/journal')).toBeNull();
   });
 });
+
+import { renderKey } from './catalogue';
+describe('render keys', () => {
+  it('survive slug edits', () => {
+    expect(renderKey({ slug: 'ginger-honey' })).toBe('ginger');
+    expect(renderKey({ slug: 'OG Honey', name: 'Original' })).toBe('original');
+    expect(renderKey({ slug: 'mystery', name: 'Mystery' })).toBe('original');
+  });
+});

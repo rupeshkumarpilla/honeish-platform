@@ -34,7 +34,7 @@ test('desktop navigation: four grouped menus on one line, keyboard and Escape wo
   expect(new Set(boxes.map((b) => b.top)).size).toBe(1);
   expect(Math.max(...boxes.map((b) => b.h))).toBeLessThan(48);
   await page.getByRole('button', { name: 'Honey' }).click();
-  await expect(page.getByRole('link', { name: /Flavour Discovery/ })).toBeVisible();
+  await expect(page.locator('#panel-honey').getByRole('link', { name: /Flavour Discovery/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#panel-honey')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Honey' })).toBeFocused();

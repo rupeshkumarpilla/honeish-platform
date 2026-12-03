@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/client';
+import { Txt } from '@/components/site/Txt';
 
 type T = { batchLabel: string; lookup: string; scan: string; stopScan: string; scanUnsupported: string };
 
@@ -56,8 +57,8 @@ export function BatchLookup({ locale, t, initial }: { locale: string; t: T; init
         <div className="field"><label htmlFor="batch">{t.batchLabel}</label>
           <input id="batch" name="batch" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={140} required /></div>
         <div className="actions" style={{ marginTop: 0 }}>
-          <button className="button">{t.lookup}</button>
-          <button type="button" className="button secondary" onClick={scanning ? stop : start} aria-pressed={scanning}>{scanning ? t.stopScan : t.scan}</button>
+          <button className="button"><Txt>{t.lookup}</Txt></button>
+          <button type="button" className="button secondary" onClick={scanning ? stop : start} aria-pressed={scanning}><Txt>{scanning ? t.stopScan : t.scan}</Txt></button>
         </div>
       </form>
       {note && <p role="status" className="notice" style={{ marginTop: '1rem' }}>{note}</p>}

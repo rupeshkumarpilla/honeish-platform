@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import type { Messages } from '@/lib/i18n';
+import { Txt } from '@/components/site/Txt';
 
 const MAX = 5 * 1024 * 1024;
 
@@ -22,7 +23,7 @@ export function ApplicationForm({ opening, locale, m }: { opening?: string; loca
     if (res?.ok) { setMsg(f.received.replace('{ref}', body.reference)); setState('done'); }
     else { setMsg(res?.status === 429 ? f.rateLimited : body?.error?.message ?? m.common.error); setState('error'); }
   }
-  if (state === 'done') return <p className="notice success" role="status">{msg}</p>;
+  if (state === 'done') return <p className="notice success" role="status"><Txt>{msg}</Txt></p>;
   return (
     <form className="form" onSubmit={submit} encType="multipart/form-data">
       <div className="form-row">
@@ -37,7 +38,7 @@ export function ApplicationForm({ opening, locale, m }: { opening?: string; loca
       <div className="field"><label htmlFor="a-links">{f.links} <span className="hint">({m.common.optional})</span></label><input id="a-links" name="links" maxLength={1000} /></div>
       <div className="field"><label htmlFor="a-cover">{f.coverLetter} <span className="hint">({m.common.optional})</span></label><textarea id="a-cover" name="cover_letter" maxLength={6000} /></div>
       <div className="hp" aria-hidden="true"><label htmlFor="a-website">{f.honeypot}</label><input id="a-website" name="website" tabIndex={-1} autoComplete="off" /></div>
-      <div className="check"><input id="a-consent" name="consent_processing" type="checkbox" required /><label htmlFor="a-consent">{f.consentApplication} <Link href={`/${locale}/legal/privacy-policy`}>{f.privacy}</Link></label></div>
+      <div className="check"><input id="a-consent" name="consent_processing" type="checkbox" required /><label htmlFor="a-consent">{f.consentApplication} <Link href={`/${locale}/legal/privacy-policy`}><Txt>{f.privacy}</Txt></Link></label></div>
       {state === 'error' && <p className="notice error" role="alert">{msg}</p>}
       <div><button className="button" disabled={state === 'busy'}>{state === 'busy' ? m.common.sending : f.submitApplication}</button></div>
     </form>

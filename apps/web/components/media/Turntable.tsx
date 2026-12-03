@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { frameFor, TURN_FRAMES, type ModelKey } from '@/lib/catalogue';
 
-type Props = { model: ModelKey; flavour: string; scale: number; tone: string; label: string;
+type Props = { model: ModelKey; /** render key, see renderKey() */ flavour: string; scale: number; tone: string; label: string;
   t: { turntable: string; turnLeft: string; turnRight: string; concept: string } };
 
 /** 360° packaging view made of pre-rendered photos: drag, swipe, arrow keys or buttons. No WebGL. Frames beyond the

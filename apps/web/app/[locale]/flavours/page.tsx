@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import { apiOr, type Product } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { FlavourExplorer } from '@/components/flavours/FlavourExplorer';
+import { Txt } from '@/components/site/Txt';
+import { plain } from '@/lib/emoji';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; const m = await getMessages(locale);
-  return { title: m.flavours.title, description: m.flavours.lede, alternates: { canonical: `/${locale}/flavours` } };
+  return { title: plain(m.flavours.title), description: m.flavours.lede, alternates: { canonical: `/${locale}/flavours` } };
 }
 
 export default async function Flavours({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,10 +17,10 @@ export default async function Flavours({ params }: { params: Promise<{ locale: s
   const formatsFor = (slug: string) => [...new Set(items.filter((p) => p.flavour.slug === slug).map((p) => p.family.name))];
   return (
     <div className="wrap">
-      <header className="page-head"><h1>{t.title}</h1><p className="lede muted">{t.lede}</p><p className="muted" style={{ fontSize: 'var(--step--1)', maxWidth: '60ch' }}>{t.statusNote}</p></header>
+      <header className="page-head"><h1><Txt>{t.title}</Txt></h1><p className="lede muted">{t.lede}</p><p className="muted" style={{ fontSize: 'var(--step--1)', maxWidth: '60ch' }}>{t.statusNote}</p></header>
       <FlavourExplorer flavours={flavours} locale={locale} t={t} />
       <section className="section" aria-labelledby="cmp">
-        <h2 id="cmp" style={{ fontSize: 'var(--step-3)' }}>{t.compare}</h2>
+        <h2 id="cmp" style={{ fontSize: 'var(--step-3)' }}><Txt>{t.compare}</Txt></h2>
         <div className="table-wrap"><table className="data">
           <thead><tr><th scope="col">{t.colFlavour}</th><th scope="col">{t.colStatus}</th><th scope="col">{t.colFormats}</th><th scope="col">{t.colDetails}</th></tr></thead>
           <tbody>{flavours.map((f) => (

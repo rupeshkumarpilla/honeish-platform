@@ -5,6 +5,7 @@ import { getMessages } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
 import { Markdown } from '@/components/site/Markdown';
 import { ApplicationForm } from '@/components/forms/ApplicationForm';
+import { Txt } from '@/components/site/Txt';
 
 async function load(slug: string) { try { return await api<Job>(`/jobs/${encodeURIComponent(slug)}`); } catch (e) { if (e instanceof ApiNotFound) notFound(); throw e; } }
 
@@ -21,11 +22,11 @@ export default async function JobPage({ params }: { params: Promise<{ locale: st
   return (
     <div className="wrap">
       <header className="page-head"><h1 style={{ fontSize: 'var(--step-4)' }}>{j.title}</h1>
-        <dl className="spec">{j.department && <><dt>{m.careers.department}</dt><dd>{j.department}</dd></>}{j.location && <><dt>{m.careers.location}</dt><dd>{j.location}</dd></>}
-          {j.employment_type && <><dt>{m.careers.type}</dt><dd>{j.employment_type}</dd></>}{j.compensation && <><dt>Compensation</dt><dd>{j.compensation}</dd></>}
-          {j.closes_on && <><dt>{m.careers.closes}</dt><dd>{fmtDate(j.closes_on, locale)}</dd></>}</dl></header>
+        <dl className="spec">{j.department && <><dt><Txt>{m.careers.department}</Txt></dt><dd>{j.department}</dd></>}{j.location && <><dt><Txt>{m.careers.location}</Txt></dt><dd>{j.location}</dd></>}
+          {j.employment_type && <><dt><Txt>{m.careers.type}</Txt></dt><dd>{j.employment_type}</dd></>}{j.compensation && <><dt>Compensation</dt><dd>{j.compensation}</dd></>}
+          {j.closes_on && <><dt><Txt>{m.careers.closes}</Txt></dt><dd>{fmtDate(j.closes_on, locale)}</dd></>}</dl></header>
       <div className="prose"><Markdown>{j.description ?? ''}</Markdown><Markdown>{j.requirements ?? ''}</Markdown></div>
-      <section className="section" aria-labelledby="apply"><h2 id="apply" style={{ fontSize: 'var(--step-3)' }}>{m.careers.apply}</h2><ApplicationForm opening={j.slug} locale={locale} m={m} /></section>
+      <section className="section" aria-labelledby="apply"><h2 id="apply" style={{ fontSize: 'var(--step-3)' }}><Txt>{m.careers.apply}</Txt></h2><ApplicationForm opening={j.slug} locale={locale} m={m} /></section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     </div>
   );

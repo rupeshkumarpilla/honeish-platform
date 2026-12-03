@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import '../globals.css';
 import { apiOr, EMPTY_SITE, SITE_URL, type Site } from '@/lib/api';
 import { getMessages, isLocale, LOCALES } from '@/lib/i18n';
+import { plain } from '@/lib/emoji';
 import { EnquiryProvider } from '@/components/site/EnquiryContext';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const m = await getMessages(locale);
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: `HONEISH — ${m.meta.tagline}`, template: '%s | HONEISH' },
+    title: { default: `HONEISH — ${plain(m.meta.tagline)}`, template: '%s | HONEISH' },
     description: m.meta.description,
     applicationName: 'HONEISH',
     openGraph: { siteName: 'HONEISH', type: 'website', locale },

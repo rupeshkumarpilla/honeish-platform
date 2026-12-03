@@ -4,10 +4,12 @@ import { apiOr, type Product } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { interpolate } from '@/lib/format';
 import { stillFor } from '@/lib/catalogue';
+import { Txt } from '@/components/site/Txt';
+import { FLAVOUR_EMOJI, FORMAT_EMOJI, plain } from '@/lib/emoji';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; const m = await getMessages(locale);
-  return { title: m.collection.title, description: m.collection.lede, alternates: { canonical: `/${locale}/collection` } };
+  return { title: plain(m.collection.title), description: m.collection.lede, alternates: { canonical: `/${locale}/collection` } };
 }
 
 export default async function Collection({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ flavour?: string; format?: string }> }) {
@@ -24,23 +26,23 @@ export default async function Collection({ params, searchParams }: { params: Pro
   const ld = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `/${locale}/collection/${p.slug}`, name: p.name })) };
   return (
     <div className="wrap">
-      <header className="page-head"><h1>{m.collection.title}</h1><p className="lede muted">{m.collection.lede}</p></header>
+      <header className="page-head"><h1><Txt>{m.collection.title}</Txt></h1><p className="lede muted">{m.collection.lede}</p></header>
       <div className="filters" role="group" aria-label="Filters">
         <div><p id="f-flav" style={{ fontWeight: 600, marginBottom: '0.5rem' }}>{m.collection.filterFlavour}</p>
           <div className="chips" aria-labelledby="f-flav">
-            <Link className="chip" href={href('flavour')} aria-current={!sp.flavour ? 'true' : undefined}>{m.collection.all}</Link>
-            {flavours.map((f) => <Link key={f.slug} className="chip" href={href('flavour', f.slug)} aria-current={sp.flavour === f.slug ? 'true' : undefined}><span className="swatch" style={{ background: f.accent }} />{f.name}</Link>)}
+            <Link className="chip" href={href('flavour')} aria-current={!sp.flavour ? 'true' : undefined}><Txt>{m.collection.all}</Txt></Link>
+            {flavours.map((f) => <Link key={f.slug} className="chip" href={href('flavour', f.slug)} aria-current={sp.flavour === f.slug ? 'true' : undefined}><span className="emoji" aria-hidden="true">{FLAVOUR_EMOJI[f.slug]}</span><Txt>{f.name}</Txt></Link>)}
           </div></div>
         <div><p id="f-fmt" style={{ fontWeight: 600, marginBottom: '0.5rem' }}>{m.collection.filterFormat}</p>
           <div className="chips" aria-labelledby="f-fmt">
-            <Link className="chip" href={href('format')} aria-current={!sp.format ? 'true' : undefined}>{m.collection.all}</Link>
-            {families.map((f) => <Link key={f.slug} className="chip" href={href('format', f.slug)} aria-current={sp.format === f.slug ? 'true' : undefined}>{f.name}</Link>)}
+            <Link className="chip" href={href('format')} aria-current={!sp.format ? 'true' : undefined}><Txt>{m.collection.all}</Txt></Link>
+            {families.map((f) => <Link key={f.slug} className="chip" href={href('format', f.slug)} aria-current={sp.format === f.slug ? 'true' : undefined}><span className="emoji" aria-hidden="true">{FORMAT_EMOJI[f.slug]}</span><Txt>{f.name}</Txt></Link>)}
           </div></div>
       </div>
       <p role="status" className="muted">{interpolate(m.collection.count, { n: items.length })}</p>
       {items.length === 0 ? <p>{m.collection.empty}</p> : families.filter((f) => items.some((p) => p.family.slug === f.slug)).map((f) => (
         <section className="family-group" key={f.slug} aria-labelledby={`fam-${f.slug}`}>
-          <h2 id={`fam-${f.slug}`}>{f.name}</h2>
+          <h2 id={`fam-${f.slug}`}><Txt>{f.name}</Txt></h2>
           {f.format_note && <p className="muted">{f.format_note}</p>}
           <ul className="product-grid" style={{ listStyle: 'none', padding: 0 }}>
             {items.filter((p) => p.family.slug === f.slug).map((p) => (

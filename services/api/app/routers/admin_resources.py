@@ -1,6 +1,7 @@
 """Generic, capability-checked CRUD for website-owned records. Every write is validated against the column type,
 restricted to an allow-list of editable fields, and written to the audit trail. ERP-owned fields are read-only."""
 
+import re
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -515,12 +516,18 @@ def coerce(col, value):
     return value
 
 
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
 def apply(obj, res: Resource, data: dict) -> dict:
     errors, applied = [], {}
     cols = obj.__table__.columns
     for key, value in data.items():
         if key not in res.editable:
             errors.append({"field": key, "message": "not editable"})
+            continue
+        if key == "slug" and value is not None and not SLUG_RE.fullmatch(str(value)):
+            errors.append({"field": key, "message": "use lowercase letters, numbers and hyphens (e.g. ginger-honey)"})
             continue
         try:
             applied[key] = coerce(cols[key], value)

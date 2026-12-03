@@ -32,7 +32,7 @@ function Line({ series, label }: { series: { date: string; value: number }[]; la
 // ------------------------------------------------------------------ dashboard
 export function Dashboard({ session }: { session: Session }) {
   const [d, , e] = useLoad<{ cards: { key: string; label: string; value: number }[]; sync?: { cursors: Row[]; outbox: Record<string, number>; conflicts_open: number }; security_open?: number }>('/dashboard');
-  return (<section><div className="topbar"><h1>Good to see you, {session.user.name.split(' ')[0]}</h1></div><Err e={e} />
+  return (<section><div className="topbar"><h1>Good to see you, {session.user.name.split(' ')[0]} <span className="emoji" aria-hidden="true">👋</span></h1></div><Err e={e} />
     <div className="cards">{d?.cards.map((c) => <div className="card" key={c.key}><div>{c.label}</div><div className="v">{c.value}</div></div>)}</div>
     {d?.security_open ? <p className="notice bad">{d.security_open} open medium/high security events. Review them under Security.</p> : null}
     {d?.sync && <div className="panel"><h2>ERPNext synchronisation</h2>

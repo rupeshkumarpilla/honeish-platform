@@ -5,6 +5,7 @@ import { api, ApiNotFound, SITE_URL, type ContentItem } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
 import { Markdown } from '@/components/site/Markdown';
+import { Txt } from '@/components/site/Txt';
 
 async function load(slug: string, locale: string) {
   try { return await api<ContentItem>(`/content/article/${encodeURIComponent(slug)}?locale=${locale}`); }
@@ -35,9 +36,9 @@ export default async function Article({ params }: { params: Promise<{ locale: st
       </header>
       {a.cover_url && <img src={a.cover_url} alt="" style={{ borderRadius: 22, marginBottom: 'var(--space-4)' }} />}
       <div className="prose"><Markdown>{a.body ?? ''}</Markdown>
-        {a.data?.sources?.length ? <><h2>{m.journal.sources}</h2><ul>{a.data.sources.map((s) => <li key={s.url}><a href={s.url} rel="noopener noreferrer" target="_blank">{s.title}</a></li>)}</ul></> : null}
+        {a.data?.sources?.length ? <><h2><Txt>{m.journal.sources}</Txt></h2><ul>{a.data.sources.map((s) => <li key={s.url}><a href={s.url} rel="noopener noreferrer" target="_blank">{s.title}</a></li>)}</ul></> : null}
       </div>
-      {a.related && a.related.length > 0 && <section className="section" aria-labelledby="rel"><h2 id="rel" style={{ fontSize: 'var(--step-3)' }}>{m.journal.related}</h2>
+      {a.related && a.related.length > 0 && <section className="section" aria-labelledby="rel"><h2 id="rel" style={{ fontSize: 'var(--step-3)' }}><Txt>{m.journal.related}</Txt></h2>
         <div className="article-list">{a.related.map((r) => <article key={r.id} className="article-card"><h3><Link href={`/${locale}/journal/${r.slug}`}>{r.title}</Link></h3><p className="muted">{r.excerpt}</p></article>)}</div></section>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     </article>

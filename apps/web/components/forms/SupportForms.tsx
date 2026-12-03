@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ClientApiError, idempotencyKey, post } from '@/lib/client';
 import type { Messages } from '@/lib/i18n';
+import { Txt } from '@/components/site/Txt';
 
 export function TicketForm({ m, batch }: { m: Messages; batch?: string }) {
   const s = m.support; const f = m.form;
@@ -21,7 +22,7 @@ export function TicketForm({ m, batch }: { m: Messages; batch?: string }) {
       setMsg((err instanceof ClientApiError && err.status === 429 ? f.rateLimited : (err as Error).message) + (d ? ` (${d})` : '')); setState('error');
     }
   }
-  if (state === 'done') return <div className="notice success" role="status"><p style={{ margin: 0 }}>{msg}</p></div>;
+  if (state === 'done') return <div className="notice success" role="status"><p style={{ margin: 0 }}><Txt>{msg}</Txt></p></div>;
   return (
     <form className="form" onSubmit={submit}>
       <div className="form-row">
@@ -64,7 +65,7 @@ export function TrackForm({ m }: { m: Messages }) {
           <div className="field"><label htmlFor="tr-ref">{s.reference}</label><input id="tr-ref" required maxLength={20} autoCapitalize="characters" value={creds.reference} onChange={(e) => setCreds({ ...creds, reference: e.target.value })} /></div>
           <div className="field"><label htmlFor="tr-code">{s.trackingCode}</label><input id="tr-code" required maxLength={40} autoComplete="off" value={creds.tracking_code} onChange={(e) => setCreds({ ...creds, tracking_code: e.target.value })} /></div>
         </div>
-        <div><button className="button secondary" disabled={busy}>{s.check}</button></div>
+        <div><button className="button secondary" disabled={busy}><Txt>{s.check}</Txt></button></div>
       </form>
       <div aria-live="polite">
         {err && <p className="notice error" style={{ marginTop: '1rem' }}>{err}</p>}
@@ -78,7 +79,7 @@ export function TrackForm({ m }: { m: Messages }) {
                 <p style={{ whiteSpace: 'pre-wrap', margin: '0.4rem 0 0' }}>{x.body}</p></li>))}</ol>
             {thread.status !== 'closed' && <form className="form" onSubmit={(e) => { e.preventDefault(); const t = (e.currentTarget.elements.namedItem('reply') as HTMLTextAreaElement); load(t.value).then(() => { t.value = ''; }); }}>
               <div className="field"><label htmlFor="tr-reply">{s.reply}</label><textarea id="tr-reply" name="reply" required minLength={2} maxLength={5000} /></div>
-              <div><button className="button" disabled={busy}>{s.sendReply}</button></div>
+              <div><button className="button" disabled={busy}><Txt>{s.sendReply}</Txt></button></div>
             </form>}
           </section>
         )}

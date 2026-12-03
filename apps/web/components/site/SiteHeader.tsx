@@ -4,6 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Wordmark } from './Wordmark';
 import { useEnquiry } from './EnquiryContext';
+import { plain } from '@/lib/emoji';
+import { Txt } from '@/components/site/Txt';
 
 export type NavGroup = { id: string; label: string; links: { href: string; label: string; note: string }[] };
 type Props = { locale: string; groups: NavGroup[]; enquire: { href: string; label: string };
@@ -63,7 +65,7 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
               <li key={g.id} className="nav-group">
                 <button type="button" className="nav-trigger" data-group={g.id} aria-expanded={panel === g.id} aria-controls={`panel-${g.id}`}
                   data-current={groupCurrent(g) || undefined} onClick={() => setPanel(panel === g.id ? null : g.id)}>
-                  {g.label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+                  <Txt>{g.label}</Txt><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
                 </button>
                 <div id={`panel-${g.id}`} className="nav-panel" hidden={panel !== g.id}>
                   <ul>{g.links.map((l) => (
@@ -82,8 +84,8 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
               </select>
             </label>
           )}
-          <Link className="enquire-cta" href={enquire.href} aria-label={count ? `${enquire.label}, ${t.enquiry}: ${count}` : enquire.label}>
-            {enquire.label}{count > 0 && <span className="badge" aria-hidden="true">{count}</span>}
+          <Link className="enquire-cta" href={enquire.href} aria-label={count ? `${plain(enquire.label)}, ${t.enquiry}: ${count}` : plain(enquire.label)}>
+            <Txt>{enquire.label}</Txt>{count > 0 && <span className="badge" aria-hidden="true">{count}</span>}
           </Link>
           <button ref={toggleRef} type="button" className="icon-button menu-toggle" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
             {open ? t.close : t.menu}
@@ -95,8 +97,8 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
           <nav aria-label={t.primary}>
             {groups.map((g) => (
               <section key={g.id} aria-labelledby={`m-${g.id}`}>
-                <h2 id={`m-${g.id}`} className="mobile-group">{g.label}</h2>
-                <ul>{g.links.map((l) => <li key={l.href}><Link href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</Link></li>)}</ul>
+                <h2 id={`m-${g.id}`} className="mobile-group"><Txt>{g.label}</Txt></h2>
+                <ul>{g.links.map((l) => <li key={l.href}><Link href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}><Txt>{l.label}</Txt></Link></li>)}</ul>
               </section>
             ))}
           </nav>

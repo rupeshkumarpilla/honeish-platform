@@ -1,7 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { frameFor, type ModelKey } from '@/lib/catalogue';
+import { frameFor, renderKey, type ModelKey } from '@/lib/catalogue';
+import { FLAVOUR_EMOJI } from '@/lib/emoji';
+import { Txt } from '@/components/site/Txt';
 
 type Flavour = { slug: string; name: string; accent: string };
 type T = { choose: string; formats: string; status: string; ask: string; seeProducts: string };
@@ -15,20 +17,20 @@ export function FlavourExplorer({ flavours, locale, t }: { flavours: Flavour[]; 
   const move = (d: number) => setI((i + d + flavours.length) % flavours.length);
   return (
     <section className="flavour-explorer" style={{ ['--tone' as string]: f.accent }} aria-labelledby="fx-h">
-      <h2 id="fx-h" className="visually-hidden">{t.choose}</h2>
+      <h2 id="fx-h" className="visually-hidden"><Txt>{t.choose}</Txt></h2>
       <div role="radiogroup" aria-label={t.choose} className="chips flavour-picker"
         onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(-1); } }}>
         {flavours.map((x, n) => (
           <button key={x.slug} type="button" role="radio" aria-checked={n === i} tabIndex={n === i ? 0 : -1} className="chip" data-selected={n === i || undefined}
             ref={(el) => { if (el && n === i && document.activeElement?.closest('.flavour-picker')) el.focus(); }} onClick={() => setI(n)}>
-            <span className="swatch" style={{ background: x.accent }} />{x.name}
+            <span className="emoji" aria-hidden="true">{FLAVOUR_EMOJI[x.slug]}</span>{x.name}
           </button>
         ))}
       </div>
       <div className="flavour-stage on-dark" aria-live="polite">
         <div className="flavour-copy">
           <p className="concept-flag">{t.status}</p>
-          <h3>{f.name}</h3>
+          <h3>{f.name} <span className="emoji" aria-hidden="true">{FLAVOUR_EMOJI[f.slug]}</span></h3>
           <div className="actions">
             <Link className="button" href={`/${locale}/contact?topic=${encodeURIComponent(f.name)}`}>{t.ask.replace('{name}', f.name)}</Link>
             <Link className="button secondary" href={`/${locale}/collection?flavour=${f.slug}`}>{t.seeProducts.replace('{name}', f.name)}</Link>
@@ -36,7 +38,7 @@ export function FlavourExplorer({ flavours, locale, t }: { flavours: Flavour[]; 
         </div>
         <ul className="flavour-formats" aria-label={t.formats}>
           {FORMATS.map((fm) => (
-            <li key={fm.model}><img src={frameFor(fm.model, f.slug, 1)} alt={`${f.name} honey, ${fm.label.toLowerCase()} (concept render)`} width={300} height={300} loading="lazy" decoding="async" /><span>{fm.label}</span></li>
+            <li key={fm.model}><img src={frameFor(fm.model, renderKey(f), 1)} alt={`${f.name} honey, ${fm.label.toLowerCase()} (concept render)`} width={300} height={300} loading="lazy" decoding="async" /><span>{fm.label}</span></li>
           ))}
         </ul>
       </div>

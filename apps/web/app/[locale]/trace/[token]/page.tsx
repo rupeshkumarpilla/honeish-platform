@@ -5,6 +5,7 @@ import { api, ApiNotFound, type BatchInfo } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { BatchView } from '@/components/lab/BatchView';
 import { TrackView } from '@/components/site/TrackView';
+import { Txt } from '@/components/site/Txt';
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -21,7 +22,7 @@ export default async function Trace({ params }: { params: Promise<{ locale: stri
       <p className="muted">{m.lab.title}</p>
       <BatchView b={b} m={m} locale={locale} headingLevel={1} />
       <p className="muted" style={{ fontSize: 'var(--step--1)', marginTop: '1rem' }}>{m.lab.stickerNote}</p>
-      <p><Link href={`/${locale}/support?batch=${encodeURIComponent(b.batch_no)}`}>{m.support.newRequest}</Link></p>
+      <p><Link href={`/${locale}/support?batch=${encodeURIComponent(b.batch_no)}`}><Txt>{m.support.newRequest}</Txt></Link></p>
     </div>
   );
 }

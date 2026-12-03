@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getMessages } from '@/lib/i18n';
 import { LeadForm } from '@/components/forms/LeadForm';
+import { Txt } from '@/components/site/Txt';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; const m = await getMessages(locale);
@@ -13,7 +14,7 @@ export default async function B2B({ params }: { params: Promise<{ locale: string
     <>
       <div className="on-dark"><div className="wrap page-head"><h1>{m.b2b.title}</h1><p className="lede muted">{m.b2b.lede}</p></div></div>
       <section className="wrap section">
-        <dl className="values" style={{ color: 'var(--ink)' }}>{m.b2b.segments.map((s) => <div key={s.name}><dt style={{ color: 'var(--propolis)' }}>{s.name}</dt><dd style={{ color: 'var(--ink-soft)' }}>{s.text}</dd></div>)}</dl>
+        <dl className="values" style={{ color: 'var(--ink)' }}>{m.b2b.segments.map((s) => <div key={s.name}><dt style={{ color: 'var(--propolis)' }}><Txt>{s.name}</Txt></dt><dd style={{ color: 'var(--ink-soft)' }}>{s.text}</dd></div>)}</dl>
       </section>
       <section className="wrap section split" style={{ paddingTop: 0 }}>
         <div>

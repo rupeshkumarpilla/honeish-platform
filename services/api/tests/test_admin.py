@@ -143,6 +143,14 @@ def test_lab_report_verify_requires_document_and_publish_requires_verify(admin, 
     assert db.get(LabReport, r["id"]).published is False
 
 
+def test_slugs_must_be_url_safe(admin, db):
+    from app.models import Flavour
+    f = db.scalar(select(Flavour))
+    r = admin.patch(f"/v1/admin/r/flavours/{f.id}", json={"slug": "OG Honey"})
+    assert r.status_code == 422 and r.json()["error"]["details"][0]["field"] == "slug"
+    assert admin.patch(f"/v1/admin/r/flavours/{f.id}", json={"slug": "og-honey"}).status_code == 200
+
+
 def test_generic_resource_validation(admin):
     r = admin.post("/v1/admin/r/categories", json={"slug": "a", "name": "A", "id": "hack"})
     assert r.status_code == 422 and r.json()["error"]["details"][0]["field"] == "id"

@@ -2,6 +2,8 @@
 import Link from 'next/link';
 import { track } from '@/lib/client';
 import { useEnquiry } from './EnquiryContext';
+import { plain } from '@/lib/emoji';
+import { Txt } from '@/components/site/Txt';
 
 export function AddToEnquiry({ slug, name, locale, t }: { slug: string; name: string; locale: string; t: { add: string; added: string; view: string } }) {
   const { add, has } = useEnquiry();
@@ -9,10 +11,10 @@ export function AddToEnquiry({ slug, name, locale, t }: { slug: string; name: st
   return (
     <div className="actions">
       <button type="button" className="button" aria-pressed={inList} onClick={() => { if (!inList) { add({ slug, name }); track('enquiry_add', { slug }); } }}>
-        {inList ? t.added : t.add}
+        <Txt>{inList ? t.added : t.add}</Txt>
       </button>
-      <Link className="button secondary" href={`/${locale}/enquiry`}>{t.view}</Link>
-      <span role="status" className="visually-hidden">{inList ? t.added : ''}</span>
+      <Link className="button secondary" href={`/${locale}/enquiry`}><Txt>{t.view}</Txt></Link>
+      <span role="status" className="visually-hidden">{inList ? plain(t.added) : ''}</span>
     </div>
   );
 }
