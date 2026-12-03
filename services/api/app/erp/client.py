@@ -104,6 +104,27 @@ class ErpClient:
     def delete(self, doctype: str, name: str) -> None:
         self._call("DELETE", f"/api/resource/{quote(doctype)}/{quote(name, safe='')}")
 
+    def method(self, path: str, /, **data) -> Any:
+        """Call a whitelisted ERPNext method (e.g. a mapper like make_sales_invoice)."""
+        return self._call("POST", f"/api/method/{path}", json=data).get("message")
+
+    def submit_new(self, doctype: str, doc: dict) -> dict:
+        return self.insert(doctype, {**doc, "docstatus": 1})
+
+    def cancel(self, doctype: str, name: str) -> None:
+        self.method("frappe.client.cancel", doctype=doctype, name=name)
+
+    def pdf(self, doctype: str, name: str) -> bytes | None:
+        try:
+            r = self.http.get(
+                "/api/method/frappe.utils.print_format.download_pdf",
+                params={"doctype": doctype, "name": name},
+                timeout=120,
+            )
+        except httpx.TransportError:
+            return None
+        return r.content if r.status_code == 200 and r.content.startswith(b"%PDF-") else None
+
     def find_one(self, doctype: str, filters: list) -> dict | None:
         rows = self.get_list(
             doctype, fields=["name", "modified"], filters=filters, limit=1, order_by="creation asc"

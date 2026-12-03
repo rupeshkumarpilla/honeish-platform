@@ -7,6 +7,8 @@ import { fmtMoney, interpolate } from '@/lib/format';
 import { modelFor, renderKey, SIZE_SCALE, stillFor } from '@/lib/catalogue';
 import { Turntable } from '@/components/media/Turntable';
 import { AddToEnquiry } from '@/components/site/AddToEnquiry';
+import { AddToCart } from '@/components/shop/Shop';
+import { WishlistButton } from '@/components/shop/Account';
 import { TrackView } from '@/components/site/TrackView';
 import { Txt } from '@/components/site/Txt';
 
@@ -45,9 +47,11 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
             {p.size_label && <><dt><Txt>{c.size}</Txt></dt><dd>{p.size_label}</dd></>}
             {p.pack_label && <><dt><Txt>{c.pack}</Txt></dt><dd>{p.pack_label}</dd></>}
             <dt><Txt>{m.collection.filterFlavour}</Txt></dt><dd>{p.flavour.name}{!p.flavour.approved && ` (${m.common.proposedFlavour.toLowerCase()})`}</dd>
-            <dt><Txt>{c.price}</Txt></dt><dd>{p.prices.length ? p.prices.map((x) => <span key={x.kind + x.region}>{fmtMoney(x.amount, x.currency, locale)} ({x.kind}{x.min_qty ? `, min ${x.min_qty}` : ''})<br /></span>) : c.priceHidden}</dd>
+            {!p.shop && <><dt><Txt>{c.price}</Txt></dt><dd>{p.prices.length ? p.prices.map((x) => <span key={x.kind + x.region}>{fmtMoney(x.amount, x.currency, locale)} ({x.kind}{x.min_qty ? `, min ${x.min_qty}` : ''})<br /></span>) : c.priceHidden}</dd></>}
             {p.availability && <><dt><Txt>{c.availability}</Txt></dt><dd>{p.availability === 'in_stock' ? 'In stock' : 'Currently unavailable'}</dd></>}
           </dl>
+          {p.shop && <AddToCart slug={p.slug} name={p.name} price={p.shop.price} stock={p.shop.stock} maxQty={p.shop.max_qty} locale={locale} />}
+          {p.shop && <WishlistButton slug={p.slug} locale={locale} />}
           <AddToEnquiry slug={p.slug} name={p.name} locale={locale} t={{ add: m.common.addToEnquiry, added: m.common.inEnquiry, view: m.nav.enquiry }} />
           {!!p.public_batches && <p style={{ marginTop: '1rem' }}><Link href={`/${locale}/lab-reports?product=${p.slug}`}>{interpolate(c.batchesPublished, { n: p.public_batches })}</Link></p>}
         </div>

@@ -39,10 +39,12 @@ from app.models import (
     Enquiry,
     ErpRecord,
     Lead,
+    OrderEvent,
     PipelineStage,
     Price,
     Product,
     QualityInspection,
+    Shipment,
     StaffUser,
     SyncConflict,
     SyncCursor,
@@ -112,6 +114,11 @@ def _dt(v) -> datetime | None:
     except ValueError:
         return None
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=ERP_TZ)
+
+
+def _ist_day(dt: datetime) -> str:
+    """ERPNext posting dates are calendar days in the company's time zone (IST)."""
+    return dt.astimezone(ERP_TZ).date().isoformat()
 
 
 def _d(v) -> date | None:
@@ -376,6 +383,12 @@ def cursors(db: Db) -> dict:
 LEAD_STATUS_DEFAULT = "Lead"
 
 
+def _unit_price(db: Session, prod: Product):
+    from app.commerce.pricing import unit_price
+
+    return unit_price(db, prod)
+
+
 def lead_payload(db: Session, lead: Lead) -> dict:
     first, _, last = lead.contact_name.partition(" ")
     doc = {
@@ -398,7 +411,13 @@ def lead_payload(db: Session, lead: Lead) -> dict:
             prod = db.get(Product, it.product_id) if it.product_id else None
             if prod and prod.erp_item_code:
                 items.append(
-                    {"item_code": prod.erp_item_code, "qty": float(it.quantity), "enquiry": e.reference}
+                    {
+                        "item_code": prod.erp_item_code,
+                        "qty": float(it.quantity),
+                        "enquiry": e.reference,
+                        # indicative rate for the Opportunity (ERPNext requires one): approved list price or 0
+                        "rate": float(_unit_price(db, prod) or 0),
+                    }
                 )
     return {
         "lead": {k: v for k, v in doc.items() if v is not None},
@@ -426,13 +445,15 @@ def issue_payload(db: Session, t: Ticket) -> dict:
 
 @router.post("/outbox/lease", dependencies=[Auth])
 def lease(db: Db) -> dict:
-    events = outbox.lease(db, ["erp.lead.upsert", "erp.issue.upsert"], limit=20)
+    events = outbox.lease(db, ["erp.lead.upsert", "erp.issue.upsert", *ORDER_TOPICS], limit=20)
     out = []
     for e in events:
         try:
             if e.topic == "erp.lead.upsert":
                 lead = db.get(Lead, uuid.UUID(e.payload["lead_id"]))
                 body = lead_payload(db, lead) if lead else None
+            elif e.topic in ORDER_TOPICS:
+                body = commerce_payload(db, e)
             else:
                 t = db.get(Ticket, uuid.UUID(e.payload["ticket_id"]))
                 body = issue_payload(db, t) if t else None
@@ -500,8 +521,200 @@ def ack(event_id: uuid.UUID, body: AckIn, db: Db) -> dict:
         t = db.get(Ticket, uuid.UUID(e.payload["ticket_id"]))
         if t and body.result.get("erp_issue"):
             t.erp_issue = body.result["erp_issue"]
+    elif e.topic in ORDER_TOPICS:
+        apply_commerce_result(db, e, body.result)
     db.commit()
     return {"status": e.status}
+
+
+# ---------------------------------------------------------------- commerce (website orders -> ERPNext documents)
+
+ORDER_TOPICS = [
+    "erp.customer.upsert",
+    "erp.order.submit",
+    "erp.order.paid",
+    "erp.order.shipped",
+    "erp.order.cancelled",
+    "erp.order.refunded",
+]
+ERP_ORDER_FIELDS = (
+    "erp_customer",
+    "erp_sales_order",
+    "erp_sales_invoice",
+    "erp_payment_entry",
+    "erp_delivery_note",
+    "erp_credit_note",
+)
+
+
+def _customer_doc(email: str, name: str, phone: str | None, kind: str, demo: bool) -> dict:
+    return {
+        "email": email,
+        "name": name,
+        "phone": phone,
+        "group": "DEMO Wholesale" if kind == "wholesale" else "DEMO Retail",
+        "type": "Company" if kind == "wholesale" else "Individual",
+        "demo": demo,
+    }
+
+
+def commerce_payload(db: Session, e) -> dict | None:
+    from app.models import CustomerAccount, Order, Payment, Refund
+
+    if e.topic == "erp.customer.upsert":
+        c = db.get(CustomerAccount, uuid.UUID(e.payload["customer_id"]))
+        if c is None or c.status != "active":
+            return None
+        return {
+            "customer": _customer_doc(c.email, c.company or c.full_name, c.phone, c.kind, c.is_demo),
+            "erp_customer": c.erp_customer,
+        }
+    o = db.get(Order, uuid.UUID(e.payload["order_id"]))
+    if o is None:
+        return None
+    acct = db.get(CustomerAccount, o.customer_id) if o.customer_id else None
+    pay = db.scalar(
+        select(Payment).where(
+            Payment.order_id == o.id, Payment.status.in_(["captured", "refunded", "partially_refunded"])
+        )
+    )
+    shp = db.scalar(select(Shipment).where(Shipment.order_id == o.id).order_by(Shipment.created_at))
+    body = {
+        "number": o.number,
+        "posting_date": _ist_day(o.placed_at),
+        "kind": o.customer_kind,
+        "demo": o.is_demo,
+        "customer": _customer_doc(
+            o.email,
+            (acct.company or acct.full_name) if acct else o.shipping_address.get("name", o.email),
+            o.phone,
+            o.customer_kind,
+            o.is_demo,
+        ),
+        "erp_customer": o.erp_customer or (acct.erp_customer if acct else None),
+        "items": [{"item_code": i.sku, "qty": i.quantity, "rate": float(i.unit_price)} for i in o.items],
+        "discount": float(o.discount_total),
+        "shipping": float(o.shipping_total),
+        "tax": float(o.tax_total),
+        "grand_total": float(o.grand_total),
+        "address": o.shipping_address,
+        "payment_ref": pay.provider_ref if pay else None,
+        "paid_on": _ist_day(paid_at)
+        if (
+            paid_at := db.scalar(
+                select(OrderEvent.at).where(OrderEvent.order_id == o.id, OrderEvent.kind == "mark_paid")
+            )
+        )
+        else None,
+        "ship_date": _ist_day(shp.shipped_at) if shp and shp.shipped_at else None,
+        **{f: getattr(o, f) for f in ERP_ORDER_FIELDS},
+        "invoice_pdf": o.invoice_asset_id is not None,
+    }
+    if e.topic == "erp.order.refunded":
+        r = db.get(Refund, uuid.UUID(e.payload["refund_id"]))
+        body["refund"] = (
+            {
+                "amount": float(r.amount),
+                "full": r.amount >= o.grand_total,
+                "date": _ist_day(r.created_at),
+            }
+            if r
+            else None
+        )
+    if any(not it["item_code"] for it in body["items"]):
+        return None  # cannot represent products without an ERPNext item
+    return body
+
+
+def apply_commerce_result(db: Session, e, result: dict) -> None:
+    from app.commerce.orders import event
+    from app.models import CustomerAccount, Order
+
+    if e.topic == "erp.customer.upsert":
+        c = db.get(CustomerAccount, uuid.UUID(e.payload["customer_id"]))
+        if c and result.get("erp_customer"):
+            c.erp_customer = result["erp_customer"]
+        return
+    o = db.get(Order, uuid.UUID(e.payload["order_id"]))
+    if o is None:
+        return
+    changed = [f for f in ERP_ORDER_FIELDS if result.get(f) and getattr(o, f) != result[f]]
+    for f in changed:
+        setattr(o, f, result[f])
+    if o.customer_id and result.get("erp_customer"):
+        acct = db.get(CustomerAccount, o.customer_id)
+        if acct and not acct.erp_customer:
+            acct.erp_customer = result["erp_customer"]
+    o.sync_status = "synced"
+    if result.get("manual"):
+        db.add(
+            SyncConflict(
+                doctype="Sales Invoice",
+                name=o.erp_sales_invoice or o.number,
+                field="refund",
+                website_value={"order": o.number},
+                erp_value={"note": result["manual"]},
+                resolution="manual",
+            )
+        )
+    if changed:
+        event(
+            db,
+            o,
+            "erp_synced",
+            "Recorded in ERPNext: "
+            + ", ".join(f"{f.replace('erp_', '').replace('_', ' ')} {result[f]}" for f in changed),
+            actor="erpnext-sync",
+            visible=False,
+        )
+
+
+@router.post("/orders/{number}/invoice", dependencies=[Auth])
+async def upload_invoice(number: str, request: Request, db: Db) -> dict:
+    """The connector uploads the ERPNext invoice PDF so customers can download it without reaching ERPNext."""
+    import io
+
+    from app.core.storage import get_storage
+    from app.models import Asset, AssetVersion, Order
+
+    o = db.scalar(select(Order).where(Order.number == number))
+    if o is None:
+        raise ApiError(404, "not_found", "Order not found.")
+    data = await request.body()
+    boundary_free = data.split(b"\r\n\r\n", 1)[-1].rsplit(b"\r\n--", 1)[0] if data.startswith(b"--") else data
+    if not boundary_free.startswith(b"%PDF-") or len(boundary_free) > 5_000_000:
+        raise ApiError(415, "unsupported_file", "Expected a PDF.")
+    asset = db.get(Asset, o.invoice_asset_id) if o.invoice_asset_id else None
+    if asset is None:
+        asset = Asset(
+            title=f"Invoice {o.number}",
+            kind="pdf",
+            mime_type="application/pdf",
+            visibility="private",
+            status="approved",
+            tags=["invoice", "personal-data", *(["demo"] if o.is_demo else [])],
+            meta={"order": o.number},
+            current_version=0,
+        )
+        db.add(asset)
+        db.flush()
+    version = asset.current_version + 1
+    key = f"private/invoices/{o.number}/v{version}.pdf"
+    size, sha = get_storage().put(key, io.BytesIO(boundary_free))
+    db.add(
+        AssetVersion(
+            asset_id=asset.id,
+            version=version,
+            storage_key=key,
+            filename=f"{o.number}.pdf",
+            size_bytes=size,
+            sha256=sha,
+        )
+    )
+    asset.current_version = version
+    o.invoice_asset_id = asset.id
+    db.commit()
+    return {"ok": True}
 
 
 @router.get("/config", dependencies=[Auth])

@@ -129,6 +129,34 @@ def product_out(
         "availability": (stock or {}).get(p.erp_item_code) if p.erp_item_code else None,
         "display": p.display,
         "enquirable": True,
+        "shop": _shop(db, p),
+    }
+
+
+def _shop(db: Session, p: Product) -> dict | None:
+    """Purchase data for the online shop, only while commerce is enabled and the product has an approved price."""
+    from app.commerce import pricing as cp
+    from app.core.config import get_settings
+
+    if not get_settings().commerce_enabled or not p.erp_item_code:
+        return None
+    price = cp.unit_price(db, p)
+    if price is None:
+        return None
+    cfg = cp.config(db)
+    left = cp.stock(db, p)
+    state = (
+        "out_of_stock"
+        if left <= 0
+        else "low_stock"
+        if left <= int(cfg["low_stock_threshold"])
+        else "in_stock"
+    )
+    return {
+        "price": str(price),
+        "currency": cfg["currency"],
+        "stock": state,
+        "max_qty": max(0, min(left, int(cfg["max_qty_per_line"]))),
     }
 
 

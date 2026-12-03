@@ -112,8 +112,14 @@ def seed() -> None:
         if not db.get(Region, "INTL"):
             db.add(Region(code="INTL", name="International", currency="USD", countries=[], operating=False))
         for role, caps in HONEISH_ROLES.items():
-            if not db.scalar(select(RoleCapability).where(RoleCapability.erp_role == role)):
+            row = db.scalar(select(RoleCapability).where(RoleCapability.erp_role == role))
+            if not row:
                 db.add(RoleCapability(erp_role=role, capabilities=caps))
+            elif role in {
+                "System Manager",
+                "HONEISH Administrator",
+            }:  # full-access roles gain new capabilities
+                row.capabilities = sorted(set(row.capabilities) | set(caps))
         if not db.scalar(select(Pipeline).where(Pipeline.is_default.is_(True))):
             p = Pipeline(name="Sales", is_default=True)
             p.stages = [
@@ -383,6 +389,11 @@ def main() -> None:
     sp.add_argument("--generate", action="store_true")
     sub.add_parser("verify-audit")
     sub.add_parser("purge-test-data")
+    for c in ("demo-map", "demo-approve-prices", "demo-unmap", "demo-reset"):
+        sub.add_parser(c)
+    dg = sub.add_parser("demo-generate")
+    dg.add_argument("--days", type=int, default=90)
+    dg.add_argument("--seed", type=int, default=7)
     a = p.parse_args()
     if a.cmd == "seed":
         seed()
@@ -392,6 +403,18 @@ def main() -> None:
         set_password(a.email, a.generate)
     elif a.cmd == "purge-test-data":
         purge_test_data()
+    elif a.cmd in {"demo-generate", "demo-reset"}:
+        from app import demo_generate
+
+        demo_generate.generate(a.days, a.seed) if a.cmd == "demo-generate" else demo_generate.reset()
+    elif a.cmd.startswith("demo-"):
+        from app import demo
+
+        {
+            "demo-map": demo.map_catalogue,
+            "demo-approve-prices": demo.approve_prices,
+            "demo-unmap": demo.unmap_catalogue,
+        }[a.cmd]()
     elif a.cmd == "verify-audit":
         with get_sessionmaker()() as db:
             print(audit.verify_chain(db))

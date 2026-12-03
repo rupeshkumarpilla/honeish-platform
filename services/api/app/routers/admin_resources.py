@@ -28,6 +28,7 @@ from app.models import (
     Campaign,
     Category,
     ContentEntry,
+    Coupon,
     Enquiry,
     Flavour,
     JobOpening,
@@ -126,11 +127,40 @@ def _product_before(db: Session, obj: Product, data: dict, staff: Staff, creatin
         raise ApiError(422, "validation_error", "Slug is required.")
 
 
+def _coupon_before(db: Session, obj, data: dict, staff: Staff, creating: bool) -> None:
+    if "code" in data:
+        obj.code = str(data["code"]).strip().upper()
+    kind, value = data.get("kind", obj.kind), data.get("value", obj.value)
+    if kind == "percent" and value is not None and not (0 < float(value) <= 90):
+        raise ApiError(422, "validation_error", "A percentage coupon must be between 1 and 90%.")
+
+
 def _staff_extra(obj) -> dict:
     return {}
 
 
 RESOURCES: dict[str, Resource] = {
+    "coupons": Resource(
+        Coupon,
+        "coupons.manage",
+        "coupons.manage",
+        (
+            "code",
+            "description",
+            "kind",
+            "value",
+            "min_subtotal",
+            "max_uses",
+            "per_customer_limit",
+            "customer_kind",
+            "starts_at",
+            "ends_at",
+            "active",
+        ),
+        search=("code", "description"),
+        filters=("active", "kind", "is_demo"),
+        before_save=_coupon_before,
+    ),
     "products": Resource(
         Product,
         "products.edit",
@@ -527,7 +557,9 @@ def apply(obj, res: Resource, data: dict) -> dict:
             errors.append({"field": key, "message": "not editable"})
             continue
         if key == "slug" and value is not None and not SLUG_RE.fullmatch(str(value)):
-            errors.append({"field": key, "message": "use lowercase letters, numbers and hyphens (e.g. ginger-honey)"})
+            errors.append(
+                {"field": key, "message": "use lowercase letters, numbers and hyphens (e.g. ginger-honey)"}
+            )
             continue
         try:
             applied[key] = coerce(cols[key], value)

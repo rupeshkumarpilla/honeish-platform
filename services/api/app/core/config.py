@@ -54,6 +54,14 @@ class Settings(BaseSettings):
 
     site_url: str = "http://localhost:3000"
 
+    # Commerce: off unless the deployment enables it. Payments use the simulated provider unless a real provider's
+    # sandbox/live keys are configured AND the owner has approved activating it.
+    commerce_enabled: bool = False
+    payment_provider: Literal["simulated", "razorpay"] = "simulated"
+    razorpay_key_id: str | None = None
+    razorpay_key_secret: str | None = None
+    razorpay_webhook_secret: str | None = None
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:

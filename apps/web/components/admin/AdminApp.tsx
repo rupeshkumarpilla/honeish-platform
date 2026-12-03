@@ -5,10 +5,18 @@ import { AdminError, get, onReauth, postA, setCsrf, type Session } from '@/lib/a
 import { Monogram } from '../site/Wordmark';
 import { Icon } from '../icons/Icon';
 import * as S from './Sections';
+import * as C from './Commerce';
+import { PackingSlip } from './PackingSlip';
 
 type NavItem = { path: string; label: string; cap?: string[]; group: string; icon?: string };
 const NAV: NavItem[] = [
   { path: '', label: 'Dashboard', icon: 'dashboard', group: 'Overview', cap: ['dashboard.view'] },
+  { path: 'orders', label: 'Orders', icon: 'basket', group: 'Commerce', cap: ['orders.view'] },
+  { path: 'customers', label: 'Customers', icon: 'users', group: 'Commerce', cap: ['customers.view'] },
+  { path: 'inventory', label: 'Inventory', icon: 'box', group: 'Commerce', cap: ['inventory.view'] },
+  { path: 'sales', label: 'Sales', icon: 'chart', group: 'Commerce', cap: ['orders.view'] },
+  { path: 'coupons', label: 'Coupons', icon: 'gift', group: 'Commerce', cap: ['coupons.manage'] },
+  { path: 'mailbox', label: 'Customer messages', icon: 'mail', group: 'Commerce', cap: ['customers.view'] },
   { path: 'crm', label: 'CRM & enquiries', icon: 'users', group: 'Customers', cap: ['crm.view'] },
   { path: 'support', label: 'Support', icon: 'lifebuoy', group: 'Customers', cap: ['support.manage'] },
   { path: 'products', label: 'Products & prices', icon: 'honey', group: 'Catalogue', cap: ['products.edit'] },
@@ -37,11 +45,13 @@ export function AdminApp({ path }: { path: string[] }) {
   if (session === undefined) return <p style={{ padding: '2rem' }}>Loading…</p>;
   if (session === null) return <Login onDone={load} />;
   const section = path[0] ?? '';
+  if (section === 'print' && path[1] === 'packing' && path[2]) return <PackingSlip number={decodeURIComponent(path[2])} />;
   const visible = NAV.filter((n) => !n.cap || n.cap.some((c) => session.capabilities.includes(c)));
   const current = visible.find((n) => n.path === section);
   const groups = [...new Set(visible.map((n) => n.group))];
   const view = !current ? <p className="notice">This section is not available for your roles. Roles are assigned in ERPNext.</p>
-    : section === '' ? <S.Dashboard session={session} /> : section === 'crm' ? <S.Crm /> : section === 'support' ? <S.Support /> : section === 'products' ? <S.Products />
+    : section === '' ? <S.Dashboard session={session} /> : section === 'orders' ? <C.Orders session={session} /> : section === 'customers' ? <C.Customers />
+    : section === 'inventory' ? <C.Inventory /> : section === 'sales' ? <C.Sales /> : section === 'coupons' ? <C.Coupons /> : section === 'mailbox' ? <C.Mailbox /> : section === 'crm' ? <S.Crm /> : section === 'support' ? <S.Support /> : section === 'products' ? <S.Products />
     : section === 'quality' ? <S.Quality /> : section === 'assets' ? <S.Assets /> : section === 'content' ? <S.Content /> : section === 'seo' ? <S.Seo />
     : section === 'marketing' ? <S.Marketing /> : section === 'analytics' ? <S.Analytics session={session} /> : section === 'careers' ? <S.Careers />
     : section === 'sync' ? <S.Sync /> : section === 'settings' ? <S.Settings /> : <S.Security session={session} />;

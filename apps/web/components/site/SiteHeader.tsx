@@ -4,6 +4,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Wordmark } from './Wordmark';
 import { useEnquiry } from './EnquiryContext';
+import { useShop } from '../shop/ShopContext';
+import { Icon } from '../icons/Icon';
 import { plain } from '@/lib/tokens';
 import { Txt } from '@/components/site/Txt';
 
@@ -16,6 +18,7 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const { lines } = useEnquiry();
+  const shop = useShop();
   const [open, setOpen] = useState(false);          // mobile menu
   const [panel, setPanel] = useState<string | null>(null); // desktop group
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -84,6 +87,10 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
               </select>
             </label>
           )}
+          {shop.enabled && <>
+            <Link className="icon-link" href={`/${locale}/account`} aria-label={shop.me ? `Your account (${shop.me.name})` : 'Sign in or create an account'}><Icon name="users" /><span className="icon-link-label">{shop.me ? 'Account' : 'Sign in'}</span></Link>
+            <Link className="icon-link" href={`/${locale}/cart`} aria-label={`Cart, ${shop.cartCount} item${shop.cartCount === 1 ? '' : 's'}`}><Icon name="basket" />{shop.cartCount > 0 && <span className="badge" aria-hidden="true">{shop.cartCount}</span>}</Link>
+          </>}
           <Link className="enquire-cta" href={enquire.href} aria-label={count ? `${plain(enquire.label)}, ${t.enquiry}: ${count}` : plain(enquire.label)}>
             <Txt>{enquire.label}</Txt>{count > 0 && <span className="badge" aria-hidden="true">{count}</span>}
           </Link>

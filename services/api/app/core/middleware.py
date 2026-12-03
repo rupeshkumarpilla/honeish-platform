@@ -37,7 +37,7 @@ def headers_for_path(path: str) -> list[tuple[bytes, bytes]]:
 HSTS = (b"strict-transport-security", b"max-age=31536000; includeSubDomains")
 WRITE_METHODS = {"POST", "PUT", "PATCH"}
 # Only these endpoints accept multipart uploads (each validates type and size itself).
-UPLOAD_PATHS = ("/v1/admin/assets/upload", "/v1/public/applications")
+UPLOAD_PATHS = ("/v1/admin/assets/upload", "/v1/public/applications", "/v1/connector/orders/")
 
 
 def is_upload(path: str, method: str) -> bool:
@@ -45,6 +45,7 @@ def is_upload(path: str, method: str) -> bool:
         path.startswith(UPLOAD_PATHS[0])
         or path == UPLOAD_PATHS[1]
         or (path.startswith("/v1/admin/assets/") and path.endswith("/versions"))
+        or (path.startswith(UPLOAD_PATHS[2]) and path.endswith("/invoice"))
     )
 
 

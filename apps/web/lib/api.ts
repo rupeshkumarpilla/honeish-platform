@@ -33,7 +33,7 @@ export type Product = {
   flavour: { slug: string; name: string; accent: string; approved: boolean };
   size_label: string | null; pack_label: string | null; is_concept: boolean;
   model_url: string | null; image_url: string | null; gallery: string[]; prices: Price[];
-  availability: string | null;
+  availability: string | null; shop?: { price: string; currency: string; stock: 'in_stock' | 'low_stock' | 'out_of_stock'; max_qty: number } | null;
   related?: { slug: string; flavour: string; family: string; size: string | null; pack: string | null }[];
   public_batches?: number;
 };

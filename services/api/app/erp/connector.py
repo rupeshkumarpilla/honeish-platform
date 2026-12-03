@@ -11,6 +11,7 @@ ERPNext name first, otherwise de-duplicate by email / reference), then acknowled
 import argparse
 import json
 import logging
+import os
 import secrets
 import time
 from typing import Any
@@ -110,6 +111,29 @@ class ApiClient:
         r.raise_for_status()
         return r.json()
 
+    def upload(self, path: str, pdf: bytes) -> None:
+        boundary = secrets.token_hex(12)
+        body = (
+            (
+                f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="invoice.pdf"\r\n'
+                f"Content-Type: application/pdf\r\n\r\n"
+            ).encode()
+            + pdf
+            + f"\r\n--{boundary}--\r\n".encode()
+        )
+        ts, nonce = str(int(time.time())), secrets.token_hex(16)
+        r = self.http.post(
+            path,
+            content=body,
+            headers={
+                "content-type": f"multipart/form-data; boundary={boundary}",
+                "x-honeish-timestamp": ts,
+                "x-honeish-nonce": nonce,
+                "x-honeish-signature": sign(self.key, ts, body, nonce),
+            },
+        )
+        r.raise_for_status()
+
 
 class Connector:
     def __init__(self, erp: ErpClient, api: ApiClient, page: int = 200) -> None:
@@ -189,7 +213,10 @@ class Connector:
                     "opportunity_from": "Lead",
                     "party_name": name,
                     "opportunity_type": "Sales",
-                    "items": [{"item_code": i["item_code"], "qty": i["qty"]} for i in body["items"]],
+                    "items": [
+                        {"item_code": i["item_code"], "qty": i["qty"], "rate": i.get("rate", 0)}
+                        for i in body["items"]
+                    ],
                 },
             )
             result["erp_opportunity"] = opp["name"]
@@ -206,6 +233,210 @@ class Connector:
             name = self.erp.insert("Issue", body["issue"])["name"]
         return {"erp_issue": name}
 
+    # ------------------------------------------------------------ commerce
+    company = os.environ.get("HONEISH_ERP_COMPANY", "HONEISH DEMO COMPANY")
+    abbr = os.environ.get("HONEISH_ERP_COMPANY_ABBR", "HDEMO")
+
+    def ensure_customer(self, body: dict) -> str:
+        if body.get("erp_customer"):
+            return body["erp_customer"]
+        c = body["customer"]
+        found = self.erp.find_one("Customer", [["email_id", "=", c["email"]]])
+        if found:
+            return found["name"]
+        doc = self.erp.insert(
+            "Customer",
+            {
+                "customer_name": c["name"][:140],
+                "customer_type": c["type"],
+                "customer_group": c["group"],
+                "territory": "India" if not c.get("demo") else "DEMO South India",
+                "email_id": c["email"],
+                **({"mobile_no": c["phone"]} if c.get("phone") else {}),
+            },
+        )
+        return doc["name"]
+
+    def upsert_customer(self, body: dict) -> dict:
+        return {"erp_customer": self.ensure_customer(body)}
+
+    def _find(self, doctype: str, number: str, extra: list | None = None) -> str | None:
+        hit = self.erp.find_one(doctype, [["po_no", "=", number], ["docstatus", "=", 1], *(extra or [])])
+        return hit["name"] if hit else None
+
+    def submit_order(self, body: dict) -> dict:
+        customer = self.ensure_customer(body)
+        so = body.get("erp_sales_order") or self._find("Sales Order", body["number"])
+        if not so:
+            day = body["posting_date"]
+            taxes = [
+                {
+                    "charge_type": "On Net Total",
+                    "account_head": f"DEMO Output Tax - {self.abbr}",
+                    "rate": 5,
+                    "description": "DEMO tax (synthetic rate)",
+                }
+            ]
+            if body["shipping"]:
+                taxes.append(
+                    {
+                        "charge_type": "Actual",
+                        "account_head": f"Freight and Forwarding Charges - {self.abbr}",
+                        "tax_amount": body["shipping"],
+                        "description": "Shipping",
+                    }
+                )
+            doc = {
+                "customer": customer,
+                "company": self.company,
+                "transaction_date": day,
+                "delivery_date": day,
+                "po_no": body["number"],
+                "selling_price_list": "DEMO Wholesale" if body["kind"] == "wholesale" else "Standard Selling",
+                "set_warehouse": f"DEMO Main Store - {self.abbr}",
+                "apply_discount_on": "Net Total",
+                "discount_amount": body["discount"],
+                "taxes": taxes,
+                "items": [
+                    {"item_code": i["item_code"], "qty": i["qty"], "rate": i["rate"], "delivery_date": day}
+                    for i in body["items"]
+                ],
+            }
+            so = self.erp.submit_new("Sales Order", doc)["name"]
+        return {"erp_customer": customer, "erp_sales_order": so}
+
+    def invoice_order(self, body: dict) -> dict:
+        so = body.get("erp_sales_order") or self._find("Sales Order", body["number"])
+        if not so:
+            raise ErpError("Sales Order not created yet", retryable=True)
+        si = body.get("erp_sales_invoice") or self._find(
+            "Sales Invoice", body["number"], [["is_return", "=", 0]]
+        )
+        if not si:
+            doc = self.erp.method(
+                "erpnext.selling.doctype.sales_order.sales_order.make_sales_invoice", source_name=so
+            )
+            day = body.get("paid_on") or body["posting_date"]
+            doc.update({"posting_date": day, "set_posting_time": 1, "due_date": day, "docstatus": 1})
+            si = self.erp.insert("Sales Invoice", doc)["name"]
+        pe = body.get("erp_payment_entry") or (
+            self.erp.find_one(
+                "Payment Entry",
+                [
+                    ["reference_no", "=", body["number"]],
+                    ["docstatus", "=", 1],
+                    ["payment_type", "=", "Receive"],
+                ],
+            )
+            or {}
+        ).get("name")
+        if not pe:
+            doc = self.erp.method(
+                "erpnext.accounts.doctype.payment_entry.payment_entry.get_payment_entry",
+                dt="Sales Invoice",
+                dn=si,
+            )
+            day = body.get("paid_on") or body["posting_date"]
+            doc.update(
+                {
+                    "mode_of_payment": "DEMO Online Gateway",
+                    "reference_no": body["number"],
+                    "reference_date": day,
+                    "posting_date": day,
+                    "remarks": f"Website payment {body.get('payment_ref') or ''} for {body['number']}",
+                    "docstatus": 1,
+                }
+            )
+            pe = self.erp.insert("Payment Entry", doc)["name"]
+        if not body.get("invoice_pdf"):
+            pdf = self.erp.pdf("Sales Invoice", si)
+            if not pdf:  # documents above are found again on retry, so retrying only redoes the PDF
+                raise ErpError("Invoice PDF not ready yet", retryable=True)
+            self.api.upload(f"/v1/connector/orders/{body['number']}/invoice", pdf)
+        return {"erp_sales_order": so, "erp_sales_invoice": si, "erp_payment_entry": pe}
+
+    def deliver_order(self, body: dict) -> dict:
+        so = body.get("erp_sales_order") or self._find("Sales Order", body["number"])
+        if not so:
+            raise ErpError("Sales Order not created yet", retryable=True)
+        dn = body.get("erp_delivery_note") or self._find(
+            "Delivery Note", body["number"], [["is_return", "=", 0]]
+        )
+        if not dn:
+            doc = self.erp.method(
+                "erpnext.selling.doctype.sales_order.sales_order.make_delivery_note", source_name=so
+            )
+            doc.update(
+                {
+                    "posting_date": body.get("ship_date") or body["posting_date"],
+                    "set_posting_time": 1,
+                    "docstatus": 1,
+                }
+            )
+            dn = self.erp.insert("Delivery Note", doc)["name"]
+        return {"erp_delivery_note": dn}
+
+    def cancel_order(self, body: dict) -> dict:
+        so = body.get("erp_sales_order") or self._find("Sales Order", body["number"])
+        if so and not (
+            body.get("erp_sales_invoice")
+            or self._find("Sales Invoice", body["number"], [["is_return", "=", 0]])
+        ):
+            self.erp.cancel("Sales Order", so)
+            return {"erp_sales_order": so, "cancelled": True}
+        if so:  # invoiced: money is reversed by the credit note; closing releases the reserved stock
+            self.erp.method(
+                "erpnext.selling.doctype.sales_order.sales_order.update_status", status="Closed", name=so
+            )
+            return {"erp_sales_order": so, "closed": True}
+        return {"cancelled": False}
+
+    def refund_order(self, body: dict) -> dict:
+        refund = body.get("refund") or {}
+        si = body.get("erp_sales_invoice") or self._find(
+            "Sales Invoice", body["number"], [["is_return", "=", 0]]
+        )
+        if not si:
+            raise ErpError("Sales Invoice not created yet", retryable=True)
+        if not refund.get("full"):
+            return {
+                "manual": f"Partial refund of {refund.get('amount')} needs a manual credit note in ERPNext."
+            }
+        cn = body.get("erp_credit_note") or (
+            self.erp.find_one("Sales Invoice", [["return_against", "=", si], ["docstatus", "=", 1]]) or {}
+        ).get("name")
+        if not cn:
+            doc = self.erp.method(
+                "erpnext.accounts.doctype.sales_invoice.sales_invoice.make_sales_return", source_name=si
+            )
+            doc.update(
+                {
+                    "posting_date": refund.get("date") or body["posting_date"],
+                    "set_posting_time": 1,
+                    "docstatus": 1,
+                }
+            )
+            cn = self.erp.insert("Sales Invoice", doc)["name"]
+            try:
+                pe = self.erp.method(
+                    "erpnext.accounts.doctype.payment_entry.payment_entry.get_payment_entry",
+                    dt="Sales Invoice",
+                    dn=cn,
+                )
+                pe.update(
+                    {
+                        "mode_of_payment": "DEMO Online Gateway",
+                        "reference_no": f"{body['number']}-refund",
+                        "reference_date": refund.get("date") or body["posting_date"],
+                        "posting_date": refund.get("date") or body["posting_date"],
+                        "docstatus": 1,
+                    }
+                )
+                self.erp.insert("Payment Entry", pe)
+            except ErpError:
+                pass  # the credit note stands; the refund payment can be recorded manually
+        return {"erp_credit_note": cn}
+
     def push(self) -> dict:
         done = failed = 0
         while True:
@@ -214,17 +445,28 @@ class Connector:
                 return {"done": done, "failed": failed}
             for e in events:
                 try:
-                    handler = self.upsert_lead if e["topic"] == "erp.lead.upsert" else self.upsert_issue
+                    handler = {
+                        "erp.lead.upsert": self.upsert_lead,
+                        "erp.issue.upsert": self.upsert_issue,
+                        "erp.customer.upsert": self.upsert_customer,
+                        "erp.order.submit": self.submit_order,
+                        "erp.order.paid": self.invoice_order,
+                        "erp.order.shipped": self.deliver_order,
+                        "erp.order.cancelled": self.cancel_order,
+                        "erp.order.refunded": self.refund_order,
+                    }[e["topic"]]
                     result = handler(e["body"])
                     self.api.call(
                         "POST", f"/v1/connector/outbox/{e['id']}/ack", {"ok": True, "result": result}
                     )
                     done += 1
-                except ErpError as exc:
+                except (ErpError, httpx.HTTPStatusError) as exc:
+                    # one event failing never stalls the batch; it is retried with backoff or dead-lettered
+                    retryable = getattr(exc, "retryable", True)
                     self.api.call(
                         "POST",
                         f"/v1/connector/outbox/{e['id']}/ack",
-                        {"ok": False, "error": str(exc), "retryable": exc.retryable},
+                        {"ok": False, "error": str(exc)[:500], "retryable": retryable},
                     )
                     failed += 1
             if len(events) < 20:

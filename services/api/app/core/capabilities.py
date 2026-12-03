@@ -27,10 +27,24 @@ CAPABILITIES: dict[str, str] = {
     "audit.view": "Audit trail and security events",
     "security.manage": "Resolve security events, revoke sessions (privileged)",
     "sync.manage": "Inspect and retry ERPNext synchronisation",
+    "orders.view": "View orders, timelines, invoices and sales reports",
+    "orders.manage": "Process, pack, ship, deliver and cancel orders; handle returns",
+    "orders.refund": "Issue refunds (privileged)",
+    "customers.view": "View customer accounts and the message log (personal data)",
+    "customers.manage": "Disable customer accounts and change their type",
+    "inventory.view": "Stock levels and low-stock alerts",
+    "coupons.manage": "Create and manage coupons",
 }
 ALL = sorted(CAPABILITIES)
 # Privileged capabilities need a recent re-authentication ("elevated" session) before use.
-PRIVILEGED = {"prices.approve", "quality.verify", "bi.finance", "settings.manage", "security.manage"}
+PRIVILEGED = {
+    "orders.refund",
+    "prices.approve",
+    "quality.verify",
+    "bi.finance",
+    "settings.manage",
+    "security.manage",
+}
 
 HONEISH_ROLES: dict[str, list[str]] = {
     "System Manager": ALL,
@@ -44,8 +58,16 @@ HONEISH_ROLES: dict[str, list[str]] = {
         "assets.approve",
         "seo.manage",
     ],
-    "HONEISH Sales": ["dashboard.view", "crm.view", "crm.manage", "analytics.view"],
-    "HONEISH Support": ["dashboard.view", "support.manage", "crm.view"],
+    "HONEISH Sales": [
+        "dashboard.view",
+        "crm.view",
+        "crm.manage",
+        "analytics.view",
+        "orders.view",
+        "customers.view",
+    ],
+    "HONEISH Support": ["dashboard.view", "support.manage", "crm.view", "orders.view", "customers.view"],
+    "HONEISH Fulfilment": ["dashboard.view", "orders.view", "orders.manage", "inventory.view"],
     "HONEISH Quality": ["dashboard.view", "quality.manage", "quality.verify", "bi.operations"],
     "HONEISH Marketing": [
         "dashboard.view",
@@ -53,9 +75,10 @@ HONEISH_ROLES: dict[str, list[str]] = {
         "analytics.view",
         "seo.manage",
         "content.edit",
+        "coupons.manage",
     ],
     "HONEISH HR": ["dashboard.view", "careers.manage"],
     "HONEISH Catalogue": ["dashboard.view", "products.edit", "prices.approve", "assets.manage"],
-    "HONEISH Analyst": ["dashboard.view", "analytics.view", "bi.operations"],
-    "Accounts Manager": ["dashboard.view", "bi.finance", "bi.operations"],
+    "HONEISH Analyst": ["dashboard.view", "analytics.view", "bi.operations", "inventory.view", "orders.view"],
+    "Accounts Manager": ["dashboard.view", "bi.finance", "bi.operations", "orders.view", "orders.refund"],
 }

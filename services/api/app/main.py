@@ -10,7 +10,7 @@ from app.core.config import Settings, get_settings
 from app.core.errors import register_error_handlers
 from app.core.middleware import ApiGuardMiddleware
 from app.db.session import get_engine
-from app.routers import admin_auth, admin_ops, admin_resources, connector, public
+from app.routers import admin_auth, admin_commerce, admin_ops, admin_resources, connector, public, shop
 
 API_VERSION = "2.0.0"
 
@@ -48,8 +48,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         public.media,
         admin_auth.router,
         admin_ops.router,
+        admin_commerce.router,
         admin_resources.router,
         connector.router,
+        shop.router,
+        shop.webhooks,
     ):
         app.include_router(r)
 

@@ -792,3 +792,273 @@ class SyncConflict(Base):
     resolution: Mapped[str] = mapped_column(String(40))  # erp_wins, website_wins, manual
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     resolved: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+# ================================================================ commerce (website-owned workflow; ERPNext owns invoices/stock)
+
+
+class CustomerAccount(TimestampMixin, Base):
+    __tablename__ = "customer_account"
+    id: Mapped[uuid.UUID] = _id()
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    password_hash: Mapped[str | None] = mapped_column(String(255))
+    full_name: Mapped[str] = mapped_column(String(160))
+    phone: Mapped[str | None] = mapped_column(String(40))
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(16), default="active")  # active | disabled | deleted
+    kind: Mapped[str] = mapped_column(String(16), default="retail")  # retail | wholesale
+    company: Mapped[str | None] = mapped_column(String(160))
+    tax_id: Mapped[str | None] = mapped_column(String(40))
+    marketing_consent: Mapped[bool] = mapped_column(Boolean, default=False)
+    preferences: Mapped[dict] = mapped_column(JSONB, default=dict)
+    notes: Mapped[str | None] = mapped_column(Text)
+    erp_customer: Mapped[str | None] = mapped_column(String(140), index=True)
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+
+
+class CustomerToken(Base):
+    """Session, email-verification and password-reset tokens (only hashes are stored)."""
+
+    __tablename__ = "customer_token"
+    id: Mapped[uuid.UUID] = _id()
+    customer_id: Mapped[uuid.UUID] = _fk("customer_account.id", nullable=False, ondelete="CASCADE")
+    kind: Mapped[str] = mapped_column(String(12))  # session | verify | reset
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    customer: Mapped[CustomerAccount] = relationship(lazy="joined")
+
+
+class CustomerAddress(TimestampMixin, Base):
+    __tablename__ = "customer_address"
+    id: Mapped[uuid.UUID] = _id()
+    customer_id: Mapped[uuid.UUID] = _fk("customer_account.id", nullable=False, ondelete="CASCADE")
+    label: Mapped[str | None] = mapped_column(String(40))
+    name: Mapped[str] = mapped_column(String(160))
+    phone: Mapped[str] = mapped_column(String(40))
+    line1: Mapped[str] = mapped_column(String(200))
+    line2: Mapped[str | None] = mapped_column(String(200))
+    city: Mapped[str] = mapped_column(String(120))
+    state: Mapped[str] = mapped_column(String(120))
+    postal_code: Mapped[str] = mapped_column(String(12))
+    country: Mapped[str] = mapped_column(String(2), default="IN")
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class WishlistItem(Base):
+    __tablename__ = "wishlist_item"
+    id: Mapped[uuid.UUID] = _id()
+    customer_id: Mapped[uuid.UUID] = _fk("customer_account.id", nullable=False, ondelete="CASCADE")
+    product_id: Mapped[uuid.UUID] = _fk("product.id", nullable=False, ondelete="CASCADE")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    __table_args__ = (UniqueConstraint("customer_id", "product_id"),)
+
+
+class Cart(TimestampMixin, Base):
+    __tablename__ = "cart"
+    id: Mapped[uuid.UUID] = _id()
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)  # guest carts
+    customer_id: Mapped[uuid.UUID | None] = _fk("customer_account.id", ondelete="CASCADE")
+    status: Mapped[str] = mapped_column(String(12), default="active")  # active | converted | merged
+    coupon_code: Mapped[str | None] = mapped_column(String(40))
+    email: Mapped[str | None] = mapped_column(String(254))  # for abandoned-cart reporting only
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    items: Mapped[list["CartItem"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin", order_by="CartItem.created_at"
+    )
+
+
+class CartItem(Base):
+    __tablename__ = "cart_item"
+    id: Mapped[uuid.UUID] = _id()
+    cart_id: Mapped[uuid.UUID] = _fk("cart.id", nullable=False, ondelete="CASCADE")
+    product_id: Mapped[uuid.UUID] = _fk("product.id", nullable=False, ondelete="CASCADE")
+    quantity: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    product: Mapped[Product] = relationship(lazy="joined")
+    __table_args__ = (UniqueConstraint("cart_id", "product_id"), CheckConstraint("quantity > 0", name="qty"))
+
+
+class Coupon(TimestampMixin, Base):
+    __tablename__ = "coupon"
+    id: Mapped[uuid.UUID] = _id()
+    code: Mapped[str] = mapped_column(String(40), unique=True)
+    description: Mapped[str | None] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(16))  # percent | fixed | free_shipping
+    value: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    min_subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    max_uses: Mapped[int | None] = mapped_column(Integer)
+    used_count: Mapped[int] = mapped_column(Integer, default=0)
+    per_customer_limit: Mapped[int | None] = mapped_column(Integer)
+    customer_kind: Mapped[str | None] = mapped_column(String(16))  # restrict to retail / wholesale
+    starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    active: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
+    __table_args__ = (CheckConstraint("kind in ('percent','fixed','free_shipping')", name="kind"),)
+
+
+class Order(TimestampMixin, Base):
+    """State is changed only through app.commerce.orders.transition (row-locked, versioned, evented)."""
+
+    __tablename__ = "shop_order"
+    id: Mapped[uuid.UUID] = _id()
+    number: Mapped[str] = mapped_column(String(24), unique=True)
+    customer_id: Mapped[uuid.UUID | None] = _fk("customer_account.id")
+    email: Mapped[str] = mapped_column(String(254), index=True)
+    phone: Mapped[str | None] = mapped_column(String(40))
+    customer_kind: Mapped[str] = mapped_column(String(16), default="retail")
+    status: Mapped[str] = mapped_column(String(20), default="pending_payment", index=True)
+    payment_status: Mapped[str] = mapped_column(String(20), default="unpaid", index=True)
+    fulfilment_status: Mapped[str] = mapped_column(String(20), default="unfulfilled", index=True)
+    currency: Mapped[str] = mapped_column(String(3), default="INR")
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    discount_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    shipping_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    tax_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    grand_total: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    refunded_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), default=0)
+    tax_label: Mapped[str | None] = mapped_column(String(60))
+    coupon_code: Mapped[str | None] = mapped_column(String(40))
+    shipping_method: Mapped[str] = mapped_column(String(40))
+    shipping_address: Mapped[dict] = mapped_column(JSONB)
+    billing_address: Mapped[dict] = mapped_column(JSONB)
+    notes: Mapped[str | None] = mapped_column(Text)
+    access_hash: Mapped[str] = mapped_column(String(64))  # guest order-tracking link
+    idempotency_key: Mapped[str] = mapped_column(String(80), unique=True)
+    placed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    erp_customer: Mapped[str | None] = mapped_column(String(140))
+    erp_sales_order: Mapped[str | None] = mapped_column(String(140))
+    erp_sales_invoice: Mapped[str | None] = mapped_column(String(140))
+    erp_payment_entry: Mapped[str | None] = mapped_column(String(140))
+    erp_delivery_note: Mapped[str | None] = mapped_column(String(140))
+    erp_credit_note: Mapped[str | None] = mapped_column(String(140))
+    invoice_asset_id: Mapped[uuid.UUID | None] = _fk("asset.id")
+    sync_status: Mapped[str] = mapped_column(String(16), default="pending")
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    items: Mapped[list["OrderItem"]] = relationship(cascade="all, delete-orphan", lazy="selectin")
+    events: Mapped[list["OrderEvent"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin", order_by="OrderEvent.at"
+    )
+
+
+class OrderItem(Base):
+    __tablename__ = "shop_order_item"
+    id: Mapped[uuid.UUID] = _id()
+    order_id: Mapped[uuid.UUID] = _fk("shop_order.id", nullable=False, ondelete="CASCADE")
+    product_id: Mapped[uuid.UUID | None] = _fk("product.id")
+    sku: Mapped[str | None] = mapped_column(String(140))
+    name: Mapped[str] = mapped_column(String(200))
+    flavour: Mapped[str | None] = mapped_column(String(80))
+    format: Mapped[str | None] = mapped_column(String(80))
+    unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    quantity: Mapped[int] = mapped_column(Integer)
+    line_total: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    returned_qty: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class OrderEvent(Base):
+    __tablename__ = "shop_order_event"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    order_id: Mapped[uuid.UUID] = _fk("shop_order.id", nullable=False, ondelete="CASCADE")
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    kind: Mapped[str] = mapped_column(String(40))
+    message: Mapped[str] = mapped_column(Text, default="")
+    actor: Mapped[str] = mapped_column(String(160), default="system")
+    data: Mapped[dict] = mapped_column(JSONB, default=dict)
+    customer_visible: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class Payment(TimestampMixin, Base):
+    __tablename__ = "payment"
+    id: Mapped[uuid.UUID] = _id()
+    order_id: Mapped[uuid.UUID] = _fk("shop_order.id", nullable=False, ondelete="CASCADE")
+    provider: Mapped[str] = mapped_column(String(20))  # simulated | razorpay | cashfree
+    provider_ref: Mapped[str] = mapped_column(String(120), unique=True)
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    currency: Mapped[str] = mapped_column(String(3))
+    status: Mapped[str] = mapped_column(
+        String(24), default="created"
+    )  # created|pending|captured|failed|refunded|partially_refunded
+    failure_reason: Mapped[str | None] = mapped_column(String(200))
+    raw: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
+class PaymentEvent(Base):
+    """Provider events are stored once (unique id) so webhook retries can never apply twice."""
+
+    __tablename__ = "payment_event"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    provider: Mapped[str] = mapped_column(String(20))
+    provider_event_id: Mapped[str] = mapped_column(String(120))
+    payment_id: Mapped[uuid.UUID | None] = _fk("payment.id", ondelete="CASCADE")
+    type: Mapped[str] = mapped_column(String(40))
+    payload: Mapped[dict] = mapped_column(JSONB, default=dict)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    __table_args__ = (UniqueConstraint("provider", "provider_event_id"),)
+
+
+class Refund(TimestampMixin, Base):
+    __tablename__ = "refund"
+    id: Mapped[uuid.UUID] = _id()
+    order_id: Mapped[uuid.UUID] = _fk("shop_order.id", nullable=False, ondelete="CASCADE")
+    payment_id: Mapped[uuid.UUID | None] = _fk("payment.id")
+    amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    reason: Mapped[str] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(16), default="processed")  # requested | processed | failed
+    provider_ref: Mapped[str | None] = mapped_column(String(120))
+    idempotency_key: Mapped[str] = mapped_column(String(80), unique=True)
+    actor: Mapped[str] = mapped_column(String(160))
+
+
+class ReturnRequest(TimestampMixin, Base):
+    __tablename__ = "return_request"
+    id: Mapped[uuid.UUID] = _id()
+    order_id: Mapped[uuid.UUID] = _fk("shop_order.id", nullable=False, ondelete="CASCADE")
+    items: Mapped[list[dict]] = mapped_column(JSONB, default=list)  # [{order_item_id, quantity}]
+    reason: Mapped[str] = mapped_column(Text)
+    resolution: Mapped[str] = mapped_column(String(16), default="refund")  # refund | replacement
+    status: Mapped[str] = mapped_column(
+        String(16), default="requested"
+    )  # requested|approved|rejected|received|completed
+    admin_note: Mapped[str | None] = mapped_column(Text)
+
+
+class Shipment(TimestampMixin, Base):
+    __tablename__ = "shipment"
+    id: Mapped[uuid.UUID] = _id()
+    order_id: Mapped[uuid.UUID] = _fk("shop_order.id", nullable=False, ondelete="CASCADE")
+    carrier: Mapped[str] = mapped_column(String(80))
+    tracking_number: Mapped[str | None] = mapped_column(String(80))
+    status: Mapped[str] = mapped_column(
+        String(16), default="packed"
+    )  # packed | shipped | delivered | returned
+    shipped_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class MailMessage(Base):
+    """Notification outbox. Until a delivery provider is approved, messages are recorded here (development mailbox)
+    and never sent. Demo recipients are never contacted by any provider."""
+
+    __tablename__ = "mail_message"
+    id: Mapped[uuid.UUID] = _id()
+    to: Mapped[str] = mapped_column(String(254), index=True)
+    subject: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)
+    template: Mapped[str] = mapped_column(String(60))
+    status: Mapped[str] = mapped_column(
+        String(16), default="recorded"
+    )  # recorded | sent | failed | suppressed
+    provider: Mapped[str] = mapped_column(String(30), default="dev-mailbox")
+    related: Mapped[dict] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )

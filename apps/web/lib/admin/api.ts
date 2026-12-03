@@ -12,9 +12,9 @@ export class AdminError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: { field: string; message: string }[]) { super(message); }
 }
 
-export async function call<T>(method: string, path: string, body?: unknown, retried = false): Promise<T> {
+export async function call<T>(method: string, path: string, body?: unknown, retried = false, extra: Record<string, string> = {}): Promise<T> {
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...extra };
   if (method !== 'GET' && csrf) headers['x-csrf-token'] = csrf;
   if (body !== undefined && !isForm) headers['content-type'] = 'application/json';
   const res = await fetch(`/api/v1/admin${path}`, { method, headers, credentials: 'same-origin',
@@ -24,7 +24,7 @@ export async function call<T>(method: string, path: string, body?: unknown, retr
     return (type.includes('json') ? await res.json() : await res.blob()) as T;
   }
   const err = await res.json().catch(() => ({ error: { code: 'http_error', message: `HTTP ${res.status}` } }));
-  if (err.error?.code === 'reauth_required' && !retried && reauthHandler && (await reauthHandler())) return call<T>(method, path, body, true);
+  if (err.error?.code === 'reauth_required' && !retried && reauthHandler && (await reauthHandler())) return call<T>(method, path, body, true, extra);
   throw new AdminError(res.status, err.error?.code ?? 'error', err.error?.message ?? 'Request failed', err.error?.details);
 }
 

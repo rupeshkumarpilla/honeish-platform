@@ -4,11 +4,12 @@ import { call, get, postA, put, type Row, type Session } from '@/lib/admin/api';
 import { Markdown } from '../site/Markdown';
 import { fmt, ResourceView } from './Resource';
 import { Icon } from '../icons/Icon';
+import { CommerceSettings } from './Commerce';
 
 function useLoad<T>(path: string | null): [T | null, () => void, string] {
   const [d, setD] = useState<T | null>(null); const [e, setE] = useState('');
   const load = useCallback(() => { if (path) get<T>(path).then((x) => { setD(x); setE(''); }).catch((x: Error) => setE(x.message)); }, [path]);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetching
+   
   useEffect(() => { load(); }, [load]);
   return [d, load, e];
 }
@@ -310,7 +311,7 @@ function Trends() {
 
 // ------------------------------------------------------------------ settings
 export function Settings() {
-  return <Tabs tabs={['Feature switches', 'Regions', 'Languages', 'Role mapping', 'Pipelines']}>{(t) => t === 'Feature switches' ? <Flags /> : t === 'Regions' ? <ResourceView name="regions" />
+  return <Tabs tabs={['Feature switches', 'Commerce', 'Regions', 'Languages', 'Role mapping', 'Pipelines']}>{(t) => t === 'Feature switches' ? <Flags /> : t === 'Commerce' ? <CommerceSettings /> : t === 'Regions' ? <ResourceView name="regions" />
     : t === 'Languages' ? <><p className="notice">Enable a language when its interface text and content have been translated and reviewed.</p><ResourceView name="locales" /></>
     : t === 'Role mapping' ? <><p className="notice">Assign roles to people in ERPNext. This table only maps ERPNext roles to HONEISH capabilities.</p><ResourceView name="role-capabilities" /><Caps /></>
     : <PipelineStages />}</Tabs>;

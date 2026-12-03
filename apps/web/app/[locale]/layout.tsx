@@ -8,6 +8,7 @@ import { getMessages, isLocale, LOCALES } from '@/lib/i18n';
 import { plain } from '@/lib/tokens';
 import { EnquiryProvider } from '@/components/site/EnquiryContext';
 import { SiteHeader } from '@/components/site/SiteHeader';
+import { ShopProvider } from '@/components/shop/ShopContext';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { Analytics } from '@/components/site/Analytics';
 
@@ -64,12 +65,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={locale} dir={site.locales.find((l) => l.code === locale)?.dir ?? 'ltr'} className={`${display.variable} ${text.variable}`}>
       <body>
         <a className="skip-link" href="#main">{m.nav.skip}</a>
-        <EnquiryProvider>
+        <EnquiryProvider><ShopProvider>
           {site.banners[0] && <div className="banner">{site.banners[0].href ? <a href={site.banners[0].href}>{site.banners[0].text}</a> : site.banners[0].text}</div>}
           <SiteHeader locale={locale} groups={groups} enquire={{ href: L('/enquiry'), label: m.nav.enquire }} locales={site.locales} t={{ menu: m.nav.menu, close: m.nav.close, enquiry: m.nav.enquiry, language: m.nav.language, primary: m.nav.primary }} />
           <main id="main" tabIndex={-1}>{children}</main>
           <SiteFooter locale={locale} m={m} site={site} />
-        </EnquiryProvider>
+        </ShopProvider></EnquiryProvider>
         <Analytics />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd).replace(/</g, '\\u003c') }} />
       </body>
