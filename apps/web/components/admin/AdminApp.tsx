@@ -7,6 +7,7 @@ import { Icon } from '../icons/Icon';
 import * as S from './Sections';
 import * as C from './Commerce';
 import { PackingSlip } from './PackingSlip';
+import { Executive, GlobalSearch } from './Insights';
 
 type NavItem = { path: string; label: string; cap?: string[]; group: string; icon?: string };
 const NAV: NavItem[] = [
@@ -50,7 +51,7 @@ export function AdminApp({ path }: { path: string[] }) {
   const current = visible.find((n) => n.path === section);
   const groups = [...new Set(visible.map((n) => n.group))];
   const view = !current ? <p className="notice">This section is not available for your roles. Roles are assigned in ERPNext.</p>
-    : section === '' ? <S.Dashboard session={session} /> : section === 'orders' ? <C.Orders session={session} /> : section === 'customers' ? <C.Customers />
+    : section === '' ? <Executive session={session} /> : section === 'orders' ? <C.Orders session={session} /> : section === 'customers' ? <C.Customers />
     : section === 'inventory' ? <C.Inventory /> : section === 'sales' ? <C.Sales /> : section === 'coupons' ? <C.Coupons /> : section === 'mailbox' ? <C.Mailbox /> : section === 'crm' ? <S.Crm /> : section === 'support' ? <S.Support /> : section === 'products' ? <S.Products />
     : section === 'quality' ? <S.Quality /> : section === 'assets' ? <S.Assets /> : section === 'content' ? <S.Content /> : section === 'seo' ? <S.Seo />
     : section === 'marketing' ? <S.Marketing /> : section === 'analytics' ? <S.Analytics session={session} /> : section === 'careers' ? <S.Careers />
@@ -62,12 +63,12 @@ export function AdminApp({ path }: { path: string[] }) {
         <nav aria-label="Admin">{groups.map((g) => <div key={g}><p>{g}</p>{visible.filter((n) => n.group === g).map((n) =>
           <Link key={n.path} href={`/admin${n.path ? `/${n.path}` : ''}`} aria-current={n.path === section ? 'page' : undefined}><Icon name={n.icon ?? 'hex'} className="nav-icon" />{n.label}</Link>)}</div>)}</nav>
         <div style={{ padding: '1.5rem 0.6rem 0', fontSize: '0.85rem' }}>
-          <div>{session.user.name}</div><div style={{ color: '#a7977a' }}>{session.user.email}</div>
-          <button className="btn ghost" style={{ color: '#e6d6b5', marginTop: 8 }} onClick={async () => { await postA('/auth/logout'); setCsrf(null); setSession(null); }}>Sign out</button>
-          <p><Link href="/en" style={{ color: '#e6d6b5' }}>View website</Link></p>
+          <div>{session.user.name}</div><div style={{ color: '#B9C4B5' }}>{session.user.email}</div>
+          <button className="btn ghost" style={{ color: '#F5EEDF', marginTop: 8 }} onClick={async () => { await postA('/auth/logout'); setCsrf(null); setSession(null); }}>Sign out</button>
+          <p><Link href="/en" style={{ color: '#F5EEDF' }}>View website</Link></p>
         </div>
       </aside>
-      <main className="main" id="main">{view}</main>
+      <main className="main" id="main"><GlobalSearch />{view}</main>
       {reauth && <Reauth done={(ok) => { reauth(ok); setReauth(null); }} />}
     </div>
   );

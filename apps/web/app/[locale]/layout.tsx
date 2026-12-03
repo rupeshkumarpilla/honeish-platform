@@ -16,7 +16,7 @@ const display = Bodoni_Moda({ subsets: ['latin'], variable: '--f-display', displ
 // Only the headline face is preloaded; body text renders immediately in a metric-matched fallback.
 const text = Hanken_Grotesk({ subsets: ['latin'], variable: '--f-text', display: 'swap', preload: false });
 
-export const viewport: Viewport = { themeColor: '#1a1208', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#172B23', width: 'device-width', initialScale: 1 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;

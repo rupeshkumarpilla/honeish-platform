@@ -27,7 +27,7 @@ function Line({ series, label }: { series: { date: string; value: number }[]; la
   if (series.length < 2) return <p style={{ color: 'var(--ink-soft)' }}>Not enough data yet.</p>;
   const max = Math.max(...series.map((s) => s.value), 1); const w = 600; const h = 140;
   const pts = series.map((s, i) => `${(i / (series.length - 1)) * w},${h - (s.value / max) * (h - 10)}`).join(' ');
-  return <figure style={{ margin: 0 }}><svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} style={{ width: '100%', height: 150 }}><polyline points={pts} fill="none" stroke="#6b3a12" strokeWidth="2.5" /></svg>
+  return <figure style={{ margin: 0 }}><svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label} style={{ width: '100%', height: 150 }}><polyline points={pts} fill="none" stroke="#8A5F14" strokeWidth="2.5" /></svg>
     <figcaption className="visually-hidden">{series.map((s) => `${s.date}: ${s.value}`).join('; ')}</figcaption></figure>;
 }
 
@@ -234,7 +234,7 @@ function TicketThread({ id }: { id: string }) {
   const [d, reload] = useLoad<Row & { messages: Row[] }>(`/tickets/${id}/thread`);
   if (!d) return null;
   return <div className="panel"><p>{String(d.name)} · <a href={`mailto:${d.email}`}>{String(d.email)}</a> {d.batch_no ? `· batch ${d.batch_no}` : ''} {d.erp_issue ? `· ERPNext ${d.erp_issue}` : ''}</p>
-    <ol style={{ listStyle: 'none', padding: 0 }}>{d.messages.map((m) => <li key={String(m.id)} className="notice" style={{ borderLeftColor: m.direction === 'inbound' ? '#8c9a86' : m.direction === 'internal' ? '#8a5a00' : '#6b3a12' }}>
+    <ol style={{ listStyle: 'none', padding: 0 }}>{d.messages.map((m) => <li key={String(m.id)} className="notice" style={{ borderLeftColor: m.direction === 'inbound' ? '#8FA394' : m.direction === 'internal' ? '#8a5a00' : '#8A5F14' }}>
       <strong>{String(m.author_label)}</strong> {fmt(m.direction)} {fmt(m.created_at)}<div style={{ whiteSpace: 'pre-wrap' }}>{String(m.body)}</div></li>)}</ol>
     <form className="form" onSubmit={async (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); await postA(`/tickets/${id}/reply`, { body: fd.get('body'), internal: fd.get('internal') === 'on', status: fd.get('status') || null }); e.currentTarget.reset(); reload(); }}>
       <div className="field"><label htmlFor="rb">Reply (visible on the visitor&apos;s tracking page; email/WhatsApp delivery awaits the notification decision)</label><textarea id="rb" name="body" required rows={4} /></div>

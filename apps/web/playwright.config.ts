@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Runs against an already started stack (API :8000 + web :3000). See docs/setup.md.
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/global-setup.ts',
   timeout: 60_000,
   fullyParallel: false,
   workers: 2,

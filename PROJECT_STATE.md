@@ -29,6 +29,13 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
 - Tests: API 56 passed (+3 live skipped); e2e 62 passed; unit 19. Docs: `docs/ECOMMERCE_ROADMAP.md`, `ERPNext_IMPLEMENTATION.md`, `DATA_OWNERSHIP.md`, `INTEGRATION_ARCHITECTURE.md`, `ADMIN_PANEL_FEATURES.md`, `DEMO_DATA_CATALOGUE.md`, `TESTING_REPORT.md`, `SECURITY_REVIEW.md`, `DEPLOYMENT_READINESS.md`.
 - Not committed yet (needs approval).
 
+## Visual refinement + admin BI (2026-12-03) — not committed
+- Honeycomb/scroll bug fixed at the root (two grids moving at different speeds + uncovered strip in the home film); regression e2e at 3 viewports. `docs/VISUAL_MOTION_AUDIT.md`.
+- Golden botanical identity as central tokens (gold #E5AD32, forest #263D30, deep green #172B23, ivory #F5EEDF, earth #49382D) across site and admin; two accessibility adjustments documented in `docs/DESIGN_SYSTEM.md`.
+- Admin "Business overview": KPIs with period comparison, 20+ drill-down SVG charts with data tables, needs-attention panel, system health, staff activity, presets, CSV export, print, widget customisation, global search, order URL filters, saved filters and bulk actions. Metric sources in `docs/ADMIN_ANALYTICS.md`; payables/expenses/profit/cash flow shown as unavailable (not synced).
+- Tests: API 58 (+3 live skipped), e2e 67 (+1 skip), unit 19; Lighthouse home 92–94 / a11y 100 (`docs/PERFORMANCE_REPORT.md`).
+- Docker restarted during the session; containers were started again with `docker start` (none recreated). `backend-db-1` (not this project) was left stopped.
+
 ## Next (option B)
 1. LCP 2.7–3.1 s (simulated mobile) vs 2.5 s target: investigate render delay on the hero render and text.
 2. Move this monorepo into `rupeshkumarpilla/Website-for-testing-` on a new branch (approval per git step); tell the original repo's session its option-A roadmap is superseded.

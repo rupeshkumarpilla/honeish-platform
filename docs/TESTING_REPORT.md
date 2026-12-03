@@ -1,12 +1,12 @@
-# Testing report — 2026-12-03
+# Testing report — 2026-12-03 (updated after the visual/BI phase)
 
 Local stack: API (FastAPI) on :8000, web (Next.js) on :3000, Postgres 17, demo ERPNext site on :8081.
 
 | Suite | Result | Command |
 |---|---|---|
-| API unit/integration (pytest) | **56 passed, 3 skipped** (live-ERPNext tests skip unless `HONEISH_ERP_LIVE_TESTS=1`) — includes 15 new commerce tests | `cd services/api && uv run pytest` |
+| API unit/integration (pytest) | **58 passed, 3 skipped** (+2 analytics: figures reconcile with orders; capability trimming) (live-ERPNext tests skip unless `HONEISH_ERP_LIVE_TESTS=1`) — includes 15 new commerce tests | `cd services/api && uv run pytest` |
 | Lint / migrations | ruff clean; `alembic check`: no drift | `uv run ruff check app tests`; `uv run alembic check` |
-| Web e2e (Playwright, desktop + Pixel 7, axe WCAG 2.2 AA) | **62 passed, 1 skipped** (pre-existing skip) | `cd apps/web && npx playwright test` |
+| Web e2e (Playwright, desktop + Pixel 7, axe WCAG 2.2 AA) | **67 passed, 1 skipped** (pre-existing skip) — adds honeycomb/scroll regression at 3 viewports, reduced motion, long pages, executive dashboard (presets, drill-down, export, data tables, search, console-error check) | `cd apps/web && npx playwright test` |
 | Web unit (Vitest) | 19 passed | `npx vitest run` |
 | Types / lint / build | `tsc` clean; eslint 0 errors; `next build` compiles | — |
 | npm audit (prod deps) | 0 vulnerabilities | `npm audit --omit=dev` |
@@ -39,6 +39,11 @@ Local stack: API (FastAPI) on :8000, web (Next.js) on :3000, Postgres 17, demo E
 | ERPNext: replay of a dead-lettered event; no duplicates on retry | manual (admin retry endpoint) |
 | Admin commerce screens render without errors; order drawer; sales KPIs | e2e |
 | Accessibility (axe) on cart, checkout, confirmation, register, profile + all public pages | e2e |
+
+## Visual/BI phase findings fixed
+- Honeycomb: doubled grid + uncovered strip in the home film (root cause in `VISUAL_MOTION_AUDIT.md`); regression test proven to fail on the old CSS.
+- Analytics: Postgres grouping failed when the time bucket used bind parameters (now validated literals); stock rows without a warehouse crashed the inventory block; duplicate React key in a chart table.
+- e2e: local rate-limit counters now reset by `e2e/global-setup.ts` (localhost only) — the limits themselves are unchanged.
 
 ## Bugs found and fixed during testing
 - Shop router was not registered (404 on all shop routes).

@@ -4,7 +4,7 @@ import { AdminError, del, get, patch, postA, type ListResult, type Row } from '@
 import { RESOURCES, type Field } from './fields';
 
 export function fmt(v: unknown): ReactNode {
-  if (v === null || v === undefined || v === '') return <span style={{ color: '#9a8a70' }}>—</span>;
+  if (v === null || v === undefined || v === '') return <span style={{ color: '#8A7A68' }}>—</span>;
   if (typeof v === 'boolean') return <span className={`pill ${v ? 'ok' : ''}`}>{v ? 'Yes' : 'No'}</span>;
   if (Array.isArray(v)) return v.join(', ');
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) return new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });

@@ -13,6 +13,7 @@ test.describe('admin commerce @desktop-only', () => {
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
     page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`console: ${m.text().slice(0, 300)}`); });
     await page.goto('/admin');
     await page.getByLabel('Email').fill('admin@honeish.local');
     await page.getByLabel('Password').fill(PASSWORD);
@@ -49,4 +50,36 @@ test.describe('admin commerce @desktop-only', () => {
     await expect(page.locator('.card').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'By flavour' })).toBeVisible();
   });
+
+  test('executive dashboard: KPIs, charts, presets, drill-down, export, search', async () => {
+    await page.goto('/admin');
+    await expect(page.getByRole('heading', { level: 1, name: 'Business overview' })).toBeVisible();
+    await expect(page.locator('.kpi').first()).toBeVisible();
+    for (const t of ['Net sales over time', 'Order status', 'Top products', 'Sales by packaging format', 'Customer acquisition', 'Available stock by product', 'Sales by state']) {
+      await expect(page.locator('figcaption', { hasText: t })).toBeVisible();
+    }
+    await expect(page.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/admin-dashboard.png`, fullPage: true });
+    // accessible data table behind each chart
+    await page.locator('figure', { hasText: 'Order status' }).getByText('Data table').click();
+    await expect(page.locator('figure', { hasText: 'Order status' }).locator('table')).toBeVisible();
+    // preset changes the range
+    const before = await page.locator('.range-note').innerText();
+    await page.getByRole('button', { name: 'Last 7 days' }).click();
+    await expect(page.locator('.range-note')).not.toHaveText(before);
+    await page.getByRole('button', { name: 'Last 90 days' }).click();
+    // export
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export CSV' }).click();
+    expect((await dl).suggestedFilename()).toMatch(/^honeish-dashboard-.*\.csv$/);
+    // drill-down from the status chart legend to the filtered order list
+    await page.locator('figure', { hasText: 'Order status' }).getByRole('link', { name: /Delivered/ }).click();
+    await expect(page).toHaveURL(/\/admin\/orders\?status=delivered/);
+    await expect(page.getByRole('button', { name: /^delivered/ })).toHaveAttribute('aria-pressed', 'true');
+    // global search
+    await page.getByLabel('Search orders, customers, enquiries, tickets and products').fill('demo.customer001');
+    await expect(page.locator('.gs-list')).toContainText('Customer');
+    expect(errors).toEqual([]);
+  });
 });
+

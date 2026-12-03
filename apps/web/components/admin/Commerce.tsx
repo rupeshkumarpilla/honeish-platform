@@ -36,10 +36,25 @@ const qs = (o: Record<string, string | number | undefined>) => new URLSearchPara
 const STATUSES = ['', 'pending_payment', 'paid', 'processing', 'packed', 'shipped', 'delivered', 'cancelled', 'returned'];
 
 export function Orders({ session }: { session: Session }) {
-  const [f, setF] = useState({ status: '', q: '', demo: '', kind: '', page: 1 });
+  // filters can arrive from dashboard drill-downs and global search (?status=a,b&q=&kind=&demo=)
+  const [f, setF] = useState(() => {
+    const u = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
+    return { status: u.get('status') ?? '', q: u.get('q') ?? '', demo: u.get('demo') ?? '', kind: u.get('kind') ?? '', page: 1 };
+  });
   const query = qs({ ...f, size: 25 });
   const [d, reload, e] = useData<{ items: Dict[]; total: number; counts: Record<string, number> }>(`/orders?${query}`);
   const [open, setOpen] = useState<string | null>(null);
+  const [sel, setSel] = useState<string[]>([]); const [bulkMsg, setBulkMsg] = useState('');
+  const [saved, setSaved] = useState<{ name: string; f: typeof f }[]>([]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- per-browser saved filters
+  useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem('honeish.orders.filters') ?? '[]')); } catch { setSaved([]); } }, []);
+  const persist = (x: typeof saved) => { setSaved(x); localStorage.setItem('honeish.orders.filters', JSON.stringify(x)); };
+  const bulk = async (action: string) => {
+    let ok = 0; const failed: string[] = [];
+    for (const num of sel) { try { await postA(`/orders/${num}/action`, { action }); ok++; } catch { failed.push(num); } }
+    setBulkMsg(`${ok} order(s) updated.${failed.length ? ` Not possible for: ${failed.join(', ')}` : ''}`); setSel([]); reload();
+  };
+  const canManage = session.capabilities.includes('orders.manage');
   return (<section>
     <div className="topbar"><h1>Orders</h1><a className="btn ghost" href={`/api/v1/admin/orders.csv?${qs({ status: f.status, q: f.q, demo: f.demo, kind: f.kind })}`}>Export CSV</a></div>
     <div className="row" role="group" aria-label="Filter by status" style={{ marginBottom: '0.8rem', flexWrap: 'wrap' }}>
@@ -53,15 +68,24 @@ export function Orders({ session }: { session: Session }) {
       <label className="visually-hidden" htmlFor="odemo">Demo data</label>
       <select id="odemo" value={f.demo} onChange={(ev) => setF({ ...f, demo: ev.target.value, page: 1 })}><option value="">Demo + real</option><option value="true">Demo only</option><option value="false">Real only</option></select>
       <button className="btn">Search</button>
+      <button type="button" className="btn ghost" onClick={() => { const name = prompt('Name this filter'); if (name) persist([...saved.filter((x) => x.name !== name), { name, f: { ...f, page: 1 } }]); }}>Save filter</button>
+      {saved.map((x) => <span key={x.name} className="row"><button type="button" className="btn ghost" onClick={() => setF(x.f)}>{x.name}</button>
+        <button type="button" className="btn ghost" aria-label={`Delete saved filter ${x.name}`} onClick={() => persist(saved.filter((y) => y.name !== x.name))}>×</button></span>)}
     </form>
     <Err e={e} />
-    <div className="panel scroll"><table className="grid"><thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>ERPNext</th></tr></thead>
+    {canManage && sel.length > 0 && <div className="row panel" role="region" aria-label="Bulk actions"><b>{sel.length} selected</b>
+      <button className="btn" onClick={() => bulk('start_processing')}>Start processing</button><button className="btn" onClick={() => bulk('pack')}>Mark packed</button>
+      <button className="btn ghost" onClick={() => setSel([])}>Clear</button></div>}
+    {bulkMsg && <p className="notice" role="status">{bulkMsg}</p>}
+    <div className="panel scroll"><table className="grid"><thead><tr>{canManage && <th><span className="visually-hidden">Select</span></th>}<th>Order</th><th>Placed</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>ERPNext</th></tr></thead>
       <tbody>{d?.items.map((o) => <tr key={String(o.number)}>
+        {canManage && <td><input type="checkbox" aria-label={`Select ${String(o.number)}`} checked={sel.includes(String(o.number))}
+          onChange={(ev) => setSel(ev.target.checked ? [...sel, String(o.number)] : sel.filter((x) => x !== String(o.number)))} /></td>}
         <td><button className="btn ghost" onClick={() => setOpen(String(o.number))}>{String(o.number)}</button> <Demo on={o.is_demo} /></td>
         <td>{when(o.placed_at)}</td><td>{String(o.name ?? '')}<br /><small>{String(o.email)} · {String(o.customer_kind)}</small></td>
         <td>{String(o.items)}</td><td>{inr(o.grand_total)}{Number(o.refunded_total) > 0 && <><br /><small>refunded {inr(o.refunded_total)}</small></>}</td>
         <td><Pill v={o.status} /></td><td><Pill v={o.payment_status} /></td><td><Pill v={o.sync_status} /></td></tr>)}
-        {d && !d.items.length && <tr><td colSpan={8}>No orders match.</td></tr>}</tbody></table>
+        {d && !d.items.length && <tr><td colSpan={9}>No orders match.</td></tr>}</tbody></table>
       {d && <Pager page={f.page} size={25} total={d.total} set={(p) => setF({ ...f, page: p })} />}</div>
     {open && <Drawer title={`Order ${open}`} onClose={() => { setOpen(null); reload(); }}><OrderDetail number={open} session={session} /></Drawer>}
   </section>);
@@ -213,7 +237,7 @@ export function Sales() {
         ['Refunds', inr(d.current.refunds), ''], ['Unpaid / failed', String(d.current.unpaid_or_failed), `${d.sync_pending} awaiting ERPNext sync`]].map(([l, v, s]) =>
         <div className="card" key={l}><div>{l}</div><div className="v">{v}</div><small>{s}</small></div>)}</div>
       <div className="panel"><h2>Revenue per day</h2>{d.series.length < 2 ? <p>Not enough data yet.</p> : <figure style={{ margin: 0 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Revenue per day, last ${d.days} days`} style={{ width: '100%', height: 170 }}><polyline points={pts} fill="none" stroke="#6b3a12" strokeWidth="2.5" /></svg>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Revenue per day, last ${d.days} days`} style={{ width: '100%', height: 170 }}><polyline points={pts} fill="none" stroke="#8A5F14" strokeWidth="2.5" /></svg>
         <figcaption className="visually-hidden">{d.series.map((s) => `${s.day}: ₹${s.revenue}`).join('; ')}</figcaption></figure>}</div>
       <div className="form-grid">
         <div className="panel"><h2>By flavour</h2><Bars rows={d.by_flavour} label="Revenue by flavour" /></div>

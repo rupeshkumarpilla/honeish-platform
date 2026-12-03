@@ -157,7 +157,7 @@ test.describe('customer account, fulfilment and ERPNext @desktop-only', () => {
     await admin.getByRole('button', { name: 'Sign in' }).click();
     await expect(admin.getByRole('navigation', { name: 'Admin' })).toBeVisible();
     await admin.goto('/admin/orders');
-    await admin.getByLabel('Search orders').fill(number);
+    await admin.getByLabel('Search orders', { exact: true }).fill(number);
     await admin.getByRole('button', { name: 'Search' }).click();
     await admin.getByRole('button', { name: number }).click();
     const drawer = admin.getByRole('dialog');

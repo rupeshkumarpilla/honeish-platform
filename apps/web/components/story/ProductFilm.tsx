@@ -11,7 +11,7 @@ import { Icon } from '@/components/icons/Icon';
 type Seq = { model: string; key: string };
 const STORY_FRAMES = 48;
 const FLAVOURS: { key: string; glow: string }[] = [
-  { key: 'original', glow: '233 162 59' }, { key: 'ginger', glow: '217 138 46' }, { key: 'lemon', glow: '240 200 80' },
+  { key: 'original', glow: '229 173 50' }, { key: 'ginger', glow: '217 138 46' }, { key: 'lemon', glow: '240 200 80' },
   { key: 'cinnamon', glow: '201 122 42' }, { key: 'cardamom', glow: '170 178 110' },
 ];
 const JAR = (key: string): Seq => ({ model: 'jar', key });
@@ -24,7 +24,7 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 // product position per chapter: x as a fraction of stage width (product sits opposite the text), and scale
-const XS = [0.24, 0.22, -0.22, 0.2, -0.22, 0];
+const XS = [0.24, 0.22, -0.22, 0.2, -0.22, 0.22];
 const SC = [0.92, 1.14, 1.0, 1.0, 1.04, 0.9];
 
 /** What the film shows at playhead p (0..5). */
@@ -41,7 +41,7 @@ function view(p: number) {
     const t = p - 3;
     if (t < 0.5) { a = JAR('cardamom'); b = STICKS; mix = smooth(0.1, 0.4, t); } else { a = STICKS; b = BOX; mix = smooth(0.6, 0.9, t); }
     glow = '217 150 70';
-  } else if (p >= 4) { a = BOX; glow = '233 162 59'; }
+  } else if (p >= 4) { a = BOX; glow = '229 173 50'; }
   return {
     a, b, mix, glow, x, scale,
     angle: p * 0.55,                                    // turns: the pack keeps rotating while you scroll
