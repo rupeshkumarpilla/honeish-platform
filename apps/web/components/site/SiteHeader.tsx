@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Wordmark } from './Wordmark';
 import { useEnquiry } from './EnquiryContext';
-import { plain } from '@/lib/emoji';
+import { plain } from '@/lib/tokens';
 import { Txt } from '@/components/site/Txt';
 
 export type NavGroup = { id: string; label: string; links: { href: string; label: string; note: string }[] };

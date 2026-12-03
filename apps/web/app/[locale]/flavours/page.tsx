@@ -3,7 +3,7 @@ import { apiOr, type Product } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { FlavourExplorer } from '@/components/flavours/FlavourExplorer';
 import { Txt } from '@/components/site/Txt';
-import { plain } from '@/lib/emoji';
+import { plain } from '@/lib/tokens';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; const m = await getMessages(locale);

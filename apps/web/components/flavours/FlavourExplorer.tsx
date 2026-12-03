@@ -2,8 +2,9 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { frameFor, renderKey, type ModelKey } from '@/lib/catalogue';
-import { FLAVOUR_EMOJI } from '@/lib/emoji';
+import { flavourIcon } from '@/lib/tokens';
 import { Txt } from '@/components/site/Txt';
+import { Icon } from '@/components/icons/Icon';
 
 type Flavour = { slug: string; name: string; accent: string };
 type T = { choose: string; formats: string; status: string; ask: string; seeProducts: string };
@@ -23,14 +24,14 @@ export function FlavourExplorer({ flavours, locale, t }: { flavours: Flavour[]; 
         {flavours.map((x, n) => (
           <button key={x.slug} type="button" role="radio" aria-checked={n === i} tabIndex={n === i ? 0 : -1} className="chip" data-selected={n === i || undefined}
             ref={(el) => { if (el && n === i && document.activeElement?.closest('.flavour-picker')) el.focus(); }} onClick={() => setI(n)}>
-            <span className="emoji" aria-hidden="true">{FLAVOUR_EMOJI[x.slug]}</span>{x.name}
+            <Icon name={flavourIcon(x)} className="chip-icon" />{x.name}
           </button>
         ))}
       </div>
       <div className="flavour-stage on-dark" aria-live="polite">
         <div className="flavour-copy">
           <p className="concept-flag">{t.status}</p>
-          <h3>{f.name} <span className="emoji" aria-hidden="true">{FLAVOUR_EMOJI[f.slug]}</span></h3>
+          <h3>{f.name} <Icon name={flavourIcon(f)} className="chip-icon" /></h3>
           <div className="actions">
             <Link className="button" href={`/${locale}/contact?topic=${encodeURIComponent(f.name)}`}>{t.ask.replace('{name}', f.name)}</Link>
             <Link className="button secondary" href={`/${locale}/collection?flavour=${f.slug}`}>{t.seeProducts.replace('{name}', f.name)}</Link>

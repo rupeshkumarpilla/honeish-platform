@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { call, get, postA, put, type Row, type Session } from '@/lib/admin/api';
 import { Markdown } from '../site/Markdown';
 import { fmt, ResourceView } from './Resource';
+import { Icon } from '../icons/Icon';
 
 function useLoad<T>(path: string | null): [T | null, () => void, string] {
   const [d, setD] = useState<T | null>(null); const [e, setE] = useState('');
@@ -32,7 +33,7 @@ function Line({ series, label }: { series: { date: string; value: number }[]; la
 // ------------------------------------------------------------------ dashboard
 export function Dashboard({ session }: { session: Session }) {
   const [d, , e] = useLoad<{ cards: { key: string; label: string; value: number }[]; sync?: { cursors: Row[]; outbox: Record<string, number>; conflicts_open: number }; security_open?: number }>('/dashboard');
-  return (<section><div className="topbar"><h1>Good to see you, {session.user.name.split(' ')[0]} <span className="emoji" aria-hidden="true">👋</span></h1></div><Err e={e} />
+  return (<section><div className="topbar"><h1>Good to see you, {session.user.name.split(' ')[0]}</h1></div><Err e={e} />
     <div className="cards">{d?.cards.map((c) => <div className="card" key={c.key}><div>{c.label}</div><div className="v">{c.value}</div></div>)}</div>
     {d?.security_open ? <p className="notice bad">{d.security_open} open medium/high security events. Review them under Security.</p> : null}
     {d?.sync && <div className="panel"><h2>ERPNext synchronisation</h2>
@@ -205,7 +206,7 @@ function LeadDetail({ id, onChange }: { id: string; onChange?: () => void }) {
       <div className="field"><label htmlFor="ab">Details</label><textarea id="ab" name="body" required rows={3} /></div><div><button className="btn">Add</button></div></form>
     <h3 style={{ marginTop: '1rem' }}>Communication history</h3>
     <ol style={{ paddingLeft: '1.2rem' }}>{d.activities.map((a) => <li key={String(a.id)} style={{ marginBottom: '0.5rem' }}>{fmt(a.kind)} {fmt(a.created_at)} · {String(a.author_label)}<div style={{ whiteSpace: 'pre-wrap' }}>{String(a.body)}</div>
-      {a.due_at ? <div>Due {fmt(a.due_at)} {a.done_at ? '✓ done' : <button className="btn ghost" onClick={async () => { await postA(`/activities/${a.id}/done`); reload(); }}>Mark done</button>}</div> : null}</li>)}</ol></div>;
+      {a.due_at ? <div>Due {fmt(a.due_at)} {a.done_at ? <><Icon name="check" /> done</> : <button className="btn ghost" onClick={async () => { await postA(`/activities/${a.id}/done`); reload(); }}>Mark done</button>}</div> : null}</li>)}</ol></div>;
 }
 function FollowUps() {
   const [mine, setMine] = useState(false);

@@ -3,24 +3,25 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdminError, get, onReauth, postA, setCsrf, type Session } from '@/lib/admin/api';
 import { Monogram } from '../site/Wordmark';
+import { Icon } from '../icons/Icon';
 import * as S from './Sections';
 
 type NavItem = { path: string; label: string; cap?: string[]; group: string; icon?: string };
 const NAV: NavItem[] = [
-  { path: '', label: 'Dashboard', icon: '📊', group: 'Overview', cap: ['dashboard.view'] },
-  { path: 'crm', label: 'CRM & enquiries', icon: '🤝', group: 'Customers', cap: ['crm.view'] },
-  { path: 'support', label: 'Support', icon: '🛟', group: 'Customers', cap: ['support.manage'] },
-  { path: 'products', label: 'Products & prices', icon: '🍯', group: 'Catalogue', cap: ['products.edit'] },
-  { path: 'quality', label: 'Batches & lab reports', icon: '🔬', group: 'Catalogue', cap: ['quality.manage'] },
-  { path: 'assets', label: 'Digital assets', icon: '🖼️', group: 'Catalogue', cap: ['assets.manage'] },
-  { path: 'content', label: 'Content & journal', icon: '📝', group: 'Publishing', cap: ['content.edit'] },
-  { path: 'seo', label: 'SEO & GEO', icon: '🔎', group: 'Publishing', cap: ['seo.manage'] },
-  { path: 'marketing', label: 'Marketing', icon: '📣', group: 'Growth', cap: ['marketing.manage'] },
-  { path: 'analytics', label: 'Analytics & BI', icon: '📈', group: 'Growth', cap: ['analytics.view', 'bi.operations', 'bi.finance'] },
-  { path: 'careers', label: 'Careers', icon: '🌱', group: 'People', cap: ['careers.manage'] },
-  { path: 'sync', label: 'ERPNext sync', icon: '🔄', group: 'System', cap: ['sync.manage'] },
-  { path: 'settings', label: 'Settings', icon: '⚙️', group: 'System', cap: ['settings.manage'] },
-  { path: 'security', label: 'Security & audit', icon: '🛡️', group: 'System' },
+  { path: '', label: 'Dashboard', icon: 'dashboard', group: 'Overview', cap: ['dashboard.view'] },
+  { path: 'crm', label: 'CRM & enquiries', icon: 'users', group: 'Customers', cap: ['crm.view'] },
+  { path: 'support', label: 'Support', icon: 'lifebuoy', group: 'Customers', cap: ['support.manage'] },
+  { path: 'products', label: 'Products & prices', icon: 'honey', group: 'Catalogue', cap: ['products.edit'] },
+  { path: 'quality', label: 'Batches & lab reports', icon: 'flask', group: 'Catalogue', cap: ['quality.manage'] },
+  { path: 'assets', label: 'Digital assets', icon: 'image', group: 'Catalogue', cap: ['assets.manage'] },
+  { path: 'content', label: 'Content & journal', icon: 'pen', group: 'Publishing', cap: ['content.edit'] },
+  { path: 'seo', label: 'SEO & GEO', icon: 'search', group: 'Publishing', cap: ['seo.manage'] },
+  { path: 'marketing', label: 'Marketing', icon: 'megaphone', group: 'Growth', cap: ['marketing.manage'] },
+  { path: 'analytics', label: 'Analytics & BI', icon: 'chart', group: 'Growth', cap: ['analytics.view', 'bi.operations', 'bi.finance'] },
+  { path: 'careers', label: 'Careers', icon: 'sprout', group: 'People', cap: ['careers.manage'] },
+  { path: 'sync', label: 'ERPNext sync', icon: 'refresh', group: 'System', cap: ['sync.manage'] },
+  { path: 'settings', label: 'Settings', icon: 'gear', group: 'System', cap: ['settings.manage'] },
+  { path: 'security', label: 'Security & audit', icon: 'shield', group: 'System' },
 ];
 
 export function AdminApp({ path }: { path: string[] }) {
@@ -49,7 +50,7 @@ export function AdminApp({ path }: { path: string[] }) {
       <aside className="side">
         <Link className="brand" href="/admin"><Monogram size={26} />HONEISH</Link>
         <nav aria-label="Admin">{groups.map((g) => <div key={g}><p>{g}</p>{visible.filter((n) => n.group === g).map((n) =>
-          <Link key={n.path} href={`/admin${n.path ? `/${n.path}` : ''}`} aria-current={n.path === section ? 'page' : undefined}><span className="emoji" aria-hidden="true">{n.icon}</span>{n.label}</Link>)}</div>)}</nav>
+          <Link key={n.path} href={`/admin${n.path ? `/${n.path}` : ''}`} aria-current={n.path === section ? 'page' : undefined}><Icon name={n.icon ?? 'hex'} className="nav-icon" />{n.label}</Link>)}</div>)}</nav>
         <div style={{ padding: '1.5rem 0.6rem 0', fontSize: '0.85rem' }}>
           <div>{session.user.name}</div><div style={{ color: '#a7977a' }}>{session.user.email}</div>
           <button className="btn ghost" style={{ color: '#e6d6b5', marginTop: 8 }} onClick={async () => { await postA('/auth/logout'); setCsrf(null); setSession(null); }}>Sign out</button>
@@ -72,7 +73,7 @@ function Login({ onDone }: { onDone: () => void }) {
         catch (x) { setErr(x instanceof AdminError && x.status === 429 ? 'Too many attempts. Wait a few minutes.' : 'Email, password or code is incorrect.'); setNeedOtp(true); }
         finally { setBusy(false); }
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1.2rem' }}><Monogram size={34} /><h1 style={{ margin: 0, fontSize: '1.6rem' }}>HONEISH Admin <span className="emoji" aria-hidden="true">🐝</span></h1></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: '1.2rem' }}><Monogram size={34} /><h1 style={{ margin: 0, fontSize: '1.6rem' }}>HONEISH Admin</h1></div>
         <div className="form">
           <div className="field"><label htmlFor="em">Email</label><input id="em" name="email" type="email" autoComplete="username" required autoFocus /></div>
           <div className="field"><label htmlFor="pw">Password</label><input id="pw" name="password" type="password" autoComplete="current-password" required /></div>

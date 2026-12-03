@@ -4,7 +4,7 @@ import { apiOr, type ContentItem } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
 import { Txt } from '@/components/site/Txt';
-import { plain } from '@/lib/emoji';
+import { plain } from '@/lib/tokens';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; const m = await getMessages(locale);

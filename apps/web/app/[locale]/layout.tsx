@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import '../globals.css';
 import { apiOr, EMPTY_SITE, SITE_URL, type Site } from '@/lib/api';
 import { getMessages, isLocale, LOCALES } from '@/lib/i18n';
-import { plain } from '@/lib/emoji';
+import { plain } from '@/lib/tokens';
 import { EnquiryProvider } from '@/components/site/EnquiryContext';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { track } from '@/lib/client';
 import { useEnquiry } from './EnquiryContext';
-import { plain } from '@/lib/emoji';
+import { plain } from '@/lib/tokens';
 import { Txt } from '@/components/site/Txt';
 
 export function AddToEnquiry({ slug, name, locale, t }: { slug: string; name: string; locale: string; t: { add: string; added: string; view: string } }) {

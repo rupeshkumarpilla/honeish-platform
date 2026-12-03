@@ -5,7 +5,8 @@ import { getMessages } from '@/lib/i18n';
 import { interpolate } from '@/lib/format';
 import { stillFor } from '@/lib/catalogue';
 import { Txt } from '@/components/site/Txt';
-import { FLAVOUR_EMOJI, FORMAT_EMOJI, plain } from '@/lib/emoji';
+import { Icon } from '@/components/icons/Icon';
+import { flavourIcon, FORMAT_ICON, plain } from '@/lib/tokens';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; const m = await getMessages(locale);
@@ -31,12 +32,12 @@ export default async function Collection({ params, searchParams }: { params: Pro
         <div><p id="f-flav" style={{ fontWeight: 600, marginBottom: '0.5rem' }}>{m.collection.filterFlavour}</p>
           <div className="chips" aria-labelledby="f-flav">
             <Link className="chip" href={href('flavour')} aria-current={!sp.flavour ? 'true' : undefined}><Txt>{m.collection.all}</Txt></Link>
-            {flavours.map((f) => <Link key={f.slug} className="chip" href={href('flavour', f.slug)} aria-current={sp.flavour === f.slug ? 'true' : undefined}><span className="emoji" aria-hidden="true">{FLAVOUR_EMOJI[f.slug]}</span><Txt>{f.name}</Txt></Link>)}
+            {flavours.map((f) => <Link key={f.slug} className="chip" href={href('flavour', f.slug)} aria-current={sp.flavour === f.slug ? 'true' : undefined}><Icon name={flavourIcon(f)} className="chip-icon" /><Txt>{f.name}</Txt></Link>)}
           </div></div>
         <div><p id="f-fmt" style={{ fontWeight: 600, marginBottom: '0.5rem' }}>{m.collection.filterFormat}</p>
           <div className="chips" aria-labelledby="f-fmt">
             <Link className="chip" href={href('format')} aria-current={!sp.format ? 'true' : undefined}><Txt>{m.collection.all}</Txt></Link>
-            {families.map((f) => <Link key={f.slug} className="chip" href={href('format', f.slug)} aria-current={sp.format === f.slug ? 'true' : undefined}><span className="emoji" aria-hidden="true">{FORMAT_EMOJI[f.slug]}</span><Txt>{f.name}</Txt></Link>)}
+            {families.map((f) => <Link key={f.slug} className="chip" href={href('format', f.slug)} aria-current={sp.format === f.slug ? 'true' : undefined}><Icon name={FORMAT_ICON[f.slug] ?? 'jar'} className="chip-icon" /><Txt>{f.name}</Txt></Link>)}
           </div></div>
       </div>
       <p role="status" className="muted">{interpolate(m.collection.count, { n: items.length })}</p>

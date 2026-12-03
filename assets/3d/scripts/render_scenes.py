@@ -15,7 +15,7 @@ from mathutils import Vector
 A = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 arg = lambda k, d: A[A.index(k) + 1] if k in A else d  # noqa: E731
 OUT = Path(arg("--out", "renders")).resolve()
-ONLY = set(arg("--only", "hero,lineup,formats,spin").split(","))
+ONLY = set(arg("--only", "hero,lineup,formats,spin").split(","))  # also: story
 SAMPLES = int(arg("--samples", "128"))
 SPIN_SAMPLES = int(arg("--spin-samples", "40"))
 SPIN_SIZE = int(arg("--spin-size", "720"))
@@ -207,4 +207,21 @@ if "spin" in ONLY:
             for k in range(FRAMES):
                 root.rotation_euler.z = 2 * math.pi * k / FRAMES
                 render(sc, f"spin/{model}-{f}-{k:02d}.webp")
+# ------------------------------------------------------------------ story: smooth 48-angle sequences for the scroll film
+if "story" in ONLY:
+    story_frames = int(arg("--story-frames", "48"))
+    story_size = int(arg("--story-size", "900"))
+    (OUT / "story").mkdir(parents=True, exist_ok=True)
+    jobs = [("jar", f) for f in FLAVOURS] + [("stick-tube", "ginger"), ("portion-box", "lemon")]
+    cams = {"jar": ((0, -3.9, 1.5), (0, 0, 0.62)), "stick-tube": ((0, -5.2, 2.0), (0, 0, 1.05)),
+            "portion-box": ((0, -4.4, 2.4), (0, 0, 0.32))}
+    for model, f in jobs:
+        sc = new_scene(story_size, story_size, SPIN_SAMPLES)
+        cam_loc, target = cams[model]
+        studio(sc, 1.0, target)
+        root, _ = append(model, f)
+        camera(sc, cam_loc, target, lens=62)
+        for k in range(story_frames):
+            root.rotation_euler.z = 2 * math.pi * k / story_frames
+            render(sc, f"story/{model}-{f}-{k:02d}.webp")
 print("HONEISH_SCENES_DONE")

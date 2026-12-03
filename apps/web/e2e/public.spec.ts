@@ -64,11 +64,14 @@ test('mobile menu opens, traps background and closes with Escape', async ({ page
   await expect(page.locator('#mobile-menu')).toHaveCount(0);
 });
 
-test('home: no WebGL, hero render loads, old showroom URL redirects', async ({ page }) => {
+test('home: scroll film plays from pre-rendered images, no WebGL; old showroom URL redirects', async ({ page }) => {
   await page.goto('/en');
-  await expect(page.locator('canvas')).toHaveCount(0);
-  const ok = await page.locator('.home-hero-art img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
-  expect(ok).toBe(true);
+  const pour = page.locator('.film-pour');
+  expect(await pour.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  expect(await page.locator('canvas').evaluateAll((cs) => cs.every((c) => !(c as HTMLCanvasElement).getContext('webgl2') && !(c as HTMLCanvasElement).getContext('webgl')))).toBe(true);
+  await expect(page.locator('.film-chapter h2')).toHaveCount(5); // every film message is also real text
+  await page.evaluate(() => scrollTo(0, innerHeight * 2.4));
+  await expect.poll(async () => Number(await page.locator('.film-stage').evaluate((e) => getComputedStyle(e).getPropertyValue('--p')))).toBeGreaterThan(2);
   await page.goto('/en/showroom');
   await expect(page).toHaveURL(/\/en\/flavours$/);
 });
