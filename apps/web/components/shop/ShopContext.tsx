@@ -15,8 +15,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     try {
       const cfg = await shop<{ enabled: boolean }>('GET', '/config');
       setEnabled(cfg.enabled);
-      const [m, c] = await Promise.all([shop<Me>('GET', '/me').catch(() => null), shop<Cart>('GET', '/cart').catch(() => null)]);
-      setMe(m); setCount(c?.count ?? 0);
+      const [m, c] = await Promise.all([shop<{ customer: Me | null }>('GET', '/session').catch(() => ({ customer: null })), shop<Cart>('GET', '/cart').catch(() => null)]);
+      setMe(m.customer); setCount(c?.count ?? 0);
     } catch { setEnabled(false); }
     finally { setReady(true); }
   }, []);

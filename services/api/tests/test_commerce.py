@@ -469,3 +469,10 @@ def test_account_deletion_anonymises_orders(client, db, catalogue):
     assert o.email.endswith("@deleted.invalid") and o.phone is None and "name" not in o.shipping_address
     assert o.shipping_address["postal_code"] == "560001"  # place of supply kept for tax records
     assert client.get("/v1/shop/me").status_code == 401
+
+
+def test_session_is_200_for_guests_and_returns_the_customer(client, db):
+    assert client.get("/v1/shop/session").json() == {"customer": None}
+    assert client.get("/v1/shop/me").status_code == 401  # protected endpoint unchanged
+    signed_in(client, db, "sess@example.com")
+    assert client.get("/v1/shop/session").json()["customer"]["email"] == "sess@example.com"

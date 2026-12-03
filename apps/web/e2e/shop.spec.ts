@@ -88,6 +88,29 @@ test.describe('shop', () => {
   });
 });
 
+test.describe('empty states', () => {
+  test('empty cart: shared state, flavour links, no guest 401 noise, accessible', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto('/en/cart');
+    const state = page.locator('.empty-state');
+    await expect(state.getByRole('heading', { name: 'Your cart is empty' })).toBeVisible();
+    await expect(state).toHaveAttribute('role', 'status');
+    await expect(state.getByRole('navigation', { name: 'Shop by flavour' }).getByRole('link')).toHaveCount(5);
+    await axe(page);
+    expect(errors, 'guests must not trigger 401 console errors').toEqual([]);
+  });
+
+  test('removing the last item announces the empty state and moves focus to it', async ({ page }) => {
+    await addToCart(page);
+    await page.goto('/en/cart');
+    await page.getByRole('button', { name: /^Remove/ }).click();
+    const heading = page.locator('.empty-state').getByRole('heading', { name: 'Your cart is empty' });
+    await expect(heading).toBeFocused();
+    await expect(page.locator('.empty-state')).not.toHaveClass(/enter/);
+  });
+});
+
 test.describe('customer account, fulfilment and ERPNext @desktop-only', () => {
   test.skip(({ isMobile }) => isMobile, 'one full account journey is enough');
   test.describe.configure({ mode: 'serial' });

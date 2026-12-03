@@ -417,3 +417,31 @@ address { font-style: normal; }
 .price, .buy-price .price { color: var(--earth); }
 .buy-box { border-top: 3px solid var(--gold); }
 @media (prefers-reduced-motion: reduce) { .product-tile:hover .stage, .product-tile:focus-within .stage { transform: none; } }
+
+/* ---------------------------------------------------------------- empty states (shared component EmptyState) */
+:root { --dur-fast: 200ms; --hex-outline-opacity: 0.5; }
+.empty-state { display: grid; justify-items: center; text-align: center; max-width: 34rem; margin-inline: auto; padding-block: var(--space-4); }
+.empty-state .es-mark { position: relative; display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: var(--space-3); }
+.empty-state .es-hex { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--gold-deep); opacity: var(--hex-outline-opacity); stroke-width: 1; }
+.empty-state .es-icon { width: 48px; height: 48px; color: var(--gold-text); stroke-width: 1.4; }
+.empty-state h2, .empty-state h3 { font-size: var(--step-3); color: var(--earth); margin: 0 0 var(--space-1); max-width: none; }
+.empty-state h2:focus, .empty-state h3:focus { outline: none; }
+.empty-state h2:focus-visible, .empty-state h3:focus-visible { outline: 3px solid var(--gold-text); outline-offset: 2px; }
+.empty-state .es-text { color: var(--earth-soft); margin: 0 0 var(--space-3); max-width: 38ch; }
+.empty-state .es-cta { width: 100%; }
+.empty-state .es-links { margin-top: var(--space-3); }
+.empty-state .es-label { font-size: 0.875rem; color: var(--earth-soft); margin: 0 0 var(--space-1); }
+.empty-state .es-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-2); }
+.empty-state .es-links a, .empty-state .es-secondary a { display: inline-flex; align-items: center; min-height: 44px; color: var(--earth); text-decoration: none;
+  background: linear-gradient(var(--gold-text), var(--gold-text)) left calc(100% - 10px) / 0 1px no-repeat; transition: background-size var(--dur-fast) var(--ease); }
+.empty-state .es-links a { text-decoration: underline; text-decoration-color: rgb(73 56 45 / 0.3); text-underline-offset: 0.25em; }
+.empty-state .es-links a:hover, .empty-state .es-secondary a:hover { background-size: 100% 1px; text-decoration-color: transparent; }
+.empty-state .es-secondary { margin: var(--space-2) 0 0; }
+.empty-state.enter { animation: es-in var(--dur-fast) var(--ease) both; }
+@keyframes es-in { from { opacity: 0; transform: translateY(4px); } }
+@media (min-width: 700px) { .empty-state { padding-block: var(--space-5); } .empty-state .es-mark { width: 112px; height: 112px; } .empty-state .es-icon { width: 56px; height: 56px; }
+  .empty-state .es-cta { width: auto; min-width: 14rem; } }
+/* the cart page heading was ~100px tall above a short state: keep it proportionate */
+.shop-page .page-head { padding-bottom: var(--space-3); }
+.shop-page .page-head h1 { font-size: var(--step-4); }
+.account-body .empty-state { padding-block: var(--space-3); }

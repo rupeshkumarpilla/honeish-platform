@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { errText, inr, isShopError, shop, type Address, type CartLine, type Me, type OrderSummary } from '@/lib/shop';
 import { useShop } from './ShopContext';
+import { EmptyState } from './EmptyState';
 
 const Alert = ({ msg, ok }: { msg: string; ok?: boolean }) => (msg ? <p className={`notice ${ok ? 'success' : 'error'}`} role={ok ? 'status' : 'alert'}>{msg}</p> : null);
 const safeNext = (n: string | null, locale: string) => (n && /^\/[a-z]{2}\/[\w\-/?=&]*$/.test(n) && !n.startsWith('//') ? n : `/${locale}/account`);
@@ -105,7 +106,8 @@ function Orders({ locale }: { locale: string }) {
   const [rows, setRows] = useState<OrderSummary[] | null>(null);
   useEffect(() => { shop<{ items: OrderSummary[] }>('GET', '/orders').then((r) => setRows(r.items)).catch(() => setRows([])); }, []);
   if (!rows) return <p>Loading orders…</p>;
-  if (!rows.length) return <p>No orders yet. <Link href={`/${locale}/collection`}>Browse the collection</Link></p>;
+  if (!rows.length) return <EmptyState locale={locale} where="orders" level={3} icon="document" title="No orders yet" text="Your orders and their tracking will appear here."
+    action={{ label: 'Browse the collection', href: `/${locale}/collection` }} />;
   return <ul className="order-list">{rows.map((o) => <li key={o.number}><Link href={`/${locale}/account/orders/${o.number}`}><b>{o.number}</b></Link>
     <span>{new Date(o.placed_at).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</span><span>{o.items.reduce((n, i) => n + i.quantity, 0)} item(s)</span>
     <span>{inr(o.total)}</span><span className={`state ${o.status}`}>{o.status_label}</span></li>)}</ul>;
@@ -160,7 +162,8 @@ function Wishlist({ locale }: { locale: string }) {
    
   useEffect(() => { load(); }, [load]);
   if (!rows) return <p>Loading…</p>;
-  if (!rows.length) return <p>Your wishlist is empty. Use “Save to wishlist” on any product.</p>;
+  if (!rows.length) return <EmptyState locale={locale} where="wishlist" level={3} icon="heart" title="Your wishlist is empty" text="Use “Save to wishlist” on any product to keep it here."
+    action={{ label: 'Browse the collection', href: `/${locale}/collection` }} flavours />;
   return (<><p role="status" className="visually-hidden">{msg}</p><ul className="order-list">{rows.map((p) => <li key={p.slug}><Link href={`/${locale}/collection/${p.slug}`}><b>{p.name}</b></Link><span>{inr(p.price)}</span>
     <button className="link-button" disabled={!p.price || p.available < 1} onClick={async () => { setCart(await shop('POST', '/cart/items', { slug: p.slug, quantity: 1 })); setMsg(`${p.name} added to cart`); }}>{p.available < 1 ? 'Out of stock' : 'Add to cart'}</button>
     <button className="link-button" onClick={async () => { await shop('DELETE', `/wishlist/${p.slug}`); load(); }}>Remove</button></li>)}</ul></>);

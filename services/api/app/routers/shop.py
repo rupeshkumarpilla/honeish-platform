@@ -287,6 +287,12 @@ def reset(body: ResetIn, db: Db) -> dict:
     return {"status": "reset"}
 
 
+@router.get("/session")
+def session(c: CustomerAccount | None = Depends(current_customer)) -> dict:
+    """Who is signed in, if anyone. 200 for guests too (no 401 noise on every public page); /me stays protected."""
+    return {"customer": me_out(c) if c else None}
+
+
 @router.get("/me")
 def me(c: CustomerAccount = Depends(require_customer)) -> dict:
     return me_out(c)

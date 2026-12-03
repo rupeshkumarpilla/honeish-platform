@@ -949,6 +949,7 @@ class EventIn(BaseModel):
         "web_vital",
         "outbound",
         "download",
+        "empty_state_click",
     ]
     path: str = Field(max_length=300)
     referrer: str | None = Field(default=None, max_length=500)

@@ -36,6 +36,11 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
 - Tests: API 58 (+3 live skipped), e2e 67 (+1 skip), unit 19; Lighthouse home 92–94 / a11y 100 (`docs/PERFORMANCE_REPORT.md`).
 - Docker restarted during the session; containers were started again with `docker start` (none recreated). `backend-db-1` (not this project) was left stopped.
 
+## Empty states (2026-12-03, from the design department exercise) — not committed
+- Shared `EmptyState` (cart, checkout, account orders/wishlist): live region, focus to heading after the last Remove, flavour links from the live catalogue, wishlist link for signed-in users, `empty_state_click` tracking; proportionate cart page head.
+- `GET /v1/shop/session` returns the customer or null (no 401 console errors for guests); `/me` unchanged.
+- Specs: `~/.claude/design/tests/2026-12-03-empty-cart/`. Copy line "Explore the collection to find a flavour and format for you." is neutral placeholder copy for the owner to confirm.
+
 ## Next (option B)
 1. LCP 2.7–3.1 s (simulated mobile) vs 2.5 s target: investigate render delay on the hero render and text.
 2. Move this monorepo into `rupeshkumarpilla/Website-for-testing-` on a new branch (approval per git step); tell the original repo's session its option-A roadmap is superseded.

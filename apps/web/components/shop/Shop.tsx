@@ -5,6 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { errText, inr, isShopError, newKey, shop, type Address, type Cart, type OrderFull, type Payment } from '@/lib/shop';
 import { useShop } from './ShopContext';
+import { EmptyState } from './EmptyState';
+
+const EMPTY_TEXT = 'Explore the collection to find a flavour and format for you.';
 
 const Alert = ({ msg }: { msg: string }) => (msg ? <p className="notice error" role="alert">{msg}</p> : null);
 
@@ -39,13 +42,15 @@ export function AddToCart({ slug, name, price, stock, maxQty, locale }: { slug: 
 export function CartView({ locale }: { locale: string }) {
   const { setCart: setCount, ready, enabled } = useShop();
   const [cart, setCart] = useState<Cart | null>(null); const [err, setErr] = useState(''); const [ship, setShip] = useState('standard');
+  const [emptied, setEmptied] = useState(false); // the user just removed the last item
   const load = useCallback(() => shop<Cart>('GET', `/cart?shipping=${ship}`).then((c) => { setCart(c); setCount(c); }).catch((e) => setErr(errText(e))), [ship, setCount]);
    
   useEffect(() => { load(); }, [load]);
-  const apply = async (fn: () => Promise<Cart>) => { setErr(''); try { const c = await fn(); setCart(c); setCount(c); } catch (e) { setErr(errText(e)); } };
+  const apply = async (fn: () => Promise<Cart>) => { setErr(''); try { const c = await fn(); if (cart?.items.length && !c.items.length) setEmptied(true); setCart(c); setCount(c); } catch (e) { setErr(errText(e)); } };
   if (ready && !enabled) return <p className="notice">Online ordering is not open yet. You can still <Link href={`/${locale}/enquiry`}>send an enquiry</Link>.</p>;
   if (!cart) return <p>Loading your cart…</p>;
-  if (!cart.items.length) return <div className="empty"><p className="lede">Your cart is empty.</p><Link className="button" href={`/${locale}/collection`}>Browse the collection</Link></div>;
+  if (!cart.items.length) return <EmptyState locale={locale} where="cart" title="Your cart is empty" text={EMPTY_TEXT} justEmptied={emptied}
+    action={{ label: 'Browse the collection', href: `/${locale}/collection` }} flavours wishlist />;
   return (
     <div className="shop-grid">
       <section aria-labelledby="cart-items"><h2 id="cart-items" className="visually-hidden">Items</h2>
@@ -112,7 +117,8 @@ export function CheckoutView({ locale }: { locale: string }) {
     shop<{ items: Address[] }>('GET', '/addresses').then((r) => { setAddresses(r.items); const d = r.items.find((a) => a.is_default) ?? r.items[0]; if (d) setPick(d.id); }).catch(() => {});
   }, [me]);
   if (!cart || !ready) return <p>Loading checkout…</p>;
-  if (!cart.items.length) return <div className="empty"><p className="lede">Your cart is empty.</p><Link className="button" href={`/${locale}/collection`}>Browse the collection</Link></div>;
+  if (!cart.items.length) return <EmptyState locale={locale} where="checkout" title="Your cart is empty" text={EMPTY_TEXT}
+    action={{ label: 'Browse the collection', href: `/${locale}/collection` }} flavours wishlist />;
   const submit = async (fd: FormData) => {
     setBusy(true); setErr('');
     const address = pick === 'new' ? Object.fromEntries(FIELDS.map(([k]) => [k, String(fd.get(k) ?? '').trim() || null])) : undefined;
