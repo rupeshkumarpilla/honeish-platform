@@ -109,7 +109,7 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
                 <ul>{g.links.map((l) => <li key={l.href}><Link href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}><Txt>{l.label}</Txt></Link></li>)}</ul>
               </section>
             ))}
-            <p className="mobile-enquire"><Link href={enquire.href}><Txt>{enquire.label}</Txt>{count > 0 && <> ({count})</>}</Link></p>
+            {!STATIC_SITE && <p className="mobile-enquire"><Link href={enquire.href}><Txt>{enquire.label}</Txt>{count > 0 && <> ({count})</>}</Link></p>}
           </nav>
         </div>
       )}

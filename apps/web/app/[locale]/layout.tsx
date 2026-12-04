@@ -13,6 +13,7 @@ import { StaticNav } from '@/components/motion/StaticNav';
 import { ShopProvider } from '@/components/shop/ShopContext';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { Analytics } from '@/components/site/Analytics';
+import { STATIC_SITE } from '@/lib/site-mode';
 
 const display = Bodoni_Moda({ subsets: ['latin'], variable: '--f-display', display: 'swap' });
 // Only the headline face is preloaded; body text renders immediately in a metric-matched fallback.
@@ -58,7 +59,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       { href: L('/careers'), label: m.nav.careers, note: g.story.links.careers }] },
     { id: 'business', label: g.business.label, links: [
       { href: L('/b2b'), label: m.nav.b2b, note: g.business.links.b2b },
-      { href: L('/enquiry'), label: m.common.requestQuote, note: g.business.links.enquiry }] },
+      ...(STATIC_SITE ? [] : [{ href: L('/enquiry'), label: m.common.requestQuote, note: g.business.links.enquiry }])] },
     { id: 'help', label: g.help.label, links: [
       { href: L('/support'), label: m.nav.support, note: g.help.links.support },
       { href: L('/contact'), label: m.nav.contact, note: g.help.links.contact }] },
