@@ -36,6 +36,7 @@ jobs:
         run: node scripts/bundle-budget.mjs
   secrets:
     runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: read }  # gitleaks-action lists the PR's commits on pull_request events
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -48,5 +49,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t honeish/api:ci services/api && docker build -t honeish/web:ci apps/web
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0  # upstream tags are v-prefixed; the old 0.28.0 tag no longer exists
         with: { image-ref: "honeish/api:ci", severity: "CRITICAL,HIGH", exit-code: "1", ignore-unfixed: true }
