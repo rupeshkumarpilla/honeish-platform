@@ -1,0 +1,6 @@
+studio_small_09_2k.hdr — Poly Haven (https://polyhaven.com/a/studio_small_09), CC0 licence.
+honeycomb-backdrop.png — generated procedurally for this scene (assets/3d/honeish-jar-250g), no third-party content.
+meadow_2_2k.hdr — Poly Haven, CC0 (https://polyhaven.com/a/meadow_2)
+wood_table_001/ — Poly Haven, CC0 (https://polyhaven.com/a/wood_table_001)
+hilly_terrain_01_2k.hdr — Poly Haven, CC0 (https://polyhaven.com/a/hilly_terrain_01)
+sunny_vondelpark_2k.hdr — Poly Haven, CC0 (https://polyhaven.com/a/sunny_vondelpark)

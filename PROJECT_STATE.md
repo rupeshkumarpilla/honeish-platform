@@ -122,6 +122,14 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
   expects "view 1 of 16" first.
 - The jar is being changed to a hexagonal jar with black text by the "HONEISH logo from owner's image" session.
 
+## Realistic 250 g hex jar, five flavours (2026-12-05) — approved by the owner, not on the website yet
+- `assets/3d/honeish-jar-250g/` (README there): renders, .blend and web .glb per flavour (original, ginger, lemon,
+  cinnamon, cardamom), built by `assets/3d/scripts/hex_jar_250g.py`. Natural daylight scene (Poly Haven CC0), no
+  reflections on the product (owner rule), honey colour measured against real amber.
+- Label "Honey is the ink": HONEISH knocked out of a forest band so the honey fills the letters (HO | NEI | SH, one group
+  per face); flavour names/colours from the catalogue. Owner rejected: glowing-pad/splash look, centred badge labels.
+- Next: use these renders/models on the website (replace the older jar stills/turntables) when the owner asks.
+
 ## Next (option B)
 1. LCP 2.7–3.1 s (simulated mobile) vs 2.5 s target: investigate render delay on the hero render and text.
 2. Move this monorepo into `rupeshkumarpilla/Website-for-testing-` on a new branch (approval per git step); tell the original repo's session its option-A roadmap is superseded.

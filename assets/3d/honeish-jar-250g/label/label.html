@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- HONEISH 250 g hex jar label, v3 "Honey is the ink" (owner picked concept A, 2026-12-05).
+     Canvas 2400 x 1200 px = the jar's three front faces, 800 px (33.5 mm) each; folds at x = 800 and 1600.
+     Idea: the brand name is knocked out of the label, so the honey itself fills the letters. Production: ivory ink flood
+     on clear BOPP film with the letters left clear (that is why the counters of O and E stay ivory).
+     One letter group per face so no letter bends over a glass corner: HO | NEI | SH — reads HONEISH as the jar turns.
+     Palette from the brand: ivory paper, forest ink, gold foil rules; honey is the third colour.
+     Renders: default = print (alpha), ?foil = foil mask (white = gold foil). Facts only: brand, tagline, flavour,
+     product, net weight, blank batch field. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Hanken+Grotesk:wght@500;600&display=block" rel="stylesheet">
+<style>
+  :root { --forest:#263D30; --gold:#E5AD32; --ivory:#F5EEDF; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2400px; height: 1200px; overflow: hidden; background: transparent; }
+  svg { position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; }
+  .t { font-family: 'Hanken Grotesk'; font-weight: 600; font-size: 30px; letter-spacing: .34em; fill: var(--forest); }
+  .f { font-family: 'Bodoni Moda'; font-style: italic; font-weight: 500; font-size: 92px; fill: var(--forest); }
+  .rule { fill: var(--gold); }
+  :root { --band: var(--ivory); --ink: var(--forest); --flav: var(--forest); }
+  .paper { fill: var(--band); }
+  .t { fill: var(--ink); } .f { fill: var(--flav); }
+  .outline { fill: none; stroke: none; }
+  body.ol .outline { stroke: var(--forest); stroke-width: 7; }
+  body.dark { --band: #263D30; --ink: #F5EEDF; }
+  body.dark .tooth { mix-blend-mode: screen; opacity: .08; }
+  .tooth { opacity: .2; mix-blend-mode: multiply; }
+  body.foil { background: #000; }
+  body.foil .paper, body.foil .t, body.foil .f, body.foil .logo, body.foil .tooth, body.foil .outline { display: none; }
+  body.foil .rule { fill: #fff; }
+</style></head>
+<body>
+<svg viewBox="0 0 2400 1200">
+  <defs>
+    <mask id="cut">
+      <rect width="2400" height="1200" fill="#fff"/>
+      <use href="#word" fill="#000"/>
+    </mask>
+    <g id="word" font-family="Bodoni Moda" font-weight="700" font-size="360" text-anchor="middle" letter-spacing="10" style="font-variation-settings:'opsz' 6">
+      <text x="400" y="700">HO</text>
+      <text x="1200" y="700">NEI</text>
+      <text x="2000" y="700">SH</text>
+    </g>
+    <pattern id="grain" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="3" r="1" fill="#7a5a32"/><circle cx="6.5" cy="7" r=".8" fill="#7a5a32"/>
+    </pattern>
+  </defs>
+  <g mask="url(#cut)">
+    <rect class="paper" x="0" y="150" width="2400" height="900"/>
+    <rect class="tooth" x="0" y="150" width="2400" height="900" fill="url(#grain)"/>
+  </g>
+  <use class="outline" href="#word"/>
+  <rect class="rule" x="110" y="262" width="2180" height="4"/>
+  <rect class="rule" x="110" y="842" width="2180" height="4"/>
+  <!-- top row -->
+  <text class="t" x="400" y="232" text-anchor="middle">NATURE’S PROMISE</text>
+  <image class="logo" href="../../../brand/honeish-logo-1000.png" x="1958" y="176" width="64" height="84"/>
+  <!-- bottom row -->
+  <text class="t" x="400" y="958" text-anchor="middle">BATCH ________</text>
+  <text class="f" id="flav" x="1200" y="972" text-anchor="middle">Original Honey</text>
+  <text class="t" x="2000" y="958" text-anchor="middle">NET WT. 250 g</text>
+</svg>
+<script>
+  // ?foil  ?ol (forest keyline round the letters)  ?dark (forest band)  ?flavour=Ginger&flav=%23B96B43
+  const q = new URLSearchParams(location.search);
+  for (const k of ['foil', 'ol', 'dark']) if (q.has(k)) document.body.classList.add(k);
+  if (q.get('flavour')) document.getElementById('flav').textContent = q.get('flavour') + ' Honey';
+  if (q.get('flav')) document.documentElement.style.setProperty('--flav', q.get('flav'));
+</script>
+</body></html>
