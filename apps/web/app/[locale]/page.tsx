@@ -6,12 +6,13 @@ import { renderKey, stillFor, RENDER_KEYS } from '@/lib/catalogue';
 import { Txt } from '@/components/site/Txt';
 import { HomeBees } from '@/components/home/HomeBees';
 import { FlavourShowcase, type ShowcaseFlavour } from '@/components/home/FlavourShowcase';
+import { rv } from '@/lib/renders';
 
 const BEES = [
-  { src: '/renders/site/bee/bee-0.webp', className: 'hb-0', speed: -0.18, width: 480, height: 320 },
-  { src: '/renders/site/bee/bee-1.webp', className: 'hb-1', speed: -0.32, width: 480, height: 369 },
-  { src: '/renders/site/bee/bee-2.webp', className: 'hb-2', speed: -0.5, width: 480, height: 305 },
-  { src: '/renders/site/bee/bee-3.webp', className: 'hb-3', speed: -0.7, width: 480, height: 397 },
+  { src: rv('/renders/site/bee/bee-0.webp'), className: 'hb-0', speed: -0.18, width: 480, height: 320 },
+  { src: rv('/renders/site/bee/bee-1.webp'), className: 'hb-1', speed: -0.32, width: 480, height: 369 },
+  { src: rv('/renders/site/bee/bee-2.webp'), className: 'hb-2', speed: -0.5, width: 480, height: 305 },
+  { src: rv('/renders/site/bee/bee-3.webp'), className: 'hb-3', speed: -0.7, width: 480, height: 397 },
 ];
 
 /** Direction H (owner's choice, 2026-12-04): stone ground, huge uppercase headline with drifting bees, a full-colour
@@ -34,7 +35,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     .map((f) => ({ ...f, key: renderKey(f) }))
     .sort((a, b) => RENDER_KEYS.indexOf(a.key as never) - RENDER_KEYS.indexOf(b.key as never))
     .map((f) => ({ slug: f.slug, name: f.name, accent: f.accent, approved: f.approved,
-      jar: `/renders/site/jar/jar-${f.key}.webp`, thumb: `/renders/site/jar/jar-${f.key}.webp` }));
+      jar: rv(`/renders/site/jar/jar-${f.key}.webp`), thumb: rv(`/renders/site/jar/jar-${f.key}.webp`) }));
 
   // four tiles: the first of each format, then a second jar in another flavour
   const picks: Product[] = [];
@@ -47,7 +48,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="h-hero" aria-labelledby="hero-title">
         <h1 id="hero-title" className="h-display"><Txt>{h.title}</Txt></h1>
         <HomeBees bees={BEES} />
-        <img className="h-hero-jar" src="/renders/site/hero-pour.webp" alt={h.heroAlt} width={1500} height={1700} fetchPriority="high" decoding="async" />
+        <img className="h-hero-jar" src={rv("/renders/site/hero-pour.webp")} alt={h.heroAlt} width={1500} height={1700} fetchPriority="high" decoding="async" />
         <div className="wrap h-hero-foot">
           <div><p className="h-lede">{h.intro}</p><p className="h-note">{m.common.conceptNote}</p></div>
           <div className="h-actions">
@@ -77,7 +78,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       <section className="h-details" aria-labelledby="details-h">
         <div className="wrap h-details-in">
-          <img className="h-details-img" src="/renders/site/lineup-flavours.webp" alt={h.lineupAlt} width={2044} height={539} loading="lazy" decoding="async" />
+          <img className="h-details-img" src={rv("/renders/site/lineup-flavours.webp")} alt={h.lineupAlt} width={2044} height={539} loading="lazy" decoding="async" />
           <div>
             <h2 id="details-h" className="h-display h-details-title"><Txt>{ch.light?.title ?? ''}</Txt></h2>
             <p className="h-details-lede">{ch.light?.body}</p>

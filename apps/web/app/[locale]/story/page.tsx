@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getMessages } from '@/lib/i18n';
 import { Txt } from '@/components/site/Txt';
 import { plain } from '@/lib/tokens';
+import { rv } from '@/lib/renders';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const m = await getMessages((await params).locale);
@@ -16,7 +17,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
       <section className="on-dark" style={{ position: 'relative', overflow: 'hidden' }}>
         <div className="wrap page-head story-hero">
           <div><h1><Txt>{m.story.title}</Txt></h1><p className="lede muted">{m.story.lede}</p></div>
-          <img src="/renders/site/jar/jar-original.webp" alt="" width={900} height={900} />
+          <img src={rv("/renders/site/jar/jar-original.webp")} alt="" width={900} height={900} />
         </div>
       </section>
       <section className="wrap section">

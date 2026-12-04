@@ -1,7 +1,26 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const API = process.env.HONEISH_API_INTERNAL_URL ?? 'http://127.0.0.1:8000';
 const isDev = process.env.NODE_ENV !== 'production';
+
+// Version for /renders image URLs: changes whenever any render file changes (see lib/renders.ts).
+function renderVersion(): string {
+  const root = path.join(__dirname, 'public', 'renders');
+  const h = createHash('sha1');
+  const walk = (dir: string) => {
+    for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) walk(f);
+      else { const st = statSync(f); h.update(`${path.relative(root, f)}:${st.size}:${st.mtimeMs}\n`); }
+    }
+  };
+  try { walk(root); } catch { return ''; }
+  return h.digest('hex').slice(0, 10);
+}
+const RENDER_VERSION = renderVersion();
 
 // No third-party origins at all. Inline scripts are Next's own bootstrap; nothing else may execute.
 const csp = [
@@ -20,6 +39,7 @@ const csp = [
 ].join('; ');
 
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_RENDER_VERSION: RENDER_VERSION },
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
@@ -49,7 +69,7 @@ const config: NextConfig = {
       { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }] },
       // Renders are replaced in place while the packaging is still being designed: in development, browsers must
       // revalidate them on every load (otherwise a re-render stays invisible for a week); production keeps a long cache.
-      { source: '/renders/:path*', headers: [{ key: 'Cache-Control', value: isDev ? 'no-cache' : 'public, max-age=604800, stale-while-revalidate=86400' }] },
+      { source: '/renders/:path*', headers: [{ key: 'Cache-Control', value: isDev ? 'no-store' : 'public, max-age=31536000, immutable' }] }, // URLs carry ?v=<render version>
     ];
   },
 };

@@ -611,3 +611,13 @@ p, li, dd { text-wrap: pretty; }
   table.data.stack td::before { content: attr(data-label) ": "; font-weight: 600; }
   table.data.stack td:empty { display: none; }
 }
+
+/* Our Story hero: one screen tall, text centred beside the jar, image never distorted or cut off. */
+.story-hero { min-height: 100svh; align-items: center; align-content: center; padding-top: calc(var(--header-h) + var(--space-4)); padding-bottom: var(--space-5); }
+.story-hero h1 { margin-bottom: 0.3em; }
+.story-hero .lede { max-width: 34ch; }
+.story-hero img { width: auto; height: auto; max-width: min(100%, 520px); max-height: calc(100svh - var(--header-h) - 4rem); aspect-ratio: 1; object-fit: contain; }
+@media (max-width: 899px) {
+  .story-hero { min-height: 0; padding-top: calc(var(--header-h) + var(--space-4)); padding-bottom: var(--space-5); }
+  .story-hero img { max-width: min(78%, 340px); max-height: 46svh; }
+}

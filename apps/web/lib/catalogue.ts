@@ -1,4 +1,5 @@
 import type { Product } from './api';
+import { rv } from './renders';
 
 export type ModelKey = 'jar' | 'stick-tube' | 'portion-box';
 export const TURN_FRAMES = 16;
@@ -14,9 +15,9 @@ export function renderKey(f: { slug: string; name?: string }): string {
 }
 /** Pre-rendered turntable frame (photoreal concept render, transparent background). */
 export const frameFor = (model: ModelKey, key: string, n: number) =>
-  `/renders/site/spin/${model}-${key}-${String(n).padStart(2, '0')}.webp`;
+  rv(`/renders/site/spin/${model}-${key}-${String(n).padStart(2, '0')}.webp`);
 /** Front-facing labelled still (900 px) for a format and flavour. */
-export const stillOf = (model: ModelKey, key: string) => `/renders/site/${model}/${model}-${key}.webp`;
+export const stillOf = (model: ModelKey, key: string) => rv(`/renders/site/${model}/${model}-${key}.webp`);
 export const stillFor = (p: Pick<Product, 'family' | 'flavour'>) => stillOf(modelFor(p), renderKey(p.flavour));
 /** Relative display scale for jar sizes. Illustrative only, not packaging dimensions. */
 export const SIZE_SCALE: Record<string, number> = { '250 g': 0.82, '500 g': 0.94, '1 L': 1 };
