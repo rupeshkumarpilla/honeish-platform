@@ -145,6 +145,7 @@ def test_lab_report_verify_requires_document_and_publish_requires_verify(admin, 
 
 def test_slugs_must_be_url_safe(admin, db):
     from app.models import Flavour
+
     f = db.scalar(select(Flavour))
     r = admin.patch(f"/v1/admin/r/flavours/{f.id}", json={"slug": "OG Honey"})
     assert r.status_code == 422 and r.json()["error"]["details"][0]["field"] == "slug"
