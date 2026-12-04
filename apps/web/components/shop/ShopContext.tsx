@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { shop, type Cart, type Me } from '@/lib/shop';
+import { STATIC_SITE } from '@/lib/site-mode';
 
 type Ctx = { enabled: boolean; me: Me | null; cartCount: number; ready: boolean; refresh: () => Promise<void>; setCart: (c: Cart) => void; setMe: (m: Me | null) => void };
 const ShopCtx = createContext<Ctx>({ enabled: false, me: null, cartCount: 0, ready: false, refresh: async () => {}, setCart: () => {}, setMe: () => {} });
@@ -12,6 +13,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [cartCount, setCount] = useState(0);
   const [ready, setReady] = useState(false);
   const refresh = useCallback(async () => {
+    if (STATIC_SITE) { setReady(true); return; }
     try {
       const cfg = await shop<{ enabled: boolean }>('GET', '/config');
       setEnabled(cfg.enabled);

@@ -6,7 +6,7 @@ describe('legacy redirects', () => {
     ['/Website-for-testing-/', '/en'],
     ['/Website-for-testing-/about/', '/en/story'],
     ['/Website-for-testing-/products/', '/en/collection'],
-    ['/Website-for-testing-/products/portion-packs/', '/en/collection?format=portion-packs'],
+    ['/Website-for-testing-/products/portion-packs/', '/en/collection'],
     ['/Website-for-testing-/products/glass-jars/original-honey/1-litre/', '/en/collection/original-honey-glass-jars-1-l'],
     ['/Website-for-testing-/products/glass-jars/lemon-honey/250-g/', '/en/collection/lemon-honey-glass-jars-250-g'],
     ['/Website-for-testing-/products/honey-sticks/ginger-honey/', '/en/collection/ginger-honey-honey-sticks'],

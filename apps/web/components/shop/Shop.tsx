@@ -6,13 +6,15 @@ import { useCallback, useEffect, useId, useState } from 'react';
 import { errText, inr, isShopError, newKey, shop, type Address, type Cart, type OrderFull, type Payment } from '@/lib/shop';
 import { useShop } from './ShopContext';
 import { EmptyState } from './EmptyState';
+import { STATIC_SITE } from '@/lib/site-mode';
+import { StaticNotice } from '@/components/site/StaticNotice';
 
 const EMPTY_TEXT = 'Explore the collection to find a flavour and format for you.';
 
 const Alert = ({ msg }: { msg: string }) => (msg ? <p className="notice error" role="alert">{msg}</p> : null);
 
 // ------------------------------------------------------------------ add to cart (product page)
-export function AddToCart({ slug, name, price, stock, maxQty, locale }: { slug: string; name: string; price: string; stock: string; maxQty: number; locale: string }) {
+function AddToCartLive({ slug, name, price, stock, maxQty, locale }: { slug: string; name: string; price: string; stock: string; maxQty: number; locale: string }) {
   const { enabled, setCart } = useShop();
   const [qty, setQty] = useState(1); const [state, setState] = useState<'idle' | 'busy' | 'added'>('idle'); const [err, setErr] = useState('');
   const id = useId();
@@ -256,4 +258,9 @@ export function OrderView({ number, locale }: { number: string; locale: string }
       </div>
     </div>
   );
+}
+
+/** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
+export function AddToCart(props: Parameters<typeof AddToCartLive>[0]) {
+  return STATIC_SITE ? <StaticNotice kind="order" /> : <AddToCartLive {...props} />;
 }

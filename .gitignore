@@ -21,3 +21,10 @@ data/
 *.blend1
 infra/compose/stack.env
 *.tsbuildinfo
+
+# large Blender working files (source scenes, caches) — never committed
+assets/3d/work/
+
+# static GitHub Pages build output (published to the gh-pages branch)
+dist-pages/
+apps/web/.next-pages/

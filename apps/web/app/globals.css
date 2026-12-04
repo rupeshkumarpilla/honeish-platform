@@ -395,14 +395,14 @@ address { font-style: normal; }
 @media (max-width: 480px) {
   .site-header .enquire-cta { display: none; }
   .site-header .brand img { height: 36px; width: auto; }
-  .site-header .wm-text { font-size: 1.12rem; letter-spacing: 0.2em; }
+  .site-header .wm-text { font-size: 1.27rem; letter-spacing: 0.12em; }
   .site-header .menu-toggle { padding-inline: 0.7rem; min-width: 44px; }
   .header-tools { gap: 0.25rem; }
   .mobile-enquire { display: block; margin: 1.2rem 0 0; font-weight: 600; }
 }
 @media (max-width: 380px) {
   .site-header .brand img { height: 32px; }
-  .site-header .wm-text { font-size: 0.94rem; letter-spacing: 0.13em; }
+  .site-header .wm-text { font-size: 1.12rem; letter-spacing: 0.1em; }
   .site-header .wrap { gap: 0.5rem; }
   .site-header .brand { gap: 0.4rem; }
   .site-header .menu-toggle { padding-inline: 0.55rem; }
@@ -621,3 +621,128 @@ p, li, dd { text-wrap: pretty; }
   .story-hero { min-height: 0; padding-top: calc(var(--header-h) + var(--space-4)); padding-bottom: var(--space-5); }
   .story-hero img { max-width: min(78%, 340px); max-height: 46svh; }
 }
+
+/* ---------------- motion (components/motion/MotionFX + SpinJar). Everything here is off under reduced motion. */
+.spin-jar { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.spin-jar:active { cursor: grabbing; }
+.spin-jar img { display: block; width: 100%; height: auto; pointer-events: none; }
+@keyframes h-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+@keyframes bee-fly {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  25% { translate: 14px -18px; rotate: 4deg; }
+  50% { translate: -6px -30px; rotate: -3deg; }
+  75% { translate: -16px -10px; rotate: 2deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* hero jar: floats, tilts in 3D toward the cursor, leans away as the hero scrolls out (--p 0.5 at load → 1) */
+  .h-hero { perspective: 1400px; }
+  .h-hero-jar { animation: h-float 6.5s ease-in-out infinite; will-change: transform, translate; transform-style: preserve-3d; }
+  @media (min-width: 900px) {
+    .h-hero-jar { transform: translateX(-42%) translate(calc(var(--mx, 0) * 22px), calc(var(--my, 0) * 14px))
+      rotateZ(calc((var(--p, 0.5) - 0.5) * -14deg)) scale(calc(1 - (var(--p, 0.5) - 0.5) * 0.24)); }
+  }
+  @media (max-width: 899px) {
+    .h-hero-jar { transform: rotateZ(calc((var(--p, 0.5) - 0.5) * -12deg)); }
+  }
+
+  /* bees: each flies its own loop; near bees (bigger |speed|) shift more with the cursor and scroll */
+  /* bees have a job: as the hero scrolls out (--p 0.5 → 1) each flies to the jar's mouth (--dx/--dy) and goes in */
+  .h-bee { --t: clamp(0, calc((var(--p, 0.5) - 0.5) * 2.4), 1);
+    transform: translate3d(calc(var(--mx, 0) * var(--speed, 0) * 70px + var(--dx, 0vw) * var(--t)),
+      calc(var(--my, 0) * var(--speed, 0) * 46px + var(--dy, 0vh) * var(--t)), 0)
+      rotate(calc(var(--r, 0deg) * (1 - var(--t)))) scale(calc(1 - var(--t) * 0.75));
+    opacity: calc(1 - var(--t) * var(--t) * 1.1); animation: bee-fly 7s ease-in-out infinite; }
+  .hb-0 { --dx: 21vw; --dy: 20vh; } .hb-1 { --dx: -31vw; --dy: 46vh; } .hb-2 { --dx: 46vw; --dy: 6vh; } .hb-3 { --dx: -29vw; --dy: 2vh; }
+  @media (max-width: 899px) { .hb-1 { --dx: -40vw; --dy: 30vh; } .hb-2 { --dx: 40vw; --dy: 14vh; } }
+  .hb-0 { animation-duration: 9s; animation-delay: -2s; }
+  .hb-1 { animation-duration: 6.4s; animation-delay: -1s; }
+  .hb-2 { animation-duration: 8.2s; animation-delay: -4s; }
+  .hb-3 { animation-duration: 10s; animation-delay: -3s; }
+
+  /* product tiles: tilt toward the cursor, the pack lifts off the card */
+  .h-tile-stage .spin-jar, .h-tile-stage > img { transition: transform 0.4s var(--ease); }
+  .h-tile:hover .h-tile-stage .spin-jar, .h-tile:focus-within .h-tile-stage .spin-jar,
+  .h-tile:hover .h-tile-stage > img, .h-tile:focus-within .h-tile-stage > img { transform: translateY(-8px) scale(1.04); }
+
+  /* sections glide up and settle (hidden only once MotionFX is running) */
+  .motion-ready [data-reveal] { transition: opacity 0.8s var(--ease), transform 0.9s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+  .motion-ready [data-reveal]:not(.in) { opacity: 0; transform: translateY(36px); }
+
+  /* flavour lineup slides sideways while the dark section scrolls past */
+  .h-details-img { translate: calc((0.5 - var(--p, 0.5)) * 180px) 0; }
+  .h-details { overflow-x: clip; } /* the sliding lineup must never widen the page */
+}
+
+/* Wordmark: H logo + "ONEISH" reads as one word. Letters sit on the H's foot, slightly overlapping its drip gap. */
+.wm { display: inline-flex; align-items: flex-end; gap: 0.05rem; }
+.wm img { margin-bottom: -0.1rem; }
+.wm .wm-text { font-family: var(--font-display); font-size: 1.62rem; letter-spacing: 0.14em; font-weight: 600; line-height: 0.74; }
+
+/* product cards: the turning pack sits where the still used to be */
+.h-tile-stage .spin-jar { position: relative; z-index: 1; width: 72%; }
+.h-tile-stage .spin-jar img { filter: drop-shadow(0 22px 16px rgb(40 30 10 / 0.2)); }
+.spin-jar.no-drag { cursor: inherit; touch-action: auto; }
+
+/* "One drop" story (SplashScroll): pinned stage; phases come in as --grow --fall --burst --l1..3 (0..1) */
+.h-splash { position: relative; height: 320vh; background: var(--stone); }
+.h-splash-stage { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); overflow: hidden; }
+.h-splash-kicker { position: absolute; left: 0; right: 0; bottom: 1.6rem; margin: 0; text-align: center; font-size: 0.78rem;
+  letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-h-soft); opacity: var(--kick, 1); z-index: 3; }
+.h-story-lines { position: absolute; z-index: 0; left: max(var(--gutter), calc((100% - 1320px) / 2)); top: 50%; translate: 0 -50%;
+  margin: 0; width: 42%; font-size: clamp(2.6rem, 6.6vw, 7rem); line-height: 0.95; }
+.h-story-line { position: absolute; left: 0; top: 0; translate: 0 -50%; opacity: 0; white-space: nowrap; transition: none; }
+.h-story-line.l1 { opacity: var(--l1, 1); translate: 0 calc(-50% - (1 - var(--l1, 1)) * 40px); }
+.h-story-line.l2 { opacity: var(--l2, 0); translate: 0 calc(-50% + (1 - var(--l2, 0)) * 40px); }
+.h-story-line.l3 { opacity: var(--l3, 0); translate: 0 calc(-50% + (1 - var(--l3, 0)) * 40px); }
+/* the dipper hangs at the top; it lifts a little once the drop lets go */
+/* after letting go, the dipper withdraws upward out of frame as the splash bursts */
+.h-story-dipper { position: absolute; z-index: 2; left: 58%; top: -3%; height: 36%; width: auto;
+  translate: -50% calc(var(--fall, 0) * -10% - var(--burst, 0) * 130%); opacity: calc(1 - var(--burst, 0) * 0.6);
+  filter: drop-shadow(0 18px 18px rgb(90 45 0 / 0.18)); }
+/* the drop: swells at the tip, then falls and stretches; gone at impact */
+.h-story-drop { position: absolute; z-index: 2; left: 58%; top: 31%; width: clamp(26px, 3vw, 46px); height: auto; transform-origin: 50% 0;
+  translate: -50% calc(var(--fall, 0) * var(--fall, 0) * 33svh);
+  scale: calc(0.2 + var(--grow, 0) * 0.8) calc((0.2 + var(--grow, 0) * 0.8) * (1 + var(--fall, 0) * 0.7));
+  opacity: calc(1 - var(--burst, 0) * 10); }
+/* where it lands, the splash bursts up from the impact point and turns */
+.h-splash-img { position: absolute; z-index: 1; left: 58%; bottom: 30%; height: 56%; width: auto; max-width: none;
+  transform-origin: 50% 100%; translate: -50% 0; scale: calc(0.05 + var(--burst, 0) * 0.95);
+  opacity: calc(var(--burst, 0) * 6); filter: drop-shadow(0 40px 40px rgb(90 45 0 / 0.22)); pointer-events: none; }
+@media (max-width: 899px) {
+  .h-splash { height: 260vh; }
+  .h-story-lines { left: 0; right: 0; width: auto; top: auto; bottom: 4.2rem; translate: none; text-align: center; font-size: clamp(2.2rem, 11vw, 3.4rem); }
+  .h-story-line { left: 0; right: 0; translate: 0 0; }
+  .h-story-line.l1 { translate: 0 calc((1 - var(--l1, 1)) * -30px); }
+  .h-story-line.l2 { translate: 0 calc((1 - var(--l2, 0)) * 30px); }
+  .h-story-line.l3 { translate: 0 calc((1 - var(--l3, 0)) * 30px); }
+  .h-story-dipper, .h-story-drop, .h-splash-img { left: 50%; }
+  .h-story-dipper { height: 30%; }
+  .h-story-drop { top: 26%; }
+  .h-splash-img { bottom: 36%; height: 44%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-splash { height: auto; }
+  .h-splash-stage { position: relative; top: auto; height: min(90svh, 760px); }
+  .h-story-drop, .h-story-dipper, .h-splash-kicker { display: none; }
+  .h-splash-img { scale: 1; opacity: 1; }
+  .h-story-line, .h-story-line.l1, .h-story-line.l2, .h-story-line.l3 { position: static; display: block; opacity: 1; translate: none; }
+  .h-story-lines { top: 50%; }
+}
+
+/* Lenis smooth scroll (components/motion/SmoothScroll) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Page-to-page: a soft cross-fade with a slight rise (Chrome/Edge/Safari; others navigate normally) */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: vt-out 0.28s var(--ease, ease) both; }
+  ::view-transition-new(root) { animation: vt-in 0.42s var(--ease, ease) both; }
+}
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* static GitHub Pages preview: notice in place of forms and the buy box */
+.static-note { margin: 1rem 0; padding: 1rem 1.2rem; border-radius: 14px; background: var(--stone-2, #ece6da);
+  border: 1px solid rgb(27 26 23 / 0.1); color: var(--ink-h, #1b1a17); font-size: 0.98rem; max-width: 34rem; }

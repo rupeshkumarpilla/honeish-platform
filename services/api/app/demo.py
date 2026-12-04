@@ -17,7 +17,6 @@ FORMAT = {
     "glass-jars-500-g": "JAR-500G",
     "glass-jars-1-l": "JAR-1L",
     "honey-sticks": "STK-20",
-    "portion-packs": "PCK-30",
 }
 PRICE_LISTS = {
     "Standard Selling": {"region": "IN", "kind": "retail"},

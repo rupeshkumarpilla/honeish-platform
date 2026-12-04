@@ -13,7 +13,7 @@ export function flavourIcon(f: { slug: string; name?: string }): string {
   const n = (f.name ?? '').toLowerCase();
   return Object.entries(FLAVOUR_ICON).find(([k]) => k.startsWith(n))?.[1] ?? 'drop';
 }
-export const FORMAT_ICON: Record<string, string> = { 'glass-jars': 'jar', 'honey-sticks': 'sticks', 'portion-packs': 'box' };
+export const FORMAT_ICON: Record<string, string> = { 'glass-jars': 'jar', 'honey-sticks': 'sticks' };
 
 /** Display label for schema.org-style codes, e.g. FULL_TIME → "Full time" (the code itself stays in structured data). */
 export const codeLabel = (code: string) => {

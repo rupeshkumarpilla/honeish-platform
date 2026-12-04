@@ -4,8 +4,9 @@ import { track } from '@/lib/client';
 import { useEnquiry } from './EnquiryContext';
 import { plain } from '@/lib/tokens';
 import { Txt } from '@/components/site/Txt';
+import { STATIC_SITE } from '@/lib/site-mode';
 
-export function AddToEnquiry({ slug, name, locale, t }: { slug: string; name: string; locale: string; t: { add: string; added: string; view: string } }) {
+function AddToEnquiryLive({ slug, name, locale, t }: { slug: string; name: string; locale: string; t: { add: string; added: string; view: string } }) {
   const { add, has } = useEnquiry();
   const inList = has(slug);
   return (
@@ -17,4 +18,9 @@ export function AddToEnquiry({ slug, name, locale, t }: { slug: string; name: st
       <span role="status" className="visually-hidden">{inList ? plain(t.added) : ''}</span>
     </div>
   );
+}
+
+/** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
+export function AddToEnquiry(props: Parameters<typeof AddToEnquiryLive>[0]) {
+  return STATIC_SITE ? null : <AddToEnquiryLive {...props} />;
 }

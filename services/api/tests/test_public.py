@@ -27,10 +27,10 @@ ENQ = {
     "consent_contact": True,
     "items": [
         {
-            "product_slug": "ginger-honey-portion-packs",
+            "product_slug": "ginger-honey-honey-sticks",
             "quantity": 40,
             "unit": "cases",
-            "packaging_preference": "30 x 8 g",
+            "packaging_preference": "20 x 8 g",
         }
     ],
     "elapsed_ms": 9000,
@@ -44,7 +44,7 @@ def test_health(client):
 
 def test_catalogue_is_concept_and_has_no_unapproved_prices(client, db):
     r = client.get("/v1/public/products").json()
-    assert r["total"] == 25
+    assert r["total"] == 20
     assert all(p["is_concept"] and p["prices"] == [] for p in r["items"])
     assert all(not p["flavour"]["approved"] for p in r["items"])
 

@@ -18,7 +18,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       { key: 'summary', label: 'Summary', type: 'textarea' }, { key: 'story', label: 'Story (Markdown)', type: 'markdown' }, { key: 'seo_title', label: 'SEO title (≤ 70)' },
       { key: 'seo_description', label: 'SEO description (≤ 170)', type: 'textarea' }, { key: 'approved', label: 'Copy approved', type: 'bool' }] },
   families: { name: 'families', title: 'Formats', cap: 'products.edit', columns: ['slug', 'name', 'model_key', 'sort_order'],
-    fields: [{ key: 'slug', label: 'Slug' }, { key: 'name', label: 'Name' }, { key: 'format_note', label: 'Format note', type: 'textarea' }, { key: 'model_key', label: '3D model key', type: 'select', options: ['jar', 'stick-tube', 'portion-box'] }, { key: 'sort_order', label: 'Order', type: 'number' }] },
+    fields: [{ key: 'slug', label: 'Slug' }, { key: 'name', label: 'Name' }, { key: 'format_note', label: 'Format note', type: 'textarea' }, { key: 'model_key', label: '3D model key', type: 'select', options: ['jar', 'stick-tube'] }, { key: 'sort_order', label: 'Order', type: 'number' }] },
   flavours: { name: 'flavours', title: 'Flavours', cap: 'products.edit', columns: ['slug', 'name', 'approved', 'accent_color'],
     fields: [{ key: 'slug', label: 'Slug' }, { key: 'name', label: 'Name' }, { key: 'accent_color', label: 'Accent colour', type: 'color' }, { key: 'approved', label: 'Name approved by the business', type: 'bool' }, { key: 'sort_order', label: 'Order', type: 'number' }] },
   prices: { name: 'prices', title: 'Prices', cap: 'products.edit', columns: ['price_list', 'kind', 'region_code', 'currency', 'amount', 'source', 'approved'],

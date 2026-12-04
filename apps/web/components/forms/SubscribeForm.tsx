@@ -2,8 +2,10 @@
 import { useState } from 'react';
 import { post } from '@/lib/client';
 import { Txt } from '@/components/site/Txt';
+import { STATIC_SITE } from '@/lib/site-mode';
+import { StaticNotice } from '@/components/site/StaticNotice';
 
-export function SubscribeForm({ locale, t }: { locale: string; t: { subscribe: string; subscribed: string; email: string; consent: string; error: string } }) {
+function SubscribeFormLive({ locale, t }: { locale: string; t: { subscribe: string; subscribed: string; email: string; consent: string; error: string } }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   if (state === 'done') return <p role="status"><Txt>{t.subscribed}</Txt></p>;
   return (
@@ -20,4 +22,9 @@ export function SubscribeForm({ locale, t }: { locale: string; t: { subscribe: s
       {state === 'error' && <p role="alert">{t.error}</p>}
     </form>
   );
+}
+
+/** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
+export function SubscribeForm(props: Parameters<typeof SubscribeFormLive>[0]) {
+  return STATIC_SITE ? <StaticNotice kind="subscribe" /> : <SubscribeFormLive {...props} />;
 }

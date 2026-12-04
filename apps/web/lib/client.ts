@@ -33,7 +33,7 @@ export function track(name: EventName, props: Record<string, string | number | b
 function flush() {
   timer = null;
   const events = queue.splice(0, 20);
-  if (!events.length) return;
+  if (!events.length || process.env.NEXT_PUBLIC_STATIC_SITE === '1') return; // static preview: no API to send to
   const body = JSON.stringify({ events });
   if (!navigator.sendBeacon?.('/api/v1/public/events', new Blob([body], { type: 'application/json' }))) {
     fetch('/api/v1/public/events', { method: 'POST', body, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(() => {});

@@ -3,11 +3,13 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/client';
 import { Txt } from '@/components/site/Txt';
+import { STATIC_SITE } from '@/lib/site-mode';
+import { StaticNotice } from '@/components/site/StaticNotice';
 
 type T = { batchLabel: string; lookup: string; scan: string; stopScan: string; scanUnsupported: string };
 
 /** Batch lookup by number or QR. Uses the native BarcodeDetector where available, otherwise jsQR (lazy-loaded). */
-export function BatchLookup({ locale, t, initial }: { locale: string; t: T; initial?: string }) {
+function BatchLookupLive({ locale, t, initial }: { locale: string; t: T; initial?: string }) {
   const router = useRouter();
   const [value, setValue] = useState(initial ?? '');
   const [scanning, setScanning] = useState(false);
@@ -65,4 +67,9 @@ export function BatchLookup({ locale, t, initial }: { locale: string; t: T; init
       {scanning && <div className="scanner" style={{ marginTop: '1rem' }}><video ref={video} playsInline muted aria-label={t.scan} /></div>}
     </div>
   );
+}
+
+/** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
+export function BatchLookup(props: Parameters<typeof BatchLookupLive>[0]) {
+  return STATIC_SITE ? <StaticNotice kind="lookup" /> : <BatchLookupLive {...props} />;
 }

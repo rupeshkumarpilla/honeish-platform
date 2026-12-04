@@ -86,7 +86,7 @@ test('home: hero render, decorative bees, flavour switcher, collection tiles; ol
 });
 
 test('product page: image turntable turns by button and keyboard; enquiry basket persists', async ({ page }) => {
-  await page.goto('/en/collection/ginger-honey-portion-packs');
+  await page.goto('/en/collection/ginger-honey-honey-sticks');
   const view = page.locator('.turntable');
   await expect(view).toHaveAttribute('aria-label', /view 1 of 16/); // opens on the front view (frame 0)
   await page.getByRole('button', { name: 'Turn right' }).click();
@@ -97,7 +97,7 @@ test('product page: image turntable turns by button and keyboard; enquiry basket
   await page.getByRole('button', { name: 'Add to enquiry' }).click();
   await expect(page.getByRole('button', { name: 'In your enquiry' })).toBeVisible();
   await page.goto('/en/enquiry');
-  await expect(page.locator('.line-item strong', { hasText: 'Ginger Honey Portion Packs' })).toBeVisible();
+  await expect(page.locator('.line-item strong', { hasText: 'Ginger Honey Sticks' })).toBeVisible();
 });
 
 test('consolidated quotation request end-to-end', async ({ page }) => {

@@ -8,6 +8,8 @@ import { getMessages, isLocale, LOCALES } from '@/lib/i18n';
 import { plain } from '@/lib/tokens';
 import { EnquiryProvider } from '@/components/site/EnquiryContext';
 import { SiteHeader } from '@/components/site/SiteHeader';
+import { SmoothScroll } from '@/components/motion/SmoothScroll';
+import { StaticNav } from '@/components/motion/StaticNav';
 import { ShopProvider } from '@/components/shop/ShopContext';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { Analytics } from '@/components/site/Analytics';
@@ -66,6 +68,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={locale} dir={site.locales.find((l) => l.code === locale)?.dir ?? 'ltr'} className={`${display.variable} ${text.variable} ${caps.variable}`}>
       <body>
+        <SmoothScroll />
+        <StaticNav />
         <a className="skip-link" href="#main">{m.nav.skip}</a>
         <EnquiryProvider><ShopProvider>
           {site.banners[0] && <div className="banner">{site.banners[0].href ? <a href={site.banners[0].href}>{site.banners[0].text}</a> : site.banners[0].text}</div>}

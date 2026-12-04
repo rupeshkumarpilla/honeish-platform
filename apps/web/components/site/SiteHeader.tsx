@@ -8,6 +8,7 @@ import { useShop } from '../shop/ShopContext';
 import { Icon } from '../icons/Icon';
 import { plain } from '@/lib/tokens';
 import { Txt } from '@/components/site/Txt';
+import { STATIC_SITE } from '@/lib/site-mode';
 
 export type NavGroup = { id: string; label: string; links: { href: string; label: string; note: string }[] };
 type Props = { locale: string; groups: NavGroup[]; enquire: { href: string; label: string };
@@ -91,9 +92,9 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
             <Link className="icon-link" href={`/${locale}/account`} aria-label={shop.me ? `Your account (${shop.me.name})` : 'Sign in or create an account'}><Icon name="users" /><span className="icon-link-label">{shop.me ? 'Account' : 'Sign in'}</span></Link>
             <Link className="icon-link" href={`/${locale}/cart`} aria-label={`Cart, ${shop.cartCount} item${shop.cartCount === 1 ? '' : 's'}`}><Icon name="basket" />{shop.cartCount > 0 && <span className="badge" aria-hidden="true">{shop.cartCount}</span>}</Link>
           </>}
-          <Link className="enquire-cta" href={enquire.href} aria-label={count ? `${plain(enquire.label)}, ${t.enquiry}: ${count}` : plain(enquire.label)}>
+          {!STATIC_SITE && <Link className="enquire-cta" href={enquire.href} aria-label={count ? `${plain(enquire.label)}, ${t.enquiry}: ${count}` : plain(enquire.label)}>
             <Txt>{enquire.label}</Txt>{count > 0 && <span className="badge" aria-hidden="true">{count}</span>}
-          </Link>
+          </Link>}
           <button ref={toggleRef} type="button" className="icon-button menu-toggle" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
             {open ? t.close : t.menu}
           </button>

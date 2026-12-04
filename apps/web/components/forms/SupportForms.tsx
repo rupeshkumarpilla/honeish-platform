@@ -3,8 +3,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ClientApiError, idempotencyKey, post } from '@/lib/client';
 import type { Messages } from '@/lib/i18n';
 import { Txt } from '@/components/site/Txt';
+import { STATIC_SITE } from '@/lib/site-mode';
+import { StaticNotice } from '@/components/site/StaticNotice';
 
-export function TicketForm({ m, batch }: { m: Messages; batch?: string }) {
+function TicketFormLive({ m, batch }: { m: Messages; batch?: string }) {
   const s = m.support; const f = m.form;
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [msg, setMsg] = useState('');
@@ -46,7 +48,7 @@ export function TicketForm({ m, batch }: { m: Messages; batch?: string }) {
 
 type Thread = { reference: string; subject: string; status: keyof Messages['support']['status']; messages: { from: string; body: string; at: string }[] };
 
-export function TrackForm({ m }: { m: Messages }) {
+function TrackFormLive({ m }: { m: Messages }) {
   const s = m.support;
   const [thread, setThread] = useState<Thread | null>(null);
   const [creds, setCreds] = useState({ reference: '', tracking_code: '' });
@@ -86,4 +88,14 @@ export function TrackForm({ m }: { m: Messages }) {
       </div>
     </div>
   );
+}
+
+/** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
+export function TicketForm(props: Parameters<typeof TicketFormLive>[0]) {
+  return STATIC_SITE ? <StaticNotice kind="message" /> : <TicketFormLive {...props} />;
+}
+
+/** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
+export function TrackForm(props: Parameters<typeof TrackFormLive>[0]) {
+  return STATIC_SITE ? null : <TrackFormLive {...props} />;
 }

@@ -416,7 +416,7 @@ class Generator:
                 country="IN",
                 city=self.rnd.choice(CITIES)[0],
                 subject="DEMO bulk honey enquiry",
-                message="DEMO synthetic enquiry: looking for monthly supply of glass jars and portion packs.",
+                message="DEMO synthetic enquiry: looking for monthly supply of glass jars and honey sticks.",
                 requirements={},
                 source={"demo": True, "utm_campaign": "demo-trade"},
                 locale="en",

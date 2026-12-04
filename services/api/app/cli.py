@@ -45,7 +45,6 @@ FAMILIES = [
         "stick-tube",
         2,
     ),
-    ("portion-packs", "Portion Packs", "Hygienic split-open box holding 30 × 8 g packs.", "portion-box", 3),
 ]
 FLAVOURS = [
     ("original-honey", "Original", "#C99536"),
@@ -150,7 +149,6 @@ def seed() -> None:
         for fslug, f in flv.items():
             configs = [("glass-jars", s, label, None) for s, label in JAR_SIZES] + [
                 ("honey-sticks", None, None, "20 × 8 g sticks"),
-                ("portion-packs", None, None, "30 × 8 g packs"),
             ]
             for family, size_id, size_label, pack in configs:
                 order += 1
@@ -173,7 +171,6 @@ def seed() -> None:
                 name = {
                     "glass-jars": f"{f.name} Honey Glass Jar, {size_label}",
                     "honey-sticks": f"{f.name} Honey Sticks",
-                    "portion-packs": f"{f.name} Honey Portion Packs",
                 }[family]
                 p.translations = [
                     ProductTranslation(

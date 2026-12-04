@@ -2,10 +2,11 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Txt } from '@/components/site/Txt';
+import { SpinJar } from '@/components/motion/SpinJar';
 
 /** Full-screen flavour section: the ground takes the flavour's colour, the name is set huge, thumbnails switch flavour.
  *  Flavour names, colours and approval come from the catalogue API; nothing here is a product claim. */
-export type ShowcaseFlavour = { slug: string; name: string; accent: string; approved: boolean; jar: string; thumb: string };
+export type ShowcaseFlavour = { slug: string; name: string; accent: string; approved: boolean; jar: string; thumb: string; spin?: string[] };
 type T = { title: string; body: string; choose: string; proposed: string; cta: string; seeProducts: string };
 
 export function FlavourShowcase({ locale, flavours, t }: { locale: string; flavours: ShowcaseFlavour[]; t: T }) {
@@ -18,7 +19,9 @@ export function FlavourShowcase({ locale, flavours, t }: { locale: string; flavo
         <p className="h-kicker"><Txt>{t.title}</Txt></p>
         <h2 id="h-flavour-title" className="h-flavour-name" aria-live="polite">{f.name}</h2>
         {!f.approved && <p className="h-flavour-tag">{t.proposed}</p>}
-        <img key={f.slug} className="h-flavour-jar" src={f.jar} alt="" width={900} height={900} loading="lazy" decoding="async" />
+        {f.spin && f.spin.length > 1
+          ? <SpinJar key={f.slug} className="h-flavour-jar" frames={f.spin} />
+          : <img key={f.slug} className="h-flavour-jar" src={f.jar} alt="" width={900} height={900} loading="lazy" decoding="async" />}
         <div className="h-flavour-foot">
           <p className="h-flavour-body">{t.body}</p>
           <div className="h-actions">

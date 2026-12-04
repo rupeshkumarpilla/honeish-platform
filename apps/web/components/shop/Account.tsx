@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { errText, inr, isShopError, shop, type Address, type CartLine, type Me, type OrderSummary } from '@/lib/shop';
 import { useShop } from './ShopContext';
 import { EmptyState } from './EmptyState';
+import { STATIC_SITE } from '@/lib/site-mode';
 
 const Alert = ({ msg, ok }: { msg: string; ok?: boolean }) => (msg ? <p className={`notice ${ok ? 'success' : 'error'}`} role={ok ? 'status' : 'alert'}>{msg}</p> : null);
 const safeNext = (n: string | null, locale: string) => (n && /^\/[a-z]{2}\/[\w\-/?=&]*$/.test(n) && !n.startsWith('//') ? n : `/${locale}/account`);
@@ -169,10 +170,15 @@ function Wishlist({ locale }: { locale: string }) {
     <button className="link-button" onClick={async () => { await shop('DELETE', `/wishlist/${p.slug}`); load(); }}>Remove</button></li>)}</ul></>);
 }
 
-export function WishlistButton({ slug, locale }: { slug: string; locale: string }) {
+function WishlistButtonLive({ slug, locale }: { slug: string; locale: string }) {
   const { me, enabled } = useShop(); const [saved, setSaved] = useState(false);
   if (!enabled) return null;
   if (!me) return <Link className="link-button" href={`/${locale}/account/login?next=/${locale}/collection/${slug}`}>Sign in to save to wishlist</Link>;
   return <button type="button" className="link-button" aria-pressed={saved} onClick={async () => { if (saved) await shop('DELETE', `/wishlist/${slug}`); else await shop('POST', '/wishlist', { slug }); setSaved(!saved); }}>
     {saved ? 'Saved to wishlist' : 'Save to wishlist'}</button>;
+}
+
+/** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
+export function WishlistButton(props: Parameters<typeof WishlistButtonLive>[0]) {
+  return STATIC_SITE ? null : <WishlistButtonLive {...props} />;
 }

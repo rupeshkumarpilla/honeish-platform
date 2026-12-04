@@ -2,7 +2,7 @@ import next from 'eslint-config-next';
 
 const config = [
   ...next,
-  { ignores: ['.next/**', 'node_modules/**', 'public/**', 'playwright-report/**', 'test-results/**'] },
+  { ignores: ['.next/**', '.next-pages/**', 'node_modules/**', 'public/**', 'playwright-report/**', 'test-results/**'] },
   {
     // three.js scene graphs are mutable by design: objects and uniforms are updated inside useFrame.
     files: ['components/three/**'],

@@ -8,7 +8,7 @@ import { Icon } from '@/components/icons/Icon';
 
 type Flavour = { slug: string; name: string; accent: string };
 type T = { choose: string; formats: string; status: string; ask: string; seeProducts: string };
-const FORMATS: { model: ModelKey; label: string }[] = [{ model: 'jar', label: 'Glass jar' }, { model: 'stick-tube', label: 'Honey sticks' }, { model: 'portion-box', label: 'Portion packs' }];
+const FORMATS: { model: ModelKey; label: string }[] = [{ model: 'jar', label: 'Glass jar' }, { model: 'stick-tube', label: 'Honey sticks' }];
 
 /** Radio-style flavour picker (arrow keys move between flavours) with each format's concept render. */
 export function FlavourExplorer({ flavours, locale, t }: { flavours: Flavour[]; locale: string; t: T }) {

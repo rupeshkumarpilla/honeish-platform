@@ -38,9 +38,17 @@ const csp = [
   "object-src 'none'",
 ].join('; ');
 
+// GitHub Pages preview build (scripts/build-pages.mjs): served from a sub-path, static snapshot, separate build dir.
+const PAGES_BASE = process.env.PAGES_BASE_PATH ?? '';
+
 const config: NextConfig = {
-  env: { NEXT_PUBLIC_RENDER_VERSION: RENDER_VERSION },
-  output: 'standalone',
+  env: {
+    NEXT_PUBLIC_RENDER_VERSION: RENDER_VERSION,
+    NEXT_PUBLIC_BASE_PATH: PAGES_BASE,
+    NEXT_PUBLIC_STATIC_SITE: PAGES_BASE ? '1' : '',
+    NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '',
+  },
+  ...(PAGES_BASE ? { basePath: PAGES_BASE, distDir: '.next-pages' } : { output: 'standalone' as const }),
   poweredByHeader: false,
   reactStrictMode: true,
   images: { unoptimized: true },

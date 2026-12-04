@@ -91,8 +91,8 @@
       },
       {
         "id": "formats",
-        "title": "Three ways to pour :jar:",
-        "body": "Glass jars in 250 g, 500 g and 1 L. Boxes of twenty 8 g sticks with a lift-off lid. Boxes of thirty 8 g portion packs that split open."
+        "title": "Two ways to pour :jar:",
+        "body": "Glass jars in 250 g, 500 g and 1 L. Boxes of twenty 8 g sticks with a lift-off lid."
       },
       {
         "id": "trace",
@@ -108,9 +108,10 @@
     "flavoursCta": "Meet the flavours :flower:",
     "formatsCta": "Browse the collection :jar:",
     "quoteCta": "Get a quote :handshake:",
+    "splash": { "kicker": "Keep scrolling", "title": "Honey, in motion.", "drop": "One drop.", "burst": "One splash.", "flavours": "Five flavours." },
     "heroAlt": "Honey pouring into an open glass jar, with its lid and a wooden dipper beside it (concept render)",
     "lineupAlt": "Five glass jars in a row, one for each proposed flavour (concept render)",
-    "formatsAlt": "Glass jar, honey stick box with the lid lifted, and an open box of portion packs (concept render)",
+    "formatsAlt": "Glass jar and a honey stick box with the lid lifted (concept render)",
     "batchBadge": "Batch sticker in every box"
   },
   "story": {
@@ -119,7 +120,7 @@
     "sections": [
       {
         "title": "Small range, no filler",
-        "body": "We'd rather make a few things well than a long list. Every flavour idea and format has to earn its spot. A jar for the shelf. A stick for your bag. A portion pack for breakfast service."
+        "body": "We'd rather make a few things well than a long list. Every flavour idea and format has to earn its spot. A jar for the shelf. A stick for your bag."
       },
       {
         "title": "Say only what we can show",
@@ -159,7 +160,7 @@
   },
   "collection": {
     "title": "The Collection :honey:",
-    "lede": "Five proposed flavours, three formats. Everything here is a concept until we finalise recipes and packaging.",
+    "lede": "Five proposed flavours, two formats. Everything here is a concept until we finalise recipes and packaging.",
     "filterFlavour": "Flavour",
     "filterFormat": "Format",
     "all": "All",
@@ -248,7 +249,7 @@
       },
       {
         "name": ":building: Hospitality",
-        "text": "Portion packs and sticks for breakfast service and room trays."
+        "text": "Honey sticks for breakfast service and room trays."
       },
       {
         "name": ":gift: Institutions and gifting",
@@ -398,7 +399,7 @@
   },
   "flavours": {
     "title": "Flavour Discovery :flower:",
-    "lede": "Five flavours in development. See each one in all three formats, and tell us which you'd like first.",
+    "lede": "Five flavours in development. See each one in both formats, and tell us which you'd like first.",
     "status": "Proposed — not yet available :hourglass:",
     "statusNote": "Names, recipes and ingredients are still being finalised. Nothing on this page is a product specification.",
     "choose": "Choose a flavour",

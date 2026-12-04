@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import type { Messages } from '@/lib/i18n';
 import { Txt } from '@/components/site/Txt';
+import { STATIC_SITE } from '@/lib/site-mode';
+import { StaticNotice } from '@/components/site/StaticNotice';
 
 const MAX = 5 * 1024 * 1024;
 
-export function ApplicationForm({ opening, locale, m }: { opening?: string; locale: string; m: Messages }) {
+function ApplicationFormLive({ opening, locale, m }: { opening?: string; locale: string; m: Messages }) {
   const f = m.form;
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const [msg, setMsg] = useState('');
@@ -43,4 +45,9 @@ export function ApplicationForm({ opening, locale, m }: { opening?: string; loca
       <div><button className="button" disabled={state === 'busy'}>{state === 'busy' ? m.common.sending : f.submitApplication}</button></div>
     </form>
   );
+}
+
+/** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
+export function ApplicationForm(props: Parameters<typeof ApplicationFormLive>[0]) {
+  return STATIC_SITE ? <StaticNotice kind="message" /> : <ApplicationFormLive {...props} />;
 }

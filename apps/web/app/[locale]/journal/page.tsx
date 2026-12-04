@@ -5,6 +5,7 @@ import { getMessages } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
 import { Txt } from '@/components/site/Txt';
 import { plain } from '@/lib/tokens';
+import { STATIC_SITE } from '@/lib/site-mode';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; const m = await getMessages(locale);
@@ -26,11 +27,11 @@ export default async function Journal({ params, searchParams }: { params: Promis
   return (
     <div className="wrap">
       <header className="page-head"><h1><Txt>{m.journal.title}</Txt></h1><p className="lede muted">{m.journal.lede}</p></header>
-      <form role="search" action={`/${locale}/journal`} className="filters">
+      {!STATIC_SITE && <form role="search" action={`/${locale}/journal`} className="filters">
         <div className="field" style={{ minWidth: 'min(100%, 22rem)' }}><label htmlFor="q">{m.journal.search}</label><input id="q" name="q" type="search" defaultValue={sp.q} maxLength={100} /></div>
         {sp.category && <input type="hidden" name="category" value={sp.category} />}
         <button className="button secondary"><Txt>{m.journal.search}</Txt></button>
-      </form>
+      </form>}
       {cats.items.length > 0 && <nav aria-label={m.journal.allCategories} className="chips" style={{ marginBottom: 'var(--space-4)' }}>
         <Link className="chip" href={link({ category: undefined, page: undefined })} aria-current={!sp.category ? 'true' : undefined}><Txt>{m.journal.allCategories}</Txt></Link>
         {cats.items.map((c) => <Link key={c.slug} className="chip" href={link({ category: c.slug, page: undefined })} aria-current={sp.category === c.slug ? 'true' : undefined}><Txt>{c.name}</Txt></Link>)}

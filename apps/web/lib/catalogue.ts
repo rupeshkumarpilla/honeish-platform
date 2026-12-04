@@ -1,7 +1,7 @@
 import type { Product } from './api';
 import { rv } from './renders';
 
-export type ModelKey = 'jar' | 'stick-tube' | 'portion-box';
+export type ModelKey = 'jar' | 'stick-tube';
 export const TURN_FRAMES = 16;
 export const modelFor = (p: Pick<Product, 'family'>): ModelKey => (p.family.model_key as ModelKey) || 'jar';
 /** Flavours that have rendered image sets. A flavour whose slug was edited falls back to its name, then to original,

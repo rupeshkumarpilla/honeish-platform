@@ -5,13 +5,15 @@ import { ClientApiError, idempotencyKey, post, track } from '@/lib/client';
 import { useEnquiry, type EnquiryLine } from '../site/EnquiryContext';
 import type { Messages } from '@/lib/i18n';
 import { Txt } from '@/components/site/Txt';
+import { STATIC_SITE } from '@/lib/site-mode';
+import { StaticNotice } from '@/components/site/StaticNotice';
 
 type Kind = 'contact' | 'quote' | 'b2b';
 type Errors = Record<string, string>;
 
 /** Contact, B2B and consolidated-quotation form. Validates client-side (with an error summary that receives focus)
     and server-side; the server's field errors are mapped back onto the inputs. */
-export function LeadForm({ kind, locale, m, withLines = false }: { kind: Kind; locale: string; m: Messages; withLines?: boolean }) {
+function LeadFormLive({ kind, locale, m, withLines = false }: { kind: Kind; locale: string; m: Messages; withLines?: boolean }) {
   const f = m.form;
   const { lines, update, remove, clear } = useEnquiry();
   const [errors, setErrors] = useState<Errors>({});
@@ -155,4 +157,9 @@ export function LeadForm({ kind, locale, m, withLines = false }: { kind: Kind; l
       <div><button className="button" disabled={status === 'busy'}>{status === 'busy' ? m.common.sending : kind === 'b2b' ? f.submitB2b : kind === 'quote' ? f.submitEnquiry : f.submitContact}</button></div>
     </form>
   );
+}
+
+/** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
+export function LeadForm(props: Parameters<typeof LeadFormLive>[0]) {
+  return STATIC_SITE ? <StaticNotice kind="message" /> : <LeadFormLive {...props} />;
 }
