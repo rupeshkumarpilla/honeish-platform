@@ -53,6 +53,15 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
   (secret patterns + known secret values: 0 hits). First push needs owner approval.
 - Shop e2e tests leave `DEMO E2E …` customers/orders on the demo ERPNext site (not removed by `purge-test-data`).
 
+## GitHub Pages preview (2026-12-05) — live
+- Public repo `rupeshkumarpilla/honeish-platform` (owner chose public). Static snapshot of the public pages at
+  https://rupeshkumarpilla.github.io/honeish-platform/ from the `gh-pages` branch.
+- Rebuild/publish: API running → `cd apps/web && node scripts/build-pages.mjs` (writes `dist-pages/`, git-ignored) →
+  push `dist-pages` as `gh-pages`. Static mode (`lib/site-mode.ts`): ordering, accounts, admin, enquiry and forms show a
+  preview notice; set `NEXT_PUBLIC_CONTACT_EMAIL` at build time to add a mailto (not set: no address invented).
+- Verified live: 24 page checks (1440/390) clean, 1294 internal links resolve, scroll story works, Lighthouse
+  home 94 / collection 100 / story 97 performance, 100 accessibility, best practices and SEO.
+
 ## Real ERPNext switch — step 1 of 4 done (2026-12-04), not committed
 - Plan approved: (1) website preparation ✅ (2) India Compliance ✅ (2026-12-04)
   (3) company setup from owner-provided facts (4) switch: backups, `demo-reset` on the website, point `.env` to `frontend`,
