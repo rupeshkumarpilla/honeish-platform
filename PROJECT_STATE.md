@@ -41,10 +41,77 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
 - `GET /v1/shop/session` returns the customer or null (no 401 console errors for guests); `/me` unchanged.
 - Specs: `~/.claude/design/tests/2026-12-03-empty-cart/`. Copy line "Explore the collection to find a flavour and format for you." is neutral placeholder copy for the owner to confirm.
 
-## SnapCard-led redesign (2026-12-03) — not committed
-- SnapCard is the hero product (owner facts: 12 g card that breaks in half, box of 15, tagline "Nature's Promise"; Bee Earth reference/slogans never used). Original gold artwork, procedural Blender model (`assets/3d/scripts/snapcard.py`, `assets/3d/source/snapcard.blend`, `assets/3d/export/snapcard.glb`), 166 renders.
-- Home: Taste-dealt product hero, film with break sequence + SnapCard flavours, word-highlight statement, B2B counter band (picture-develops), close section. Catalogue: SnapCard family first (5 products). Small-phone header fixed (Menu button was off-screen at 360/390).
-- Docs: `docs/HONEISH_DESIGN_DIRECTION.md`, `DESIGN_REFERENCE_RESEARCH.md`, `DESIGN_SKILL_VERIFICATION.md`, `VISUAL_QA_REPORT.md`; performance/testing/design-system updated. Tests: API 59 (+3 skipped), e2e 75 (+1 skipped), unit 19.
+## Phase 0 safety (2026-12-04) — not committed
+- ERPNext backups: first full backups of `frontend` and `demo.honeish.localhost` taken and verified (integrity checks + restore
+  into a throwaway MariaDB, counts matched live). Repeat with `infra/erpnext/backup.sh`; not scheduled, no off-site copy yet.
+- Blender MCP telemetry: `BLENDER_MCP_DISABLE_TELEMETRY=true` added to the desktop app's Blender server (config backed up in
+  `~/.claude/backups/`); effective after the Claude app restarts.
+- ERPNext port 8080 bound to 127.0.0.1 (`~/frappe_docker/pwd.yml` line 136, backup `pwd.yml.bak-*` beside it; only
+  `frappe_docker-frontend-1` recreated). LAN access refused, local and demo (8081) verified.
+- ECC command logs (`~/.claude/bash-commands.log`, `cost-tracker.log`, full shell commands) kept, restricted to owner (600).
+- Git remote `origin` = private `github.com/rupeshkumarpilla/honeish-platform` (empty). Nothing pushed; history scanned
+  (secret patterns + known secret values: 0 hits). First push needs owner approval.
+- Shop e2e tests leave `DEMO E2E …` customers/orders on the demo ERPNext site (not removed by `purge-test-data`).
+
+## Real ERPNext switch — step 1 of 4 done (2026-12-04), not committed
+- Plan approved: (1) website preparation ✅ (2) India Compliance ✅ (2026-12-04)
+  (3) company setup from owner-provided facts (4) switch: backups, `demo-reset` on the website, point `.env` to `frontend`,
+  read-only sync first. Owner chose: remove demo data from the website; install India Compliance.
+- Done: connector names come from settings (demo profile vs real profile, real refuses incomplete config); demo/test-address
+  records are never sent to the real books; live ERP tests locked to the demo site (`--require-demo`). `.env` now has
+  `HONEISH_ERP_IS_DEMO=true`. API 63 passed / 3 skipped, e2e 72 passed / 1 skipped, unit 19, ruff/tsc clean.
+- Step 2 detail: image `honeish/erpnext:v16.60.0-ic16.11.3` built with
+  `docker build --build-arg FRAPPE_PATH=https://github.com/frappe/frappe --build-arg FRAPPE_BRANCH=v16.60.2 --secret
+  id=apps_json,src=infra/erpnext/apps.json --tag honeish/erpnext:v16.60.0-ic16.11.3 --file images/layered/Containerfile .`
+  (in ~/frappe_docker). backend/websocket/queues/scheduler/frontend + `honeish-erp-demo-web` run it; `sites/apps.txt` lists
+  india_compliance (old copy `apps.txt.bak`). Installed on `frontend` only: 4 GST templates created (Output GST In-state /
+  Out-state / RCM In-state / RCM Out-state - HNH). Pre-switch backups: `data/secrets/backups/erpnext/20261203T211601Z`.
+  Rollback: `~/frappe_docker/pwd.yml.bak-*`, demo web on `frappe/erpnext:v16.60.0`, restore `frontend` DB backup.
+- Step 3 started (owner choices, 2026-12-04): in `frontend` created price list Wholesale, modes of payment UPI and Online
+  Gateway (no account linked until the owner adds the bank account), item groups Honey → SnapCard / Glass Jars / Honey Sticks
+  / Portion Packs. Agreed: retail = Individual, business = Commercial, retail list Standard Selling, ship from Finished Goods
+  - HNH, batches + expiry tracked per item. All four formats will be sold. Fill-in sheets: `data/owner-input/` (git-ignored).
+- Steps 3+4 DONE with labelled placeholders (owner request 2026-12-04): **the website now uses the real books** (`frontend`,
+  company Honeish). Script `infra/erpnext/setup_honeish_placeholders.py` (idempotent): batch/serial activated, PLACEHOLDER
+  company address (state Telangana / PIN 500001 = placeholders), 30 items `HNH-<FMT>-<FLV>-<PACK>` from the website catalogue
+  (HSN 04090000 + GST 5 % + shelf life 730 d + 1 L weight 1400 g = placeholders), 50 Item Prices = the website's prices
+  (SnapCard has no website price → none), integration role got the demo site's commerce permissions. Not invented: GSTIN,
+  PAN, bank, opening stock/valuation (company stays GST "Unregistered": orders carry no GST; payments post to Cash).
+- Website side: backups `data/secrets/backups/website/20261203T222657Z` (DB + old `.env`) and ERPNext `20261203T222546Z`;
+  `demo-reset` + `demo-unmap`; ERP mirror/cursors cleared; products mapped to HNH codes (`data/owner-input/
+  honeish-item-mapping.json`); `price_lists` = Standard Selling/Wholesale; 50 pulled prices approved (all equal to the old
+  website prices, audited); checkout tax 0 % "registration pending" (was demo 5 %); product page says "+ tax, if
+  applicable". `.env` → real profile. Dry-run order/invoice/payment in a rolled-back transaction OK.
+- Verified: connector cycle on real books clean; 15 e2e test events skipped by the safeguard, real books still 0
+  customers/leads/issues/orders. API 63 passed/3 skipped; e2e 60 passed/13 skipped (12 need the demo target: shop buying
+  needs stock, admin drill-down needs demo orders — run them by restoring the demo `.env` from the website backup);
+  unit 19.
+- Products can't be bought until opening stock exists in ERPNext (owner to add stock + valuation).
+- Waiting on owner: legal name, GSTIN/PAN/state, addresses, invoice contact, products (SKU, HSN, GST rate, prices),
+  payment modes, ERPNext users/roles, opening stock, fiscal-year confirmation. Bank account: owner enters it.
+
+## Labelled glass jar on the website (2026-12-04) — not committed
+- Owner's glass jar FBX (`~/Downloads/honeyjfbx.fbx`) + clear sticker: cream text (HONEISH, flavour, HONEY), sparkling
+  gold-foil flowers and plants only (owner). Art `assets/3d/jar-label/label.html` → `export.mjs`; build/hero/lineup
+  `assets/3d/scripts/jar_label.py`; turntables via the blender-agent-skills plugin (`skill_turntables.py`: studio rig,
+  Khronos PBR Neutral, GPU/Metal). Source `assets/3d/source/jar-labelled.blend` (90 mm render scale, not a product size).
+- Asset QA (plugin `qa_check`, eps 0.3 mm): passes after fixing lid/neck and honey/glass coplanar faces. Accepted: label
+  UV-seam duplicate verts.
+- Site: hero, flavour showcase, tiles, turntables (5×16), lineup replaced; 240 unused story jar frames + formats-trio
+  removed (in git history). Renders 12 MB → 6.3 MB. Turntable loop now sleeps when idle/off-screen. Headline tracking,
+  flavour-section spacing, duplicate size labels and mobile tile labels fixed.
+- Verified: typecheck, lint, 19 unit, e2e public+background 51 passed / 1 skipped; screenshots desktop + mobile.
+
+## Honey sticks + portion packs in the clear-and-gold look (2026-12-04) — not committed
+- `assets/3d/scripts/formats_label.py` builds a clear tube with 20 glossy honey sticks + gold lid beside it, and a clear box
+  with gold split-lid flaps + 30 clear cups (5x2x3) with gold foil tops (counts from the catalogue; sizes illustrative).
+  Sticker: `assets/3d/jar-label/tex-round-black` (label.html `?ink=black`: black bold text, owner's request in the logo
+  session; sparkling gold flowers/plants only). Sources `assets/3d/source/{stick-tube,portion-box}-labelled.blend`.
+- Plugin asset QA passes for both (tube lid floating was fixed by standing it beside the tube; label UV seam accepted).
+- Site: every format has a front still `/renders/site/<model>/<model>-<flavour>.webp` (`stillOf` in lib/catalogue.ts) and a
+  16-frame turntable (frame 00 = front); the 48-frame "story" path and its 96 images were removed. e2e turntable test now
+  expects "view 1 of 16" first.
+- The jar is being changed to a hexagonal jar with black text by the "HONEISH logo from owner's image" session.
 
 ## Next (option B)
 1. LCP 2.7–3.1 s (simulated mobile) vs 2.5 s target: investigate render delay on the hero render and text.

@@ -4,9 +4,9 @@ Local stack: API (FastAPI) on :8000, web (Next.js) on :3000, Postgres 17, demo E
 
 | Suite | Result | Command |
 |---|---|---|
-| API unit/integration (pytest) | **59 passed, 3 skipped** (catalogue count updated for SnapCard; +1 guest session endpoint; +2 analytics: figures reconcile with orders; capability trimming) (live-ERPNext tests skip unless `HONEISH_ERP_LIVE_TESTS=1`) — includes 15 new commerce tests | `cd services/api && uv run pytest` |
+| API unit/integration (pytest) | **59 passed, 3 skipped** (+1 guest session endpoint; +2 analytics: figures reconcile with orders; capability trimming) (live-ERPNext tests skip unless `HONEISH_ERP_LIVE_TESTS=1`) — includes 15 new commerce tests | `cd services/api && uv run pytest` |
 | Lint / migrations | ruff clean; `alembic check`: no drift | `uv run ruff check app tests`; `uv run alembic check` |
-| Web e2e (Playwright, desktop + Pixel 7, axe WCAG 2.2 AA) | **75 passed, 1 skipped** (pre-existing skip) — adds SnapCard hero/film/menu/catalogue/turntable/statement/counter tests and reduced-motion moments, and empty states (shared component, flavour links, focus after last Remove, no guest 401 noise, axe), and honeycomb/scroll regression at 3 viewports, reduced motion, long pages, executive dashboard (presets, drill-down, export, data tables, search, console-error check) | `cd apps/web && npx playwright test` |
+| Web e2e (Playwright, desktop + Pixel 7, axe WCAG 2.2 AA) | **72 passed, 1 skipped** (pre-existing skip) — adds empty states (shared component, flavour links, focus after last Remove, no guest 401 noise, axe), and honeycomb/scroll regression at 3 viewports, reduced motion, long pages, executive dashboard (presets, drill-down, export, data tables, search, console-error check) | `cd apps/web && npx playwright test` |
 | Web unit (Vitest) | 19 passed | `npx vitest run` |
 | Types / lint / build | `tsc` clean; eslint 0 errors; `next build` compiles | — |
 | npm audit (prod deps) | 0 vulnerabilities | `npm audit --omit=dev` |

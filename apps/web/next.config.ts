@@ -47,7 +47,9 @@ const config: NextConfig = {
         ],
       },
       { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }] },
-      { source: '/renders/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] },
+      // Renders are replaced in place while the packaging is still being designed: in development, browsers must
+      // revalidate them on every load (otherwise a re-render stays invisible for a week); production keeps a long cache.
+      { source: '/renders/:path*', headers: [{ key: 'Cache-Control', value: isDev ? 'no-cache' : 'public, max-age=604800, stale-while-revalidate=86400' }] },
     ];
   },
 };

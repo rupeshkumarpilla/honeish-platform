@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { api, ApiNotFound, SITE_URL, type Product } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { fmtMoney, interpolate } from '@/lib/format';
-import { displayScale, modelFor, renderKey, stillFor } from '@/lib/catalogue';
+import { modelFor, renderKey, SIZE_SCALE, stillFor } from '@/lib/catalogue';
 import { Turntable } from '@/components/media/Turntable';
 import { AddToEnquiry } from '@/components/site/AddToEnquiry';
 import { AddToCart } from '@/components/shop/Shop';
@@ -36,7 +36,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
     <>
       <TrackView name="product_view" props={{ slug: p.slug }} />
       <div className="wrap product-hero">
-        <Turntable model={modelFor(p)} flavour={renderKey(p.flavour)} scale={displayScale(p)} tone={p.flavour.accent}
+        <Turntable model={modelFor(p)} flavour={renderKey(p.flavour)} scale={SIZE_SCALE[p.size_label ?? ''] ?? 1} tone={p.flavour.accent}
           label={c.viewerLabel.replace('{name}', p.name)} t={{ turntable: c.turntable, turnLeft: c.turnLeft, turnRight: c.turnRight, concept: m.common.concept }} />
         <div>
           <p><Link href={`/${locale}/collection?format=${p.family.slug}`}>{p.family.name}</Link></p>

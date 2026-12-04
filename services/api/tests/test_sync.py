@@ -10,8 +10,9 @@ import httpx
 import pytest
 from sqlalchemy import select
 
+from app.core.config import Settings
 from app.erp.client import ErpClient, ErpError
-from app.erp.connector import ApiClient, Connector
+from app.erp.connector import ApiClient, Connector, ErpConfigError, ErpProfile, not_for_real_books
 from app.models import (
     Batch,
     Enquiry,
@@ -209,12 +210,12 @@ def test_push_lead_is_idempotent_and_deduplicates_by_email(client, connector, fa
             "elapsed_ms": 9000,
         },
     )
-    assert connector.push() == {"done": 1, "failed": 0}
+    assert connector.push() == {"done": 1, "failed": 0, "skipped": 0}
     assert len(fake_erp.docs["Lead"]) == 1  # matched the existing ERPNext lead, no duplicate
     db.expire_all()
     assert db.scalar(select(Lead)).erp_lead == "CRM-LEAD-OLD"
     assert db.scalar(select(Enquiry)).sync_status == "synced"
-    assert connector.push() == {"done": 0, "failed": 0}
+    assert connector.push() == {"done": 0, "failed": 0, "skipped": 0}
 
 
 def test_push_retries_with_backoff_then_succeeds(client, connector, fake_erp, db):
@@ -312,7 +313,9 @@ def test_client_error_classification():
 # ---------------------------------------------------------------- live ERPNext (opt-in)
 
 live = pytest.mark.skipif(
-    os.environ.get("HONEISH_ERP_LIVE_TESTS") != "1", reason="set HONEISH_ERP_LIVE_TESTS=1"
+    os.environ.get("HONEISH_ERP_LIVE_TESTS") != "1"
+    or os.environ.get("HONEISH_ERP_IS_DEMO", "").lower() != "true",
+    reason="set HONEISH_ERP_LIVE_TESTS=1 and HONEISH_ERP_IS_DEMO=true (live tests never run against the real books)",
 )
 
 
@@ -420,3 +423,97 @@ def test_live_issue_push_and_rejected_credentials(client, live_erp, db):
     with pytest.raises(ErpError) as e:
         bad.get_list("Item")
     assert e.value.retryable is False
+
+
+# ---------------------------------------------------------------- real-company profile and safeguards
+
+REAL = dict(
+    erp_is_demo=False,
+    erp_company="Honeish",
+    erp_company_abbr="HNH",
+    erp_tax_template="Output GST In-state - HNH",
+    erp_shipping_account="Freight and Forwarding Charges - HNH",
+    erp_warehouse="Stores - HNH",
+    erp_price_list_wholesale="Wholesale",
+    erp_customer_group_retail="Individual",
+    erp_customer_group_wholesale="Commercial",
+    erp_mode_of_payment="UPI",
+)
+
+
+def test_real_profile_refuses_incomplete_settings():
+    with pytest.raises(ErpConfigError) as e:
+        ErpProfile.from_settings(Settings(_env_file=None, erp_is_demo=False, erp_company="Honeish"))
+    assert "HONEISH_ERP_TAX_TEMPLATE" in str(e.value) and "HONEISH_ERP_WAREHOUSE" in str(e.value)
+    p = ErpProfile.from_settings(Settings(_env_file=None, **REAL))
+    assert (p.is_demo, p.warehouse, p.tax_template) == (False, "Stores - HNH", "Output GST In-state - HNH")
+    assert (
+        ErpProfile.from_settings(Settings(_env_file=None, erp_is_demo=True)).warehouse
+        == "DEMO Main Store - HDEMO"
+    )
+
+
+def test_test_and_demo_records_are_recognised():
+    assert not_for_real_books({"demo": True}) == "demo record"
+    assert not_for_real_books({"customer": {"email": "Buyer@Example.com", "demo": False}}).startswith(
+        "test address"
+    )
+    assert not_for_real_books({"lead": {"email_id": "x@shop.test"}}).startswith("test address")
+    assert not_for_real_books({"customer": {"email": "owner@honeish.in", "demo": False}}) is None
+
+
+def test_real_target_skips_test_records_and_sends_nothing(client, fake_erp, db):
+    erp = ErpClient("http://erp", "k", "s", transport=httpx.MockTransport(fake_erp.handler))
+    api = ApiClient("http://testserver", KEY)
+    api.http = client
+    real = Connector(erp, api, profile=ErpProfile.from_settings(Settings(_env_file=None, **REAL)))
+    client.post(
+        "/v1/public/enquiries",
+        json={
+            "kind": "contact",
+            "name": "Test Person",
+            "email": "someone@example.com",
+            "message": "hi",
+            "consent_contact": True,
+            "elapsed_ms": 9000,
+        },
+    )
+    assert real.push() == {"done": 0, "failed": 0, "skipped": 1}
+    assert not fake_erp.docs.get("Lead")  # nothing reached ERPNext
+    db.expire_all()
+    assert db.scalar(select(OutboxEvent)).status == "done"  # acknowledged, never retried
+
+
+def test_real_order_uses_company_names_and_gst_template(fake_erp):
+    erp = ErpClient("http://erp", "k", "s", transport=httpx.MockTransport(fake_erp.handler))
+    real = Connector(
+        erp,
+        ApiClient("http://testserver", KEY),
+        profile=ErpProfile.from_settings(Settings(_env_file=None, **REAL)),
+    )
+    body = {
+        "number": "HN-1001",
+        "posting_date": "2026-12-04",
+        "kind": "retail",
+        "demo": False,
+        "customer": {
+            "name": "Real Buyer",
+            "email": "buyer@honeish.in",
+            "type": "Individual",
+            "group": "x",
+            "demo": False,
+        },
+        "erp_customer": None,
+        "items": [{"item_code": "SKU-1", "qty": 2, "rate": 100.0}],
+        "discount": 0.0,
+        "shipping": 50.0,
+    }
+    real.submit_order(body)
+    so = next(d for d in fake_erp.docs["Sales Order"].values())
+    cust = next(d for d in fake_erp.docs["Customer"].values())
+    assert so["company"] == "Honeish" and so["set_warehouse"] == "Stores - HNH"
+    assert so["taxes_and_charges"] == "Output GST In-state - HNH"
+    assert [t["account_head"] for t in so["taxes"]] == [
+        "Freight and Forwarding Charges - HNH"
+    ]  # no synthetic DEMO tax
+    assert cust["customer_group"] == "Individual" and cust["territory"] == "India"

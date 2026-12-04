@@ -21,11 +21,11 @@ export default async function Flavours({ params }: { params: Promise<{ locale: s
       <FlavourExplorer flavours={flavours} locale={locale} t={t} />
       <section className="section" aria-labelledby="cmp">
         <h2 id="cmp" style={{ fontSize: 'var(--step-3)' }}><Txt>{t.compare}</Txt></h2>
-        <div className="table-wrap"><table className="data">
+        <div className="table-wrap"><table className="data stack">
           <thead><tr><th scope="col">{t.colFlavour}</th><th scope="col">{t.colStatus}</th><th scope="col">{t.colFormats}</th><th scope="col">{t.colDetails}</th></tr></thead>
           <tbody>{flavours.map((f) => (
             <tr key={f.slug}><th scope="row"><span className="swatch" style={{ background: f.accent, display: 'inline-block', marginRight: 8 }} />{f.name}</th>
-              <td>{f.approved ? '' : t.status}</td><td>{formatsFor(f.slug).join(', ')}</td><td>{t.pending}</td></tr>
+              <td data-label={plain(t.colStatus)}>{f.approved ? '' : <Txt>{t.status}</Txt>}</td><td data-label={plain(t.colFormats)}>{formatsFor(f.slug).join(', ')}</td><td data-label={plain(t.colDetails)}><Txt>{t.pending}</Txt></td></tr>
           ))}</tbody>
         </table></div>
       </section>

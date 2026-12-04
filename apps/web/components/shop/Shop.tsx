@@ -20,7 +20,7 @@ export function AddToCart({ slug, name, price, stock, maxQty, locale }: { slug: 
   const out = stock === 'out_of_stock' || maxQty < 1;
   return (
     <div className="buy-box">
-      <p className="buy-price"><span className="price">{inr(price)}</span> <span className="muted">+ demo tax at checkout</span></p>
+      <p className="buy-price"><span className="price">{inr(price)}</span> <span className="muted">+ tax, if applicable, at checkout</span></p>
       <p className={`stock ${stock}`}>{out ? 'Out of stock' : stock === 'low_stock' ? 'Low stock: order soon' : 'In stock'}</p>
       {!out && <div className="actions">
         <label className="qty" htmlFor={`${id}-q`}><span>Quantity</span>

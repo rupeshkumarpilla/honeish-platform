@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Article({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params; const [a, m] = await Promise.all([load(slug, locale), getMessages(locale)]);
   const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, datePublished: a.published_at, dateModified: a.updated_at, inLanguage: locale,
-    author: { '@type': 'Organization', name: a.author ?? 'HONEISH' }, publisher: { '@type': 'Organization', name: 'HONEISH', logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon.svg` } },
+    author: { '@type': 'Organization', name: a.author ?? 'HONEISH' }, publisher: { '@type': 'Organization', name: 'HONEISH', logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon.png` } },
     mainEntityOfPage: `${SITE_URL}/${locale}/journal/${a.slug}`, ...(a.cover_url ? { image: `${SITE_URL}${a.cover_url}` } : {}),
     ...(a.data?.sources?.length ? { citation: a.data.sources.map((s) => s.url) } : {}) };
   return (

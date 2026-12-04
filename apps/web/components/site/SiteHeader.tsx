@@ -59,7 +59,7 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
   const count = lines.length;
 
   return (
-    <header className="site-header on-dark">
+    <header className="site-header">
       <div className="wrap">
         <Link href={`/${locale}`} className="brand" aria-label="HONEISH home"><Wordmark /></Link>
         <nav className="nav-primary" aria-label={t.primary} ref={navRef}>
@@ -108,6 +108,7 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
                 <ul>{g.links.map((l) => <li key={l.href}><Link href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}><Txt>{l.label}</Txt></Link></li>)}</ul>
               </section>
             ))}
+            <p className="mobile-enquire"><Link href={enquire.href}><Txt>{enquire.label}</Txt>{count > 0 && <> ({count})</>}</Link></p>
           </nav>
         </div>
       )}

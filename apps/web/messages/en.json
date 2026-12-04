@@ -29,8 +29,7 @@
         "links": {
           "collection": "Browse every format and size",
           "flavours": "Five proposed flavours, side by side",
-          "labReports": "Laboratory documents and batch lookup",
-          "snapcard": "Honey that breaks open, 12 g a portion"
+          "labReports": "Laboratory documents and batch lookup"
         }
       },
       "story": {
@@ -55,8 +54,7 @@
           "contact": "Write to the team"
         }
       }
-    },
-    "snapcard": "SnapCard"
+    }
   },
   "common": {
     "concept": "Concept presentation",
@@ -77,19 +75,14 @@
     "back": "Back"
   },
   "home": {
-    "title": "Honey that opens with a snap.",
-    "intro": "SnapCard is a single 12 g portion of honey that breaks open in your hand. Fifteen come in a counter-top box.",
+    "title": "Honey, held to the *light.*",
+    "intro": "A collection of honey in considered formats — from the breakfast table to the hotel tray — with every batch open to look up.",
     "exploreCollection": "Explore the collection :honey:",
     "chapters": [
       {
-        "id": "snap",
-        "title": "Break it in half :drop:",
-        "body": "Fold the card at its middle line until it breaks, and the honey comes out. No scissors, no spoon."
-      },
-      {
-        "id": "card",
-        "title": "Twelve grams, sealed flat :honey:",
-        "body": "Each SnapCard holds 12 g of honey in one flat, sealed card that fits a pocket, a lunchbox or a saucer."
+        "id": "light",
+        "title": "Made to be looked at closely :drop:",
+        "body": "Honey is a material you read with light: colour, clarity, the way it moves. Everything we make starts from that."
       },
       {
         "id": "flavours",
@@ -98,8 +91,8 @@
       },
       {
         "id": "formats",
-        "title": "Four ways to pour :jar:",
-        "body": "SnapCard boxes of fifteen 12 g portions. Glass jars in 250 g, 500 g and 1 L. Boxes of twenty 8 g sticks with a lift-off lid. Split-open boxes of thirty 8 g portion packs."
+        "title": "Three ways to pour :jar:",
+        "body": "Glass jars in 250 g, 500 g and 1 L. Boxes of twenty 8 g sticks with a lift-off lid. Boxes of thirty 8 g portion packs that split open."
       },
       {
         "id": "trace",
@@ -115,24 +108,10 @@
     "flavoursCta": "Discover the flavours :flower:",
     "formatsCta": "Browse the collection :jar:",
     "quoteCta": "Request a quotation :handshake:",
-    "heroAlt": "HONEISH SnapCard dispenser box with portions standing inside, one portion broken open at its middle with honey flowing, and five flavours fanned on the table (concept render)",
+    "heroAlt": "Honey pouring into an open glass jar, with its lid and a wooden dipper beside it (concept render)",
     "lineupAlt": "Five glass jars in a row, one for each proposed flavour (concept render)",
     "formatsAlt": "A glass jar, a box of honey sticks with its lid lifted, and an open box of portion packs (concept render)",
-    "batchBadge": "Batch sticker in every box",
-    "snapCta": "Explore SnapCard :honey:",
-    "bizCta": "Order for your business :handshake:",
-    "heroNote": "Concept packaging. The five flavours are proposed.",
-    "statement": "One portion. One break. Honey wherever the day takes you.",
-    "counter": {
-      "title": "Fifteen on the counter",
-      "body": "For cafés, hotels and offices, the dispenser box stands on a counter or a tray and guests take one portion at a time.",
-      "cta": "Request a SnapCard quotation :handshake:",
-      "alt": "HONEISH SnapCard dispenser box on a counter with two portions beside it (concept render)"
-    },
-    "close": {
-      "title": "Start with a box of fifteen",
-      "body": "Twelve grams a portion, five proposed flavours, one break to open."
-    }
+    "batchBadge": "Batch sticker in every box"
   },
   "story": {
     "title": "Our Story :bee:",
@@ -404,7 +383,7 @@
     "legal": "Legal :scales:",
     "company": "Company :home:",
     "explore": "Explore :compass:",
-    "rights": "© {year} HONEISH. Made with :honey: and care.",
+    "rights": "© {year} HONEISH. Made with honey and care.",
     "conceptNote": "Product visuals are concept presentations. Specifications are published only when confirmed."
   },
   "legal": {

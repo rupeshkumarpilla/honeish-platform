@@ -27,33 +27,45 @@ Surfaces `--surface`, `--surface-2`; borders `--border`, `--border-strong`; focu
 status `--ok`, `--warn`, `--danger`, `--info`; shadows `--shadow-1/2`; gradients `--gradient-honey`, `--gradient-forest`;
 charts `--chart-1…8` (gold, forest, amber-text, sage, copper, sand, slate blue, brick).
 
-## Distribution (as implemented)
-Ivory page grounds (most of every page) · forest hero/story film and dark sections · deep-green header/footer · white cards
-and forms · gold limited to primary actions, active states, hover rings, rules and data accents.
-
-## Where gold appears
-Primary buttons (Explore, Add to cart, Place order, Enquire), active navigation underline, selected chips' icons, product-card
-hover ring, buy-box top rule, footer headings and link hover, admin KPI rules, selected date preset, chart series, honeycomb
-strokes. Not used for body text, borders everywhere, or every heading.
-
-## Honeycomb
-One tile (`--hex-light` / `--hex-dark`), pointy-top cells, 41.57 × 72 px drawn at native size (1 px crisp strokes).
-Light: Deep Amber at 17 % opacity; dark: Gold at 8.5 %. See `VISUAL_MOTION_AUDIT.md`.
+## Direction H (public website, chosen by the owner 2026-12-04)
+Inspired by the principles (not the branding) of dialedcoffee.com, which the owner pointed to. Replaces the dark-forest +
+honeycomb look and the short-lived Apiary Paper trial. Admin is unchanged. Styles: the "DIRECTION H" block at the end of
+`app/globals.css`.
+- **Ground:** one flat stone colour `--stone #E7E2D9` on every page; tiles `--stone-2 #DED8CC`, panels `--stone-3`.
+  No textures, no honeycomb.
+- **Type:** huge uppercase headlines in Inter Tight 500 (`--f-caps`, `.h-display`, page-head h1s) with tight tracking;
+  Bodoni Moda stays for secondary headings, product names and the footer wordmark; Hanken Grotesk for text.
+  `:icon:` tokens in the copy are not drawn (`components/site/Txt.tsx`); functional icons stay.
+- **Header:** translucent stone, menus left, logo + HONEISH centred, tools right (≥ 960 px).
+- **Buttons:** pills — ink `#1B1A17` on stone, outlined secondary; cream pills on honey bands.
+- **Honey bands:** the former dark sections (story, B2B head, flavour explorer) are an amber radial
+  (`--band-1/2/3`) with cream text.
+- **Home:** hero headline with the honey-pour render and drifting bees (renders of the owner's bee model,
+  `public/renders/site/bee/`, from `assets/3d/scripts/render_bee.py`; decorative, static under reduced motion);
+  full-colour flavour showcase (`components/home/FlavourShowcase.tsx`, colour from each flavour's catalogue accent,
+  thumbnails switch flavour); four collection tiles; a dark details list of the remaining chapters; journal.
+- **Footer:** stone, link columns, large logo, giant HONEISH wordmark.
+- **Contrast (computed):** ink on stone 13.5:1, secondary text 6.1:1; on honey bands and every flavour colour, cream
+  text ≥ 4.8:1 and soft cream ≥ 4.5:1 at the brightest point of the gradient; axe checks pass (e2e suite).
+- **Glass jar (2026-12-04):** the owner's jar model (FBX: glass, honey, gold lid) with a clear-film label — gold-foil
+  HONEISH wordmark, bee mark, flowering sprigs and sparkles; flavour name and "HONEY" in cream ink; flower centres in the
+  flavour's catalogue colour; no weight or claims. Artwork `assets/3d/jar-label/label.html` → `tex/`; scene and renders
+  `assets/3d/scripts/jar_label.py` (hero with the CC0 honey dipper, lineup, stills, 16-frame turntables). Renders replace
+  the old jar images in `public/renders/site/` (edges feathered, lossless alpha). Old 48-frame jar "story" sequences are
+  no longer used.
+- **Open:** the bee model came from an AI generator (Meshy); its licence for commercial use is unconfirmed. The jar FBX's
+  source and licence are unconfirmed. The supplied splash .blend was reviewed and not used (a thin-liquid splash reads
+  unlike honey).
 
 ## Applied to
 Website (header, hero film, catalogue, product page, cart, checkout, account, footer, mobile menu), favicon/monogram
 (`app/icon.svg`), honey drip, 3D film glow colour, admin (sidebar, KPIs, charts, chips, alerts). Product renders are
 unchanged image assets.
 
-## SnapCard packaging (concept, 2026-12-03)
-Original artwork (`assets/3d/snapcard/labels.html` → textures → `assets/3d/scripts/snapcard.py`). Front: signature gold
-with a tone-on-tone honeycomb, bee mark (site icon), HONEISH wordmark (Bodoni) in deep green, *Nature's Promise*, a dashed
-**break line at the middle** with edge notches and "BREAK HERE", large "12 g", flavour name, deep-green foot band with a
-flavour-coloured drop. Back: deep green, gold honeycomb, "Fold at the line until it breaks, then squeeze." Box: gold front
-"HONEISH SnapCard · 15 × 12 g", deep-green sides. Rendering uses a warmer print gold (#D8981F) so it reads as #E5AD32
-under studio light. Flavour drops: original #E5AD32, ginger #C9692E, lemon #F1D66A, cinnamon #9A5A3C, cardamom #8FA36A.
-
-## Home composition (SnapCard-led)
-Ivory product hero → forest film (break sequence, SnapCard turning, five SnapCard flavours, formats, batch, trade) →
-ivory statement (word-highlight) → soft-honey counter band (B2B, picture-develops) → journal → close → deep-green footer.
-Floating decorative hexagons were removed; the honeycomb ground stays.
+## Logo (2026-12-03)
+The owner's own image: honeycomb **H** with honey dripping from both tops and a bee perched on the right leg, cut out of
+`assets/brand/source/honeish-logo-reference.webp` with a transparent background (hexagon ring, heart trail, cast shadow
+and watermark removed) by `assets/brand/cutout_logo.py` → `public/brand/honeish-logo.webp` (header, footer, admin,
+packing slip), `honeish-mark.webp` (H only) and the favicons `app/icon.png` / `app/apple-icon.png` (H only, also the
+structured-data logo). Used through `Monogram` in `components/site/Wordmark.tsx`. Header: 46 px, 36 px ≤ 480 px,
+32 px ≤ 380 px. Raster, so keep it at these sizes; a vector redraw was tried and rejected by the owner.

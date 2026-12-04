@@ -1,6 +1,25 @@
 # ERPNext integration
 
-Local instance: frappe_docker `pwd.yml`, ERPNext 16.60 / Frappe 16.60, site `frontend`, http://127.0.0.1:8080, company "Honeiesh" (existing record; spelling left unchanged — confirm with the business).
+Local instance: frappe_docker `pwd.yml`, image `honeish/erpnext:v16.60.0-ic16.11.3` (Frappe 16.60.2, ERPNext 16.60.0,
+India Compliance 16.11.3; built from `infra/erpnext/apps.json` with frappe_docker `images/layered/Containerfile`, see
+PROJECT_STATE.md for the command). India Compliance is installed on `frontend` only. Real books: site `frontend`, http://127.0.0.1:8080,
+company "Honeish" (abbr HNH). Demo: site `demo.honeish.localhost`, http://127.0.0.1:8081, company "HONEISH DEMO COMPANY".
+
+## Target: demo or real books (`services/api/.env`)
+
+| Setting | Demo site | Real company (all required, else the connector refuses to start) |
+| --- | --- | --- |
+| `HONEISH_ERP_IS_DEMO` | `true` | `false` |
+| `HONEISH_ERP_COMPANY` / `_COMPANY_ABBR` | HONEISH DEMO COMPANY / HDEMO | Honeish / HNH |
+| `HONEISH_ERP_TAX_TEMPLATE` | — (one synthetic DEMO 5 % line) | GST Sales Taxes and Charges Template |
+| `HONEISH_ERP_SHIPPING_ACCOUNT`, `_WAREHOUSE`, `_MODE_OF_PAYMENT` | DEMO defaults | real account / warehouse / mode |
+| `HONEISH_ERP_PRICE_LIST_RETAIL` / `_WHOLESALE` | Standard Selling / DEMO Wholesale | real price lists |
+| `HONEISH_ERP_CUSTOMER_GROUP_RETAIL` / `_WHOLESALE` | DEMO Retail / DEMO Wholesale | real customer groups |
+
+The website currently targets the **real books** (company Honeish). Against the real books the connector never sends demo records or records with test addresses (`example.com/.org/.net`,
+`*.test`, `*.local`, …); they are acknowledged as skipped. Tests that talk to a live ERPNext run only with
+`HONEISH_ERP_IS_DEMO=true` (API live tests also need `HONEISH_ERP_LIVE_TESTS=1`; the browser test's connector runs with
+`--require-demo`).
 
 ## One-time setup (idempotent)
 
@@ -25,4 +44,4 @@ Link a website product to ERPNext by entering the Item code in Admin → Product
 
 ## Tests
 
-Mocked: `uv run pytest tests/test_sync.py`. Live: `HONEISH_ERP_LIVE_TESTS=1 uv run pytest -m live_erp` — writes only `honeish-test-*@example.com` Leads/Issues and deletes them via `infra/erpnext/cleanup_test_data.sh`.
+Mocked: `uv run pytest tests/test_sync.py`. Live (demo site only): `HONEISH_ERP_LIVE_TESTS=1 HONEISH_ERP_IS_DEMO=true uv run pytest -m live_erp` — writes only `honeish-test-*@example.com` Leads/Issues and deletes them via `infra/erpnext/cleanup_test_data.sh`.

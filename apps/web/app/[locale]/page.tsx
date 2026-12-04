@@ -1,61 +1,95 @@
 import Link from 'next/link';
-import { apiOr, type ContentItem } from '@/lib/api';
+import { apiOr, type ContentItem, type Product } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { fmtDate } from '@/lib/format';
-import { HoneyDrip } from '@/components/media/HoneyDrip';
-import { ProductFilm } from '@/components/story/ProductFilm';
-import { Develop, WordHighlight } from '@/components/story/Moments';
-import { plain } from '@/lib/tokens';
+import { renderKey, stillFor, RENDER_KEYS } from '@/lib/catalogue';
 import { Txt } from '@/components/site/Txt';
+import { HomeBees } from '@/components/home/HomeBees';
+import { FlavourShowcase, type ShowcaseFlavour } from '@/components/home/FlavourShowcase';
 
+const BEES = [
+  { src: '/renders/site/bee/bee-0.webp', className: 'hb-0', speed: -0.18, width: 480, height: 320 },
+  { src: '/renders/site/bee/bee-1.webp', className: 'hb-1', speed: -0.32, width: 480, height: 369 },
+  { src: '/renders/site/bee/bee-2.webp', className: 'hb-2', speed: -0.5, width: 480, height: 305 },
+  { src: '/renders/site/bee/bee-3.webp', className: 'hb-3', speed: -0.7, width: 480, height: 397 },
+];
+
+/** Direction H (owner's choice, 2026-12-04): stone ground, huge uppercase headline with drifting bees, a full-colour
+ *  flavour showcase, the collection on stone tiles, a dark details list and a giant wordmark footer. */
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const m = await getMessages(locale);
   const h = m.home;
-  const articles = await apiOr<{ items: ContentItem[] }>(`/content?kind=article&locale=${locale}&size=3`, { items: [] });
+  const [articles, all] = await Promise.all([
+    apiOr<{ items: ContentItem[] }>(`/content?kind=article&locale=${locale}&size=3`, { items: [] }),
+    apiOr<{ items: Product[] }>(`/products?locale=${locale}`, { items: [] }),
+  ]);
+  const ch = Object.fromEntries(h.chapters.map((c) => [c.id, c]));
+  const L = (p: string) => `/${locale}${p}`;
+
+  // one entry per flavour, in the order the renders exist for
+  const seen = new Map<string, Product['flavour']>();
+  for (const p of all.items) if (!seen.has(p.flavour.slug)) seen.set(p.flavour.slug, p.flavour);
+  const flavours: ShowcaseFlavour[] = [...seen.values()]
+    .map((f) => ({ ...f, key: renderKey(f) }))
+    .sort((a, b) => RENDER_KEYS.indexOf(a.key as never) - RENDER_KEYS.indexOf(b.key as never))
+    .map((f) => ({ slug: f.slug, name: f.name, accent: f.accent, approved: f.approved,
+      jar: `/renders/site/jar/jar-${f.key}.webp`, thumb: `/renders/site/jar/jar-${f.key}.webp` }));
+
+  // four tiles: the first of each format, then a second jar in another flavour
+  const picks: Product[] = [];
+  for (const p of all.items) if (!picks.some((q) => q.family.slug === p.family.slug)) picks.push(p);
+  for (const p of all.items) if (picks.length < 4 && !picks.includes(p) && !picks.some((q) => q.flavour.slug === p.flavour.slug && q.family.slug === p.family.slug)) picks.push(p);
+
   const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'HONEISH', inLanguage: locale };
   return (
     <>
-      {/* Hero (Taste Skill dealt "product": head row, then the product big on the page's own ground). */}
-      <section className="snap-hero" aria-labelledby="hero-title">
-        <div className="wrap snap-head enter">
-          <h1 id="hero-title" className="snap-title">{plain(h.title)}</h1>
-          <div className="snap-side">
-            <p className="lede">{h.intro}</p>
-            <div className="actions">
-              <Link className="button" href={`/${locale}/collection?format=snapcard`}><Txt>{h.snapCta}</Txt></Link>
-              <Link className="button secondary" href={`/${locale}/b2b`}><Txt>{h.bizCta}</Txt></Link>
-            </div>
-            <p className="snap-note">{h.heroNote}</p>
+      <section className="h-hero" aria-labelledby="hero-title">
+        <h1 id="hero-title" className="h-display"><Txt>{h.title}</Txt></h1>
+        <HomeBees bees={BEES} />
+        <img className="h-hero-jar" src="/renders/site/hero-pour.webp" alt={h.heroAlt} width={1500} height={1700} fetchPriority="high" decoding="async" />
+        <div className="wrap h-hero-foot">
+          <div><p className="h-lede">{h.intro}</p><p className="h-note">{m.common.conceptNote}</p></div>
+          <div className="h-actions">
+            <Link className="button" href={L('/collection')}><Txt>{h.exploreCollection}</Txt></Link>
+            <Link className="button secondary" href={L('/b2b')}><Txt>{h.quoteCta}</Txt></Link>
           </div>
         </div>
-        <div className="wrap snap-stage enter late">
-          <picture>
-            <source media="(max-width: 899px)" srcSet="/renders/site/snapcard-hero-m.webp" width={748} height={748} />
-            <img src="/renders/site/snapcard-hero.webp" srcSet="/renders/site/snapcard-hero-1200.webp 1200w, /renders/site/snapcard-hero.webp 2200w"
-              sizes="(min-width: 1360px) 1280px, calc(100vw - 2 * var(--gutter))" alt={h.heroAlt} width={2200} height={975} fetchPriority="high" decoding="async" />
-          </picture>
-        </div>
       </section>
-      <div style={{ position: 'relative', zIndex: 2 }}>
-        <ProductFilm locale={locale} chapters={h.chapters} t={{ lineupAlt: h.lineupAlt, flavoursCta: h.flavoursCta, formatsCta: h.formatsCta,
-          labReports: m.nav.labReports, b2b: m.nav.b2b, batch: h.batchBadge, snapCta: h.snapCta }} />
-        <HoneyDrip className="honey-drip" />
-      </div>
-      <section className="section wrap statement-section" aria-label="SnapCard in one line">
-        <WordHighlight text={h.statement} accent={['bend', 'Honey']} />
-      </section>
-      <section className="counter-band" aria-labelledby="counter-h">
-        <div className="wrap counter-grid">
-          <div className="counter-copy">
-            <h2 id="counter-h"><Txt>{h.counter.title}</Txt></h2>
-            <p className="lede">{h.counter.body}</p>
-            <div className="actions"><Link className="button" href={`/${locale}/b2b`}><Txt>{h.counter.cta}</Txt></Link></div>
+
+      <FlavourShowcase locale={locale} flavours={flavours} t={{ title: ch.flavours?.title ?? '', body: ch.flavours?.body ?? '', choose: m.flavours.choose,
+        proposed: m.common.proposedFlavour, cta: h.flavoursCta, seeProducts: m.flavours.seeProducts }} />
+
+      {picks.length > 0 && (
+        <section className="section wrap h-range" aria-labelledby="range-h">
+          <div className="h-range-head"><h2 id="range-h"><Txt>{m.collection.title}</Txt></h2>
+            <Link className="button secondary" href={L('/collection')}><Txt>{h.formatsCta}</Txt></Link></div>
+          <ul className="h-range-grid">
+            {picks.slice(0, 4).map((p) => (
+              <li key={p.slug} className="h-tile">
+                <div className="h-tile-stage"><img src={stillFor(p)} alt="" width={300} height={300} loading="lazy" decoding="async" /></div>
+                <div className="h-tile-row"><Link href={L(`/collection/${p.slug}`)}>{p.name}</Link>{(() => { const sz = p.size_label ?? p.pack_label; return sz && !p.name.includes(sz) ? <span>{sz}</span> : null; })()}</div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="h-details" aria-labelledby="details-h">
+        <div className="wrap h-details-in">
+          <img className="h-details-img" src="/renders/site/lineup-flavours.webp" alt={h.lineupAlt} width={2044} height={539} loading="lazy" decoding="async" />
+          <div>
+            <h2 id="details-h" className="h-display h-details-title"><Txt>{ch.light?.title ?? ''}</Txt></h2>
+            <p className="h-details-lede">{ch.light?.body}</p>
+            <dl className="h-list">
+              {[['formats', L('/collection'), h.formatsCta], ['trace', L('/lab-reports'), m.nav.labReports], ['trade', L('/b2b'), m.nav.b2b]].map(([id, href, cta]) => ch[id] && (
+                <div key={id}><dt><Txt>{ch[id].title}</Txt></dt><dd><p>{ch[id].body}</p><Link href={href}><Txt>{cta}</Txt></Link></dd></div>
+              ))}
+            </dl>
           </div>
-          <Develop src="/renders/site/snapcard-counter.webp" srcSet="/renders/site/snapcard-counter-900.webp 900w, /renders/site/snapcard-counter.webp 992w"
-            sizes="(min-width: 900px) 55vw, 100vw" alt={h.counter.alt} width={992} height={1096} />
         </div>
       </section>
+
       {articles.items.length > 0 && (
         <section className="section wrap" aria-labelledby="journal-h">
           <h2 id="journal-h"><Txt>{m.journal.title}</Txt></h2>
@@ -64,14 +98,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <p className="muted">{a.excerpt}</p><p className="tag">{fmtDate(a.published_at, locale)}</p></article>))}</div>
         </section>
       )}
-      <section className="section wrap home-close" aria-labelledby="close-h">
-        <h2 id="close-h">{h.close.title}</h2>
-        <p className="lede">{h.close.body}</p>
-        <div className="actions">
-          <Link className="button" href={`/${locale}/collection?format=snapcard`}><Txt>{h.snapCta}</Txt></Link>
-          <Link className="button secondary" href={`/${locale}/enquiry`}><Txt>{m.common.requestQuote}</Txt></Link>
-        </div>
-      </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
     </>
   );

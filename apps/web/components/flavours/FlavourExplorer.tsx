@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { frameFor, renderKey, type ModelKey } from '@/lib/catalogue';
+import { renderKey, stillOf, type ModelKey } from '@/lib/catalogue';
 import { flavourIcon } from '@/lib/tokens';
 import { Txt } from '@/components/site/Txt';
 import { Icon } from '@/components/icons/Icon';
@@ -30,7 +30,7 @@ export function FlavourExplorer({ flavours, locale, t }: { flavours: Flavour[]; 
       </div>
       <div className="flavour-stage on-dark" aria-live="polite">
         <div className="flavour-copy">
-          <p className="concept-flag">{t.status}</p>
+          <p className="concept-flag"><Txt>{t.status}</Txt></p>
           <h3>{f.name} <Icon name={flavourIcon(f)} className="chip-icon" /></h3>
           <div className="actions">
             <Link className="button" href={`/${locale}/contact?topic=${encodeURIComponent(f.name)}`}>{t.ask.replace('{name}', f.name)}</Link>
@@ -39,7 +39,7 @@ export function FlavourExplorer({ flavours, locale, t }: { flavours: Flavour[]; 
         </div>
         <ul className="flavour-formats" aria-label={t.formats}>
           {FORMATS.map((fm) => (
-            <li key={fm.model}><img src={frameFor(fm.model, renderKey(f), 1)} alt={`${f.name} honey, ${fm.label.toLowerCase()} (concept render)`} width={300} height={300} loading="lazy" decoding="async" /><span>{fm.label}</span></li>
+            <li key={fm.model}><img src={stillOf(fm.model, renderKey(f))} alt={`${f.name} honey, ${fm.label.toLowerCase()} (concept render)`} width={300} height={300} loading="lazy" decoding="async" /><span>{fm.label}</span></li>
           ))}
         </ul>
       </div>

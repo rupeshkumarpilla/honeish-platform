@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { ERP_IS_DEMO, NEEDS_DEMO } from './erp-target';
 
 // Admin commerce screens against the local stack (demo ERPNext + dev database). Uses the local test admin.
 const PASSWORD = readFileSync(new URL('../../../data/secrets/break-glass-admin.txt', import.meta.url), 'utf8').trim();
@@ -52,6 +53,7 @@ test.describe('admin commerce @desktop-only', () => {
   });
 
   test('executive dashboard: KPIs, charts, presets, drill-down, export, search', async () => {
+    test.skip(!ERP_IS_DEMO, NEEDS_DEMO);
     await page.goto('/admin');
     await expect(page.getByRole('heading', { level: 1, name: 'Business overview' })).toBeVisible();
     await expect(page.locator('.kpi').first()).toBeVisible();

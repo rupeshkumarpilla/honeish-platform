@@ -37,13 +37,6 @@ from app.models import (
 SEED_DIR = Path(__file__).resolve().parents[1] / "seed"
 
 FAMILIES = [
-    (
-        "snapcard",
-        "SnapCard",
-        "Single-serve honey card that breaks open at its middle, in a counter-top dispenser box of 15 × 12 g portions.",
-        "snapcard",
-        0,
-    ),
     ("glass-jars", "Glass Jar", "Glass jar in 250 g, 500 g and 1 L sizes.", "jar", 1),
     (
         "honey-sticks",
@@ -148,24 +141,17 @@ def seed() -> None:
             db.add(fam[slug])
         flv = {}
         for i, (slug, name, color) in enumerate(FLAVOURS):
-            # match by slug, then by name: an admin may have renamed a flavour's slug
-            flv[slug] = (
-                db.scalar(select(Flavour).where(Flavour.slug == slug))
-                or db.scalar(select(Flavour).where(Flavour.name == name))
-                or Flavour(slug=slug, name=name, accent_color=color, approved=False, sort_order=i)
+            flv[slug] = db.scalar(select(Flavour).where(Flavour.slug == slug)) or Flavour(
+                slug=slug, name=name, accent_color=color, approved=False, sort_order=i
             )
             db.add(flv[slug])
         db.flush()
         order = 0
         for fslug, f in flv.items():
-            configs = (
-                [("snapcard", None, None, "15 × 12 g snap-open portions")]
-                + [("glass-jars", s, label, None) for s, label in JAR_SIZES]
-                + [
-                    ("honey-sticks", None, None, "20 × 8 g sticks"),
-                    ("portion-packs", None, None, "30 × 8 g packs"),
-                ]
-            )
+            configs = [("glass-jars", s, label, None) for s, label in JAR_SIZES] + [
+                ("honey-sticks", None, None, "20 × 8 g sticks"),
+                ("portion-packs", None, None, "30 × 8 g packs"),
+            ]
             for family, size_id, size_label, pack in configs:
                 order += 1
                 slug = f"{fslug}-{family}" + (f"-{size_id}" if size_id else "")
@@ -179,18 +165,12 @@ def seed() -> None:
                     pack_label=pack,
                     status="published",
                     is_concept=True,
-                    sort_order=order
-                    if family != "snapcard"
-                    else -100 + order,  # SnapCard leads the catalogue
+                    sort_order=order,
                     regions=[],
                     display={},
                 )
                 fam_name = fam[family].name
-                fmt = (
-                    fam_name if family == "snapcard" else fam_name.lower()
-                )  # a brand name keeps its capitals
                 name = {
-                    "snapcard": f"{f.name} Honey SnapCard",
                     "glass-jars": f"{f.name} Honey Glass Jar, {size_label}",
                     "honey-sticks": f"{f.name} Honey Sticks",
                     "portion-packs": f"{f.name} Honey Portion Packs",
@@ -200,10 +180,10 @@ def seed() -> None:
                         locale="en",
                         name=name,
                         approved=False,
-                        summary=f"{f.name} is a proposed flavour direction presented in the {fmt} format. "
+                        summary=f"{f.name} is a proposed flavour direction presented in the {fam_name.lower()} format. "
                         "Formulation, ingredients and specifications are awaiting confirmation.",
                         seo_title=f"{name} | HONEISH"[:70],
-                        seo_description=f"HONEISH {f.name.lower()} honey concept in the {fmt} format"
+                        seo_description=f"HONEISH {f.name.lower()} honey concept in the {fam_name.lower()} format"
                         + (f" ({size_label})" if size_label else f" ({pack})")
                         + ". Request a quotation or follow the collection."[:170],
                     )

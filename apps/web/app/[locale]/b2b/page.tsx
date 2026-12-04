@@ -1,8 +1,8 @@
-import { plain } from '@/lib/tokens';
 import type { Metadata } from 'next';
 import { getMessages } from '@/lib/i18n';
 import { LeadForm } from '@/components/forms/LeadForm';
 import { Txt } from '@/components/site/Txt';
+import { plain } from '@/lib/tokens';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params; const m = await getMessages(locale);
@@ -19,7 +19,7 @@ export default async function B2B({ params }: { params: Promise<{ locale: string
       </section>
       <section className="wrap section split" style={{ paddingTop: 0 }}>
         <div>
-          <h2 style={{ fontSize: 'var(--step-3)' }}>{m.b2b.how}</h2>
+          <h2 style={{ fontSize: 'var(--step-3)' }}><Txt>{m.b2b.how}</Txt></h2>
           <ol className="prose">{m.b2b.steps.map((s) => <li key={s}>{s}</li>)}</ol>
           <p className="notice">{m.b2b.termsNote}</p>
         </div>

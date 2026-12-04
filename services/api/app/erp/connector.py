@@ -14,6 +14,7 @@ import logging
 import os
 import secrets
 import time
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
@@ -23,6 +24,113 @@ from app.erp.client import ErpClient, ErpError
 from app.routers.connector import sign
 
 log = logging.getLogger("honeish.connector")
+
+
+# Reserved test domains (RFC 2606/6761): no real customer can have these addresses. Records using them, and records flagged
+# demo, are never written to the real books.
+TEST_DOMAINS = ("example.com", "example.org", "example.net")
+TEST_SUFFIXES = (".test", ".example", ".invalid", ".localhost", ".local")
+
+
+class ErpConfigError(SystemExit):
+    pass
+
+
+@dataclass(frozen=True)
+class ErpProfile:
+    """Names in the target ERPNext company. Demo keeps the synthetic DEMO set; the real company must name everything."""
+
+    company: str
+    abbr: str
+    is_demo: bool
+    tax_template: str | None
+    shipping_account: str
+    warehouse: str
+    price_list_retail: str
+    price_list_wholesale: str
+    group_retail: str
+    group_wholesale: str
+    territory: str
+    mode_of_payment: str
+
+    @classmethod
+    def demo(cls, company: str = "HONEISH DEMO COMPANY", abbr: str = "HDEMO") -> "ErpProfile":
+        return cls(
+            company=company,
+            abbr=abbr,
+            is_demo=True,
+            tax_template=None,  # demo uses one synthetic 5 % tax line (see submit_order)
+            shipping_account=f"Freight and Forwarding Charges - {abbr}",
+            warehouse=f"DEMO Main Store - {abbr}",
+            price_list_retail="Standard Selling",
+            price_list_wholesale="DEMO Wholesale",
+            group_retail="DEMO Retail",
+            group_wholesale="DEMO Wholesale",
+            territory="India",
+            mode_of_payment="DEMO Online Gateway",
+        )
+
+    @classmethod
+    def from_settings(cls, s=None) -> "ErpProfile":
+        s = s or get_settings()
+        if s.erp_is_demo:
+            base = cls.demo(s.erp_company or "HONEISH DEMO COMPANY", s.erp_company_abbr or "HDEMO")
+            return base
+        required = {
+            "HONEISH_ERP_COMPANY": s.erp_company,
+            "HONEISH_ERP_COMPANY_ABBR": s.erp_company_abbr,
+            "HONEISH_ERP_TAX_TEMPLATE": s.erp_tax_template,
+            "HONEISH_ERP_SHIPPING_ACCOUNT": s.erp_shipping_account,
+            "HONEISH_ERP_WAREHOUSE": s.erp_warehouse,
+            "HONEISH_ERP_PRICE_LIST_WHOLESALE": s.erp_price_list_wholesale,
+            "HONEISH_ERP_CUSTOMER_GROUP_RETAIL": s.erp_customer_group_retail,
+            "HONEISH_ERP_CUSTOMER_GROUP_WHOLESALE": s.erp_customer_group_wholesale,
+            "HONEISH_ERP_MODE_OF_PAYMENT": s.erp_mode_of_payment,
+        }
+        missing = [k for k, v in required.items() if not v]
+        if missing:
+            raise ErpConfigError(
+                "Real ERPNext company is not fully configured; refusing to sync. Missing: "
+                + ", ".join(missing)
+            )
+        return cls(
+            company=s.erp_company,
+            abbr=s.erp_company_abbr,
+            is_demo=False,
+            tax_template=s.erp_tax_template,
+            shipping_account=s.erp_shipping_account,
+            warehouse=s.erp_warehouse,
+            price_list_retail=s.erp_price_list_retail,
+            price_list_wholesale=s.erp_price_list_wholesale,
+            group_retail=s.erp_customer_group_retail,
+            group_wholesale=s.erp_customer_group_wholesale,
+            territory=s.erp_territory,
+            mode_of_payment=s.erp_mode_of_payment,
+        )
+
+
+def _emails(body: Any, depth: int = 0) -> list[str]:
+    if depth > 3:
+        return []
+    if isinstance(body, str):
+        return [body.strip().lower()] if "@" in body and " " not in body.strip() else []
+    if isinstance(body, dict):
+        return [e for v in body.values() for e in _emails(v, depth + 1)]
+    if isinstance(body, list):
+        return [e for v in body for e in _emails(v, depth + 1)]
+    return []
+
+
+def not_for_real_books(body: dict) -> str | None:
+    """Why an outbox event must not reach the real company, or None when it may."""
+    if body.get("demo") or (body.get("customer") or {}).get("demo"):
+        return "demo record"
+    for email in _emails(body):
+        domain = email.rsplit("@", 1)[-1]
+        if domain in TEST_DOMAINS or domain.endswith(TEST_SUFFIXES):
+            return f"test address ({domain})"
+    return None
+
 
 PULL_FIELDS: dict[str, list[str]] = {
     "Item": [
@@ -157,8 +265,13 @@ class ApiClient:
 
 
 class Connector:
-    def __init__(self, erp: ErpClient, api: ApiClient, page: int = 200) -> None:
+    def __init__(
+        self, erp: ErpClient, api: ApiClient, page: int = 200, profile: ErpProfile | None = None
+    ) -> None:
         self.erp, self.api, self.page = erp, api, page
+        # Direct construction (tests, tools) targets the demo profile; build() reads and validates the settings.
+        self.profile = profile or ErpProfile.demo()
+        self.company, self.abbr = self.profile.company, self.profile.abbr
 
     # ------------------------------------------------------------ pull
     def pull(self, doctype: str, cursor: str | None) -> int:
@@ -255,9 +368,6 @@ class Connector:
         return {"erp_issue": name}
 
     # ------------------------------------------------------------ commerce
-    company = os.environ.get("HONEISH_ERP_COMPANY", "HONEISH DEMO COMPANY")
-    abbr = os.environ.get("HONEISH_ERP_COMPANY_ABBR", "HDEMO")
-
     def ensure_customer(self, body: dict) -> str:
         if body.get("erp_customer"):
             return body["erp_customer"]
@@ -270,8 +380,12 @@ class Connector:
             {
                 "customer_name": c["name"][:140],
                 "customer_type": c["type"],
-                "customer_group": c["group"],
-                "territory": "India" if not c.get("demo") else "DEMO South India",
+                "customer_group": self.profile.group_wholesale
+                if c["type"] == "Company"
+                else self.profile.group_retail,
+                "territory": "DEMO South India"
+                if (c.get("demo") and self.profile.is_demo)
+                else self.profile.territory,
                 "email_id": c["email"],
                 **({"mobile_no": c["phone"]} if c.get("phone") else {}),
             },
@@ -290,19 +404,21 @@ class Connector:
         so = body.get("erp_sales_order") or self._find("Sales Order", body["number"])
         if not so:
             day = body["posting_date"]
-            taxes = [
-                {
-                    "charge_type": "On Net Total",
-                    "account_head": f"DEMO Output Tax - {self.abbr}",
-                    "rate": 5,
-                    "description": "DEMO tax (synthetic rate)",
-                }
-            ]
+            taxes = []
+            if self.profile.is_demo:
+                taxes.append(
+                    {
+                        "charge_type": "On Net Total",
+                        "account_head": f"DEMO Output Tax - {self.abbr}",
+                        "rate": 5,
+                        "description": "DEMO tax (synthetic rate)",
+                    }
+                )
             if body["shipping"]:
                 taxes.append(
                     {
                         "charge_type": "Actual",
-                        "account_head": f"Freight and Forwarding Charges - {self.abbr}",
+                        "account_head": self.profile.shipping_account,
                         "tax_amount": body["shipping"],
                         "description": "Shipping",
                     }
@@ -313,8 +429,12 @@ class Connector:
                 "transaction_date": day,
                 "delivery_date": day,
                 "po_no": body["number"],
-                "selling_price_list": "DEMO Wholesale" if body["kind"] == "wholesale" else "Standard Selling",
-                "set_warehouse": f"DEMO Main Store - {self.abbr}",
+                "selling_price_list": self.profile.price_list_wholesale
+                if body["kind"] == "wholesale"
+                else self.profile.price_list_retail,
+                "set_warehouse": self.profile.warehouse,
+                # the real company's GST template (ERPNext computes the tax lines); demo keeps its synthetic line
+                **({"taxes_and_charges": self.profile.tax_template} if self.profile.tax_template else {}),
                 "apply_discount_on": "Net Total",
                 "discount_amount": body["discount"],
                 "taxes": taxes,
@@ -360,7 +480,7 @@ class Connector:
             day = body.get("paid_on") or body["posting_date"]
             doc.update(
                 {
-                    "mode_of_payment": "DEMO Online Gateway",
+                    "mode_of_payment": self.profile.mode_of_payment,
                     "reference_no": body["number"],
                     "reference_date": day,
                     "posting_date": day,
@@ -446,7 +566,7 @@ class Connector:
                 )
                 pe.update(
                     {
-                        "mode_of_payment": "DEMO Online Gateway",
+                        "mode_of_payment": self.profile.mode_of_payment,
                         "reference_no": f"{body['number']}-refund",
                         "reference_date": refund.get("date") or body["posting_date"],
                         "posting_date": refund.get("date") or body["posting_date"],
@@ -459,12 +579,23 @@ class Connector:
         return {"erp_credit_note": cn}
 
     def push(self) -> dict:
-        done = failed = 0
+        done = failed = skipped = 0
         while True:
             events = self.api.call("POST", "/v1/connector/outbox/lease", {})["events"]
             if not events:
-                return {"done": done, "failed": failed}
+                return {"done": done, "failed": failed, "skipped": skipped}
             for e in events:
+                reason = None if self.profile.is_demo else not_for_real_books(e["body"])
+                if reason:
+                    # never written to the real books; acknowledged so it is not retried
+                    self.api.call(
+                        "POST",
+                        f"/v1/connector/outbox/{e['id']}/ack",
+                        {"ok": True, "result": {"skipped": reason}},
+                    )
+                    log.info("skipped %s %s: %s", e["topic"], e["id"], reason)
+                    skipped += 1
+                    continue
                 try:
                     handler = {
                         "erp.lead.upsert": self.upsert_lead,
@@ -491,22 +622,30 @@ class Connector:
                     )
                     failed += 1
             if len(events) < 20:
-                return {"done": done, "failed": failed}
+                return {"done": done, "failed": failed, "skipped": skipped}
 
     def cycle(self) -> dict:
         return {"push": self.push(), "pull": self.pull_all()}
 
 
-def build() -> Connector:
+def build(require_demo: bool = False) -> Connector:
     s = get_settings()
     if not (s.erp_api_key and s.erp_api_secret):
         raise SystemExit("HONEISH_ERP_API_KEY and HONEISH_ERP_API_SECRET are required (see docs/erpnext.md).")
-    import os
 
     api_url = os.environ.get("HONEISH_CONNECTOR_API_URL", "http://127.0.0.1:8000")
+    if require_demo and not s.erp_is_demo:
+        raise ErpConfigError(
+            "--require-demo: HONEISH_ERP_IS_DEMO is not true; refusing to run tests against real books."
+        )
+    profile = ErpProfile.from_settings(s)
+    log.info(
+        "target %s (site %s, %s)", profile.company, s.erp_site, "demo" if profile.is_demo else "REAL books"
+    )
     return Connector(
         ErpClient(s.erp_url, s.erp_api_key, s.erp_api_secret, site=s.erp_site, timeout=s.erp_timeout_seconds),
         ApiClient(api_url, s.connector_key),
+        profile=profile,
     )
 
 
@@ -516,8 +655,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--once", action="store_true")
     parser.add_argument("--interval", type=int, default=60)
+    parser.add_argument(
+        "--require-demo", action="store_true", help="refuse to run unless the target is the demo site"
+    )
     args = parser.parse_args()
-    connector = build()
+    connector = build(require_demo=args.require_demo)
     while True:
         try:
             log.info("cycle %s", connector.cycle())

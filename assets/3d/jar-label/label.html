@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- HONEISH glass-jar label (concept). A clear film wrapped round the jar: gold-foil flowers and plants only (owner, 2026-12-04);
+     wordmark, flavour name and "HONEY" printed in cream ink.
+     Exported as two transparent layers: ?layer=foil and ?layer=ink&flavour=Ginger&accent=%23B96B43.
+     Texture wraps the full circumference: x = angle round the jar, front of the jar at x = 2048. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;0,6..96,800;1,6..96,400;1,6..96,600;1,6..96,700&family=Hanken+Grotesk:wght@600;800&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:transparent}svg{display:block}</style></head>
+<body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="4096" height="1000" viewBox="0 0 4096 1000"></svg>
+<script>
+const q = new URLSearchParams(location.search);
+const LAYER = q.get('layer') || 'both', FLAVOUR = q.get('flavour') || 'Original', ACCENT = q.get('accent') || '#C99536';
+// owner, 2026-12-04: black bold text (hex jar; ?ink=black gives the same text on the round wrap for sticks/packs)
+const BOLD = q.get('layout') === 'hex' || q.get('ink') === 'black';
+const FOIL = '#E2B24C', INK = BOLD ? '#141210' : '#FFF3DC';
+const svg = document.getElementById('s'); const NS = 'http://www.w3.org/2000/svg';
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function el(t, a = {}, parent) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.append(e); return e; }
+// ?layout=hex (owner, 2026-12-04: wide hexagonal jar like their reference photo): the band is 4096 x HH, matching the
+// hexagonal band's perimeter-to-height ratio so nothing is stretched. The front face is one sixth of the wrap (~690 px):
+// the printed text is scaled to fit it; the sprigs stay full size and frame it from the side faces.
+const HEX = q.get('layout') === 'hex', HH = Number(q.get('h') || 1164), KT = 0.72;
+let root = svg;
+if (HEX) {
+  svg.setAttribute('height', HH); svg.setAttribute('viewBox', `0 0 4096 ${HH}`);
+  root = el('g', { transform: `translate(0 ${(HH - 1000) / 2})` }, svg);
+}
+const foilG = el('g', { fill: FOIL, stroke: FOIL }), inkG = el('g', { fill: INK });
+if (LAYER !== 'ink') root.append(foilG);
+if (LAYER !== 'foil') root.append(inkG);
+const textG = HEX ? el('g', { transform: `translate(${2048 * (1 - KT)} ${580 * (1 - KT) - 90}) scale(${KT})` }, inkG) : inkG;
+
+// ---- botanical sprig: curved stem, almond leaves, small five-petal flowers and buds
+function sprig(x, y, len, ang, bend, opts = {}) {
+  const pts = []; const n = 24; let a = ang * Math.PI / 180, px = x, py = y;
+  for (let i = 0; i <= n; i++) { pts.push([px, py, a]); a += (bend * Math.PI / 180) / n; px += Math.cos(a) * len / n; py += Math.sin(a) * len / n; }
+  el('path', { d: 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'), fill: 'none', 'stroke-width': opts.w || 4.5, 'stroke-linecap': 'round' }, foilG);
+  const leaves = opts.leaves ?? 6;
+  for (let k = 0; k < leaves; k++) {
+    const t = 0.18 + 0.6 * (k / Math.max(1, leaves - 1)); const p = pts[Math.round(t * n)]; const side = k % 2 ? 1 : -1;
+    const L = (opts.leaf || 46) * (1 - t * 0.45); const la = p[2] + side * (0.75 + rnd() * 0.25);
+    leaf(p[0], p[1], la, L);
+  }
+  const tip = pts[n]; flower(tip[0], tip[1], opts.r || 22);
+  for (const t of opts.side || []) { // short side branch ending in a flower or a bud
+    const p = pts[Math.round(t * n)]; const side = rnd() > 0.5 ? 1 : -1; const ba = p[2] + side * 0.7; const bl = len * 0.22;
+    const bx = p[0] + Math.cos(ba) * bl, by = p[1] + Math.sin(ba) * bl;
+    el('path', { d: `M${p[0]} ${p[1]}Q${p[0] + Math.cos(ba - side * 0.3) * bl * 0.6} ${p[1] + Math.sin(ba - side * 0.3) * bl * 0.6} ${bx} ${by}`, fill: 'none', 'stroke-width': (opts.w || 4.5) * 0.8, 'stroke-linecap': 'round' }, foilG);
+    if (rnd() > 0.35) flower(bx, by, (opts.r || 22) * 0.7); else bud(bx, by, ba);
+  }
+}
+function leaf(x, y, a, L) {
+  const c = Math.cos(a), s = Math.sin(a), w = L * 0.36;
+  const tx = x + c * L, ty = y + s * L, mx = x + c * L * 0.5, my = y + s * L * 0.5;
+  el('path', { d: `M${x} ${y}Q${mx - s * w} ${my + c * w} ${tx} ${ty}Q${mx + s * w} ${my - c * w} ${x} ${y}Z`, stroke: 'none' }, foilG);
+}
+function flower(x, y, r) {
+  for (let i = 0; i < 5; i++) {
+    const a = i * 72 + rnd() * 10;
+    el('ellipse', { cx: x, cy: y - r * 0.55, rx: r * 0.32, ry: r * 0.55, transform: `rotate(${a} ${x} ${y})`, stroke: 'none' }, foilG);
+  }
+  el('circle', { cx: x, cy: y, r: r * 0.26, stroke: 'none' }, foilG);
+}
+function bud(x, y, a) { el('ellipse', { cx: x, cy: y, rx: 6, ry: 11, transform: `rotate(${a * 180 / Math.PI + 90} ${x} ${y})`, stroke: 'none' }, foilG); }
+function sparkle(x, y, s) {
+  el('path', { d: `M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z`, stroke: 'none' }, foilG);
+}
+
+// ---- front panel (centred on x = 2048)
+const C = 2048;
+el('text', { x: C, y: 400, 'text-anchor': 'middle', 'font-family': 'Bodoni Moda', 'font-size': 124, 'letter-spacing': 20, 'font-weight': BOLD ? 800 : 400, stroke: 'none' }, textG).textContent = 'HONEISH';
+el('text', { x: C, y: 640, 'text-anchor': 'middle', 'font-family': 'Bodoni Moda', 'font-style': 'italic', 'font-size': 118, 'font-weight': BOLD ? 700 : 400 }, textG).textContent = FLAVOUR;
+el('text', { x: C, y: 760, 'text-anchor': 'middle', 'font-family': 'Hanken Grotesk', 'font-weight': BOLD ? 800 : 600, 'font-size': BOLD ? 52 : 46, 'letter-spacing': 22 }, textG).textContent = 'HONEY';
+
+// botanical frame: sprigs rising from the lower corners of the panel and leaning in
+sprig(C - 480, 960, HEX ? 330 : 440, -96, 30, { leaves: 7, side: [0.45, 0.7], r: 26 });
+sprig(C - 600, 970, 400, -84, 22, { leaves: 6, side: [0.55], r: 20 });
+if (!HEX) sprig(C - 370, 975, 300, -70, 40, { leaves: 4, r: 17 });
+sprig(C + 480, 960, HEX ? 330 : 440, -84, -30, { leaves: 7, side: [0.45, 0.7], r: 26 });
+sprig(C + 600, 970, 400, -96, -22, { leaves: 6, side: [0.55], r: 20 });
+if (!HEX) sprig(C + 370, 975, 300, -110, -40, { leaves: 4, r: 17 });
+for (let i = 0; i < 9; i++) { const x = C - 260 + i * 65 + rnd() * 20; sprig(x, 985, 70 + rnd() * 60, -90 + (rnd() - 0.5) * 30, (rnd() - 0.5) * 30, { leaves: 2, leaf: 22, r: 10, w: 3 }); }
+// ---- wrap: sparse sprigs and sparkles on the sides and back (seen faintly through the glass)
+for (const x of [380, 820, 1180, 2950, 3320, 3720]) { sprig(x + rnd() * 60, 980, 260 + rnd() * 200, -90 + (rnd() - 0.5) * 24, (rnd() - 0.5) * 40, { leaves: 4, r: 15, side: rnd() > 0.5 ? [0.6] : [] }); }
+// ---- hex jar (owner, 2026-12-04: "add more gold designs", gold stays flowers/plants only): flowers marking the corners of
+// the text panel, a garland of tiny flowers over the wordmark, a small garland under HONEY, fuller sprigs on the
+// side faces and a gold meadow running round the whole foot of the label. Gold stays botanical (plus the frame lines).
+if (HEX) {
+  const fx = 300, fy0 = 200, fy1 = 705;
+  for (const [x, y] of [[C - fx, fy0], [C + fx, fy0], [C - fx, fy1], [C + fx, fy1]]) flower(x, y, 24);
+  const garland = (y, w, sag, n, r) => {
+    el('path', { d: `M${C - w} ${y}Q${C} ${y + sag} ${C + w} ${y}`, fill: 'none', 'stroke-width': 3 }, foilG);
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = C - w + 2 * w * t, yy = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * (y + sag) + t * t * y;
+      if (i % 2) leaf(x, yy, -Math.PI / 2 + (t - 0.5) * 1.2, 22); else flower(x, yy, r);
+    }
+  };
+  garland(250, 210, 34, 10, 12);
+  garland(660, 150, -22, 8, 10);
+  for (const [dx, len, ang, bend] of [[470, 560, -94, 18], [560, 500, -86, 24], [700, 620, -92, -14], [820, 520, -88, 20], [960, 580, -95, 16], [1080, 480, -85, -18]]) {
+    sprig(C - dx, 985, len, ang, bend, { leaves: 8, side: [0.4, 0.65], r: 24 });
+    sprig(C + dx, 985, len, 180 - ang + 0, -bend, { leaves: 8, side: [0.4, 0.65], r: 24 });
+  }
+  for (let x = 20; x < 4096; x += 52 + rnd() * 30) sprig(x, 995, 60 + rnd() * 70, -90 + (rnd() - 0.5) * 30, (rnd() - 0.5) * 30, { leaves: 2, leaf: 20, r: 9, w: 3 });
+}
+document.fonts.ready.then(() => document.body.setAttribute('data-ready', '1'));
+</script>
+</body></html>

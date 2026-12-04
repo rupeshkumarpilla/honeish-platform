@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { apiOr, type Product } from '@/lib/api';
 import { getMessages } from '@/lib/i18n';
 import { interpolate } from '@/lib/format';
-import { MODEL_SCALE, modelFor, stillFor } from '@/lib/catalogue';
+import { stillFor } from '@/lib/catalogue';
 import { Txt } from '@/components/site/Txt';
 import { Icon } from '@/components/icons/Icon';
 import { flavourIcon, FORMAT_ICON, plain } from '@/lib/tokens';
@@ -49,7 +49,7 @@ export default async function Collection({ params, searchParams }: { params: Pro
             {items.filter((p) => p.family.slug === f.slug).map((p) => (
               <li key={p.slug} className="product-tile">
                 <div className="stage" style={{ ['--tone' as string]: p.flavour.accent }}>
-                  <img src={stillFor(p)} alt="" loading="lazy" decoding="async" width={300} height={300} style={{ width: '82%', transform: `scale(${MODEL_SCALE[modelFor(p)] ?? 1})` }} />
+                  <img src={stillFor(p)} alt="" loading="lazy" decoding="async" width={300} height={300} style={{ width: '82%' }} />
                 </div>
                 <h3><Link href={`/${locale}/collection/${p.slug}`}>{p.name}</Link></h3>
                 <span className="tag">{p.size_label ?? p.pack_label}{!p.flavour.approved && <><br />{m.common.proposedFlavour}</>}</span>

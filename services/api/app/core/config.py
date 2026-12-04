@@ -48,6 +48,20 @@ class Settings(BaseSettings):
     erp_api_secret: str | None = None
     erp_timeout_seconds: float = 15.0
     erp_test_prefix: str = "HONEISH-TEST"
+    # Which ERPNext the connector writes to. true = the isolated demo site (synthetic DEMO names are used as defaults);
+    # false = the company's real books: every name below must be set, demo/test records are never sent.
+    erp_is_demo: bool = False
+    erp_company: str | None = None
+    erp_company_abbr: str | None = None
+    erp_tax_template: str | None = None  # Sales Taxes and Charges Template applied to website orders
+    erp_shipping_account: str | None = None  # account for shipping charged on orders
+    erp_warehouse: str | None = None
+    erp_price_list_retail: str = "Standard Selling"
+    erp_price_list_wholesale: str | None = None
+    erp_customer_group_retail: str | None = None
+    erp_customer_group_wholesale: str | None = None
+    erp_territory: str = "India"
+    erp_mode_of_payment: str | None = None
 
     # Optional bootstrap of the first administrator (break-glass account, see docs/erpnext.md).
     bootstrap_admin_email: str | None = None

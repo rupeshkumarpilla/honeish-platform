@@ -8,11 +8,11 @@ import { Txt } from '@/components/site/Txt';
 export function SiteFooter({ locale, m, site }: { locale: string; m: Messages; site: Site }) {
   const L = (p: string) => `/${locale}${p}`;
   return (
-    <footer className="site-footer on-dark">
+    <footer className="site-footer">
       <div className="wrap">
         <div className="footer-grid">
           <div>
-            <Monogram size={44} title="HONEISH" />
+            <Monogram size={96} title="HONEISH" />
             <p style={{ marginTop: '1rem', maxWidth: '28ch' }}><Txt>{m.meta.tagline}</Txt></p>
           </div>
           <nav aria-labelledby="f-explore"><h2 id="f-explore"><Txt>{m.footer.explore}</Txt></h2><ul>
@@ -40,6 +40,7 @@ export function SiteFooter({ locale, m, site }: { locale: string; m: Messages; s
         </div>
         <div className="footer-base"><span><Txt>{m.footer.rights.replace('{year}', String(new Date().getFullYear()))}</Txt></span><span>{m.footer.conceptNote}</span></div>
       </div>
+      <p className="footer-huge" aria-hidden="true">HONEISH</p>
     </footer>
   );
 }

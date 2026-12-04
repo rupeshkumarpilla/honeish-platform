@@ -1,15 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { API_DIR, ERP_IS_DEMO, NEEDS_DEMO } from './erp-target';
 
 // Shop journeys against the local stack (API + demo ERPNext). All customers use @example.com (demo, mail suppressed).
-const API_DIR = fileURLToPath(new URL('../../../services/api', import.meta.url));
 const ADMIN_PW = readFileSync(new URL('../../../data/secrets/break-glass-admin.txt', import.meta.url), 'utf8').trim();
 const PRODUCT = '/en/collection/ginger-honey-glass-jars-500-g';
 const sql = (q: string) => execFileSync('docker', ['exec', 'honeish-db-1', 'psql', '-U', 'honeish', '-d', 'honeish', '-tAc', q], { encoding: 'utf8' }).trim();
 const main = (p: Page) => p.locator('#main form').first();
+const CONNECTOR = ['run', 'python', '-m', 'app.erp.connector', '--once', '--require-demo'];
 const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 async function axe(page: Page) {
@@ -38,6 +38,7 @@ async function simulate(page: Page, outcome: 'Payment succeeds' | 'Payment fails
 }
 
 test.describe('shop', () => {
+  test.skip(!ERP_IS_DEMO, NEEDS_DEMO);
   test('guest buys with free-shipping coupon, pays, sees confirmation', async ({ page }) => {
     await addToCart(page, PRODUCT, 2);
     await page.goto('/en/cart');
@@ -102,6 +103,7 @@ test.describe('empty states', () => {
   });
 
   test('removing the last item announces the empty state and moves focus to it', async ({ page }) => {
+    test.skip(!ERP_IS_DEMO, NEEDS_DEMO);
     await addToCart(page);
     await page.goto('/en/cart');
     await page.getByRole('button', { name: /^Remove/ }).click();
@@ -113,6 +115,7 @@ test.describe('empty states', () => {
 
 test.describe('customer account, fulfilment and ERPNext @desktop-only', () => {
   test.skip(({ isMobile }) => isMobile, 'one full account journey is enough');
+  test.skip(!ERP_IS_DEMO, NEEDS_DEMO);
   test.describe.configure({ mode: 'serial' });
   const email = `e2e.account.${uid()}@example.com`;
   const password = `E2e-${uid()}-password`;
@@ -172,7 +175,7 @@ test.describe('customer account, fulfilment and ERPNext @desktop-only', () => {
   test('admin ships and delivers; ERPNext has the documents; customer requests a return', async ({ browser, page }) => {
     test.setTimeout(300_000); // two live connector cycles against ERPNext
     // push to ERPNext (Sales Order, Sales Invoice, Payment Entry, invoice PDF)
-    execFileSync('uv', ['run', 'python', '-m', 'app.erp.connector', '--once'], { cwd: API_DIR, stdio: 'ignore', timeout: 240_000 });
+    execFileSync('uv', CONNECTOR, { cwd: API_DIR, stdio: 'ignore', timeout: 240_000 });
     const admin = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     await admin.goto('/admin');
     await admin.getByLabel('Email').fill('admin@honeish.local');
@@ -195,7 +198,7 @@ test.describe('customer account, fulfilment and ERPNext @desktop-only', () => {
     await drawer.getByRole('button', { name: 'Confirm shipment' }).click();
     await drawer.getByRole('button', { name: 'Mark delivered' }).click();
     await expect(drawer.locator('.pill').first()).toHaveText('delivered');
-    execFileSync('uv', ['run', 'python', '-m', 'app.erp.connector', '--once'], { cwd: API_DIR, stdio: 'ignore', timeout: 240_000 });
+    execFileSync('uv', CONNECTOR, { cwd: API_DIR, stdio: 'ignore', timeout: 240_000 });
     expect(sql(`select erp_delivery_note from shop_order where number='${number}'`)).toMatch(/^MAT-DN-/);
     await admin.context().close();
 

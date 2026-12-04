@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bodoni_Moda, Hanken_Grotesk } from 'next/font/google';
+import { Bodoni_Moda, Hanken_Grotesk, Inter_Tight } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import '../globals.css';
@@ -15,8 +15,10 @@ import { Analytics } from '@/components/site/Analytics';
 const display = Bodoni_Moda({ subsets: ['latin'], variable: '--f-display', display: 'swap' });
 // Only the headline face is preloaded; body text renders immediately in a metric-matched fallback.
 const text = Hanken_Grotesk({ subsets: ['latin'], variable: '--f-text', display: 'swap', preload: false });
+// Direction H: tight grotesk for the huge uppercase headlines (hero, flavour name).
+const caps = Inter_Tight({ subsets: ['latin'], variable: '--f-caps', weight: ['500', '600'], display: 'swap' });
 
-export const viewport: Viewport = { themeColor: '#172B23', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#E7E2D9', width: 'device-width', initialScale: 1 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -45,7 +47,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const g = m.nav.groups;
   const groups = [
     { id: 'honey', label: g.honey.label, links: [
-      { href: L('/collection?format=snapcard'), label: m.nav.snapcard, note: g.honey.links.snapcard },
       { href: L('/collection'), label: m.nav.collection, note: g.honey.links.collection },
       { href: L('/flavours'), label: m.nav.flavours, note: g.honey.links.flavours },
       { href: L('/lab-reports'), label: m.nav.labReports, note: g.honey.links.labReports }] },
@@ -60,10 +61,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       { href: L('/support'), label: m.nav.support, note: g.help.links.support },
       { href: L('/contact'), label: m.nav.contact, note: g.help.links.contact }] },
   ];
-  const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', name: 'HONEISH', url: SITE_URL, logo: `${SITE_URL}/icon.svg`,
+  const orgLd = { '@context': 'https://schema.org', '@type': 'Organization', name: 'HONEISH', url: SITE_URL, logo: `${SITE_URL}/icon.png`,
     ...(site.contact.email ? { email: site.contact.email } : {}) };
   return (
-    <html lang={locale} dir={site.locales.find((l) => l.code === locale)?.dir ?? 'ltr'} className={`${display.variable} ${text.variable}`}>
+    <html lang={locale} dir={site.locales.find((l) => l.code === locale)?.dir ?? 'ltr'} className={`${display.variable} ${text.variable} ${caps.variable}`}>
       <body>
         <a className="skip-link" href="#main">{m.nav.skip}</a>
         <EnquiryProvider><ShopProvider>
