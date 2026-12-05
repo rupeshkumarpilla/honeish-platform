@@ -133,6 +133,9 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
   licence/address/phone/email/MRP/barcode are X-ed placeholders; nutrition = typical published honey values.
 - Home page: the "One drop" dipper/drop/splash scroll story (SplashScroll) and its 26 images removed (owner: makes no
   sense); hero-pour.webp removed. Home = hero, flavour showcase, collection, Look closer, footer.
+- Home flavour showcase: each flavour shows the jar with its ingredients (honeycomb, ginger, lemons, cinnamon quills,
+  green cardamom), `flavour/scene-<f>.webp`, from `hex_jar_250g.py --ingredients <f>` (`jar_ingredients.py`; lemon and
+  ginger = Poly Haven CC0 scans, the rest modelled). The jar no longer turns by itself (owner, 2026-12-05).
 - Web images rebuilt with `assets/3d/scripts/jar_web_assets.py` from the cut-out renders (see jar README).
 - On the website (live: commit 4c07610, GitHub Pages gh-pages bc36e4d, 2026-12-05): hero `hero-jar.webp`, flavour stills `jar/jar-<f>.webp`,
   16-frame turntables `spin/jar-<f>-NN.webp`, `lineup-flavours.webp`, all transparent cut-outs from

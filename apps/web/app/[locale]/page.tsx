@@ -39,7 +39,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     .map((f) => ({ ...f, key: renderKey(f) }))
     .sort((a, b) => RENDER_KEYS.indexOf(a.key as never) - RENDER_KEYS.indexOf(b.key as never))
     .map((f) => ({ slug: f.slug, name: f.name, accent: f.accent, approved: f.approved,
-      jar: rv(`/renders/site/jar/jar-${f.key}.webp`), thumb: rv(`/renders/site/jar/jar-${f.key}.webp`),
+      jar: rv(`/renders/site/jar/jar-${f.key}.webp`), scene: rv(`/renders/site/flavour/scene-${f.key}.webp`), thumb: rv(`/renders/site/jar/jar-${f.key}.webp`),
       spin: Array.from({ length: TURN_FRAMES }, (_, n) => frameFor('jar', f.key, n)) }));
 
   // four tiles: the first of each format, then a second jar in another flavour

@@ -36,6 +36,12 @@ Website images: render `hero.png` (1600), `still-<f>.png` (900) and `spin-<f>-{n
 `--cutout --no-props --square --lens 160`, then `uv run --no-project --with pillow python assets/3d/scripts/jar_web_assets.py <dir>`
 (writes the hero, stills, turntables and lineup into `apps/web/public/renders/site/` and the range sheet here).
 
+Flavour ingredients (home-page flavour showcase): `--ingredients <flavour> --lens 105` adds the flavour's ingredients
+beside and behind the jar (`assets/3d/scripts/jar_ingredients.py`): honeycomb (Original), ginger root, lemons,
+cinnamon quills, green cardamom. Lemon and ginger are Poly Haven CC0 scans (`env/props/`, see `env/SOURCE.txt`); comb,
+quills and pods are modelled in the script. A front fill light is linked to the ingredients only, so the jar keeps its
+approved light. Render `scene-<f>.png` at 1600 px with `--cutout --no-props --square`, then run `jar_web_assets.py`.
+
 Earlier rejected looks stay reproducible: `--look studio` (sweep), `--look creative` (glowing pad, honeycomb wall,
 splash; `renders/honeish-jar-250g-original-creative.png`, `process/creative/`). `process/natural/` holds the natural-look
 iteration loop. `honeish-jar-250g.blend/.glb` and `renders/honeish-jar-250g-original-natural.png` are superseded by the

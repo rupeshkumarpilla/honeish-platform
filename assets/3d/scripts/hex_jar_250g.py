@@ -43,6 +43,7 @@ ap.add_argument("--cutout", action="store_true", help="web cut-out: transparent 
 ap.add_argument("--no-props", action="store_true", help="hide the dipper and honey drip (product-only shots)")
 ap.add_argument("--square", action="store_true", help="1:1 frame instead of 4:5")
 ap.add_argument("--lens", type=float, default=0.0, help="override the camera lens (mm)")
+ap.add_argument("--ingredients", default="", help="flavour whose ingredients surround the jar (jar_ingredients.py)")
 ap.add_argument("--turns", type=int, default=0, help="render a turntable of N frames; --out must contain {n}")
 ap.add_argument("--name", default="honeish-jar-250g", help="file name for --save (.blend and .glb)")
 ap.add_argument("--label-print", default="label/label-print.png", help="label art (relative to the jar folder)")
@@ -766,6 +767,10 @@ if NATURAL and a.no_props:
 if a.lens:
     cam_d.lens = a.lens
     cam_d.dof.focus_distance = (mathutils.Vector((0, 0, 0.046)) - cam.location).length - 0.03
+if a.ingredients:  # flavour ingredients beside / behind the jar (owner, 2026-12-05)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import jar_ingredients
+    print("INGREDIENTS", len(jar_ingredients.build(a.ingredients, ROOT, principled, setin)))
 product = [o for o in scene.objects if o.name.startswith(("Jar_", "Honey", "Lid", "Label")) and o.name not in ("Honey_Drip",)]
 if a.turns:
     pivot = bpy.data.objects.new("Turntable", None)

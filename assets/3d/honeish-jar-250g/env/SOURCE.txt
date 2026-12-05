@@ -4,3 +4,5 @@ meadow_2_2k.hdr — Poly Haven, CC0 (https://polyhaven.com/a/meadow_2)
 wood_table_001/ — Poly Haven, CC0 (https://polyhaven.com/a/wood_table_001)
 hilly_terrain_01_2k.hdr — Poly Haven, CC0 (https://polyhaven.com/a/hilly_terrain_01)
 sunny_vondelpark_2k.hdr — Poly Haven, CC0 (https://polyhaven.com/a/sunny_vondelpark)
+props/lemon/ — Poly Haven "Lemon", CC0 (https://polyhaven.com/a/lemon), glTF 2k
+props/food_ginger_01/ — Poly Haven "Food Ginger 01", CC0 (https://polyhaven.com/a/food_ginger_01), glTF 2k
