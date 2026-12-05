@@ -55,7 +55,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="h-hero" aria-labelledby="hero-title" data-scroll>
         <h1 id="hero-title" className="h-display"><Txt>{h.title}</Txt></h1>
         <HomeBees bees={BEES} />
-        <img className="h-hero-jar" src={rv("/renders/site/hero-pour.webp")} alt={h.heroAlt} width={1500} height={1700} fetchPriority="high" decoding="async" />
+        <img className="h-hero-jar" src={rv("/renders/site/hero-jar.webp")} alt={h.heroAlt} width={1500} height={1700} fetchPriority="high" decoding="async" />
         <div className="wrap h-hero-foot">
           <div><p className="h-lede">{h.intro}</p><p className="h-note">{m.common.conceptNote}</p></div>
           <div className="h-actions">

@@ -128,7 +128,10 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
   reflections on the product (owner rule), honey colour measured against real amber.
 - Label "Honey is the ink": HONEISH knocked out of a forest band so the honey fills the letters (HO | NEI | SH, one group
   per face); flavour names/colours from the catalogue. Owner rejected: glowing-pad/splash look, centred badge labels.
-- Next: use these renders/models on the website (replace the older jar stills/turntables) when the owner asks.
+- On the website (local, 2026-12-05, not committed/deployed): hero `hero-jar.webp`, flavour stills `jar/jar-<f>.webp`,
+  16-frame turntables `spin/jar-<f>-NN.webp`, `lineup-flavours.webp`, all transparent cut-outs from
+  `hex_jar_250g.py --cutout --no-props --square --lens 160 [--turns 16]` (table hidden from camera, still refracted;
+  label back = plain ink). `hero-pour.webp` is now unused. tsc, lint, unit 19/19, e2e 60 passed / 13 skipped.
 
 ## Next (option B)
 1. LCP 2.7–3.1 s (simulated mobile) vs 2.5 s target: investigate render delay on the hero render and text.

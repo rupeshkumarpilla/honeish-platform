@@ -39,6 +39,11 @@ ap.add_argument("--sky", type=float, default=1.0, help="natural: daylight streng
 ap.add_argument("--honey-g", type=float, default=0.86, help="natural: green kept by the honey (lower = deeper amber)")
 ap.add_argument("--honey-d", type=float, default=120.0, help="natural: honey absorption density")
 ap.add_argument("--bubbles", type=int, default=0, help="natural: tiny air bubbles near the honey top")
+ap.add_argument("--cutout", action="store_true", help="web cut-out: transparent background, table hidden from the camera (still refracted through the honey)")
+ap.add_argument("--no-props", action="store_true", help="hide the dipper and honey drip (product-only shots)")
+ap.add_argument("--square", action="store_true", help="1:1 frame instead of 4:5")
+ap.add_argument("--lens", type=float, default=0.0, help="override the camera lens (mm)")
+ap.add_argument("--turns", type=int, default=0, help="render a turntable of N frames; --out must contain {n}")
 ap.add_argument("--name", default="honeish-jar-250g", help="file name for --save (.blend and .glb)")
 ap.add_argument("--label-print", default="label/label-print.png", help="label art (relative to the jar folder)")
 ap.add_argument("--label-foil", default="label/label-foil.png", help="foil mask (white = gold foil)")
@@ -286,7 +291,14 @@ else:
     nt.links.new(foil.outputs["Color"], gold.inputs["Factor"])
     nt.links.new(tex.outputs["Color"], gold.inputs[6])
     gold.inputs[7].default_value = (1.0, 0.74, 0.32, 1)
-    nt.links.new(gold.outputs[2], b.inputs["Base Color"])
+    # the label's back (seen through the honey when the jar turns) is the plain ink layer, not a mirrored print
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    back = nt.nodes.new("ShaderNodeMix")
+    back.data_type = "RGBA"
+    nt.links.new(geo.outputs["Backfacing"], back.inputs["Factor"])
+    nt.links.new(gold.outputs[2], back.inputs[6])
+    back.inputs[7].default_value = (0.045, 0.085, 0.06, 1)
+    nt.links.new(back.outputs[2], b.inputs["Base Color"])
     nt.links.new(foil.outputs["Color"], b.inputs["Metallic"])
     rough = nt.nodes.new("ShaderNodeMapRange")
     rough.inputs["To Min"].default_value = 0.6
@@ -731,7 +743,7 @@ try:
 except Exception as exc:
     print("GPU unavailable:", exc)
 r.resolution_x = a.size
-r.resolution_y = int(a.size * 1.25)
+r.resolution_y = a.size if a.square else int(a.size * 1.25)
 r.image_settings.file_format = "PNG"
 vs = scene.view_settings
 vts = [i.identifier for i in bpy.types.ColorManagedViewSettings.bl_rna.properties["view_transform"].enum_items]
@@ -741,9 +753,36 @@ pick = next((l for l in looks if l.endswith("Medium High Contrast") and "AgX" no
 if pick and lvl >= 3:
     vs.look = pick
 vs.exposure = a.exposure
-r.filepath = a.out
-bpy.ops.render.render(write_still=True)
-print("RENDERED", a.stage, a.out)
+if NATURAL and a.cutout:  # web cut-out: honey still refracts the daylight scene, only the camera sees transparency
+    scene.render.film_transparent = True
+    tb = bpy.data.objects.get("Table")
+    if tb:
+        tb.visible_camera = False  # still seen through the honey; the web page adds a soft contact shadow
+    cam_d.dof.use_dof = False
+if NATURAL and a.no_props:
+    for n_ in ("Dipper", "Honey_Drip"):
+        if bpy.data.objects.get(n_):
+            bpy.data.objects[n_].hide_render = True
+if a.lens:
+    cam_d.lens = a.lens
+    cam_d.dof.focus_distance = (mathutils.Vector((0, 0, 0.046)) - cam.location).length - 0.03
+product = [o for o in scene.objects if o.name.startswith(("Jar_", "Honey", "Lid", "Label")) and o.name not in ("Honey_Drip",)]
+if a.turns:
+    pivot = bpy.data.objects.new("Turntable", None)
+    scene.collection.objects.link(pivot)
+    for o in product:
+        mw = o.matrix_world.copy()
+        o.parent = pivot
+        o.matrix_world = mw
+    for n_ in range(a.turns):
+        pivot.rotation_euler = (0, 0, 2 * math.pi * n_ / a.turns)  # frame 00 = front
+        r.filepath = a.out.format(n=f"{n_:02d}")
+        bpy.ops.render.render(write_still=True)
+        print("RENDERED", r.filepath)
+else:
+    r.filepath = a.out
+    bpy.ops.render.render(write_still=True)
+    print("RENDERED", a.stage, a.out)
 
 if a.save:
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / f"{a.name}.blend"))
