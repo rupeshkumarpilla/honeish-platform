@@ -20,7 +20,7 @@ export function FlavourShowcase({ locale, flavours, t }: { locale: string; flavo
         <h2 id="h-flavour-title" className="h-flavour-name" aria-live="polite">{f.name}</h2>
         {!f.approved && <p className="h-flavour-tag">{t.proposed}</p>}
         {f.spin && f.spin.length > 1
-          ? <SpinJar key={f.slug} className="h-flavour-jar" frames={f.spin} />
+          ? <SpinJar key={f.slug} className="h-flavour-jar" frames={f.spin} auto={false} turns={0} />
           : <img key={f.slug} className="h-flavour-jar" src={f.jar} alt="" width={900} height={900} loading="lazy" decoding="async" />}
         <div className="h-flavour-foot">
           <p className="h-flavour-body">{t.body}</p>

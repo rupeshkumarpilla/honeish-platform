@@ -134,7 +134,7 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
 - Home page: the "One drop" dipper/drop/splash scroll story (SplashScroll) and its 26 images removed (owner: makes no
   sense); hero-pour.webp removed. Home = hero, flavour showcase, collection, Look closer, footer.
 - Web images rebuilt with `assets/3d/scripts/jar_web_assets.py` from the cut-out renders (see jar README).
-- On the website (first published 2026-12-05, commit e97a55d): hero `hero-jar.webp`, flavour stills `jar/jar-<f>.webp`,
+- On the website (live: commit 4c07610, GitHub Pages gh-pages bc36e4d, 2026-12-05): hero `hero-jar.webp`, flavour stills `jar/jar-<f>.webp`,
   16-frame turntables `spin/jar-<f>-NN.webp`, `lineup-flavours.webp`, all transparent cut-outs from
   `hex_jar_250g.py --cutout --no-props --square --lens 160 [--turns 16]` (table hidden from camera, still refracted;
   label back = plain ink). Label v4 checks: tsc, lint, unit 19/19, e2e 60 passed / 13 skipped, home 1440/390 clean.
