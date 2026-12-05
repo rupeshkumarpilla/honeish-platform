@@ -1,70 +1,153 @@
 <!doctype html>
-<!-- HONEISH 250 g hex jar label, v3 "Honey is the ink" (owner picked concept A, 2026-12-05).
-     Canvas 2400 x 1200 px = the jar's three front faces, 800 px (33.5 mm) each; folds at x = 800 and 1600.
-     Idea: the brand name is knocked out of the label, so the honey itself fills the letters. Production: ivory ink flood
-     on clear BOPP film with the letters left clear (that is why the counters of O and E stay ivory).
-     One letter group per face so no letter bends over a glass corner: HO | NEI | SH — reads HONEISH as the jar turns.
-     Palette from the brand: ivory paper, forest ink, gold foil rules; honey is the third colour.
-     Renders: default = print (alpha), ?foil = foil mask (white = gold foil). Facts only: brand, tagline, flavour,
-     product, net weight, blank batch field. -->
+<!-- HONEISH 250 g hex jar label, v4 "Three panels" (owner, 2026-12-05: brand name whole and popping, content split into
+     separate parts, minimal). Canvas 2400 x 1200 px = the jar's three front faces, 800 px (33.5 mm) each, folds at
+     x = 800 and 1600; 24 px = 1 mm. Nothing crosses a fold.
+       left panel  : ingredients, nutrition information, storage and advisory
+       front panel : HONEISH wordmark (the site's honeycomb-H logo + ONEISH in Bodoni), flavour, net weight, veg mark
+       right panel : FSSAI, manufacturer, batch / dates, MRP, customer care, barcode
+     ASSUMED FOR THE MOCK-UP (owner asked to assume them; replace before print): ingredient percentages, FSSAI licence,
+     address, phone, MRP, best-before period, barcode. Nutrition = typical published values for honey per 100 g.
+     Licence, address, phone, MRP and barcode digits are deliberately X-ed so no fake number looks real.
+     Renders: default = print (alpha); ?foil = foil mask (white = gold foil). ?flavour=ginger picks the flavour. -->
 <html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Hanken+Grotesk:wght@500;600&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,500&family=Hanken+Grotesk:wght@500;600;700&display=block" rel="stylesheet">
 <style>
-  :root { --forest:#263D30; --gold:#E5AD32; --ivory:#F5EEDF; }
+  :root { --forest:#263D30; --ivory:#F5EEDF; --ivory-2:rgb(245 238 223 / .72); --gold:#E5AD32; --gold-soft:#F3CB65; --flav:#D8B471; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 2400px; height: 1200px; overflow: hidden; background: transparent; }
-  svg { position: absolute; left: 0; top: 0; width: 2400px; height: 1200px; }
-  .t { font-family: 'Hanken Grotesk'; font-weight: 600; font-size: 30px; letter-spacing: .34em; fill: var(--forest); }
-  .f { font-family: 'Bodoni Moda'; font-style: italic; font-weight: 500; font-size: 92px; fill: var(--forest); }
-  .rule { fill: var(--gold); }
-  :root { --band: var(--ivory); --ink: var(--forest); --flav: var(--forest); }
-  .paper { fill: var(--band); }
-  .t { fill: var(--ink); } .f { fill: var(--flav); }
-  .outline { fill: none; stroke: none; }
-  body.ol .outline { stroke: var(--forest); stroke-width: 7; }
-  body.dark { --band: #263D30; --ink: #F5EEDF; }
-  body.dark .tooth { mix-blend-mode: screen; opacity: .08; }
-  .tooth { opacity: .2; mix-blend-mode: multiply; }
+  body { font-family: 'Hanken Grotesk', sans-serif; color: var(--ivory); -webkit-font-smoothing: antialiased; }
+  .band { position: absolute; left: 0; top: 150px; width: 2400px; height: 900px; background: var(--forest); }
+  .panel { position: absolute; top: 150px; height: 900px; width: 800px; padding: 74px 76px 66px; display: flex; flex-direction: column; }
+  .p-left { left: 0; } .p-front { left: 800px; align-items: center; text-align: center; padding-top: 70px; } .p-right { left: 1600px; }
+
+  .kick { font-weight: 600; font-size: 23px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-soft); }
+  .body { font-weight: 500; font-size: 29px; line-height: 1.34; color: var(--ivory); }
+  .small { font-weight: 500; font-size: 23px; line-height: 1.38; color: var(--ivory-2); }
+  .rule { height: 3px; background: var(--gold); }
+
+  /* front */
+  /* v4.1: the full word HONEISH set as large as the face allows (the honeycomb-H picture alone read as a blob +
+     "ONEISH" on the jar), with the logo above it as an emblem; the flavour steps down so the name leads. */
+  .emb { height: 196px; width: auto; display: block; margin-top: 4px; }
+  .name { font-family: 'Bodoni Moda', serif; font-weight: 800; font-size: 140px; line-height: .8; letter-spacing: .02em;
+    font-variation-settings: 'opsz' 6; color: var(--ivory); white-space: nowrap; margin: 40px -.02em 0 0; }
+  .tag { font-weight: 600; font-size: 22px; letter-spacing: .42em; color: var(--gold-soft); margin: 34px -.42em 0 0; }
+  .p-front .rule { width: 132px; margin-top: 46px; }
+  .flav { font-family: 'Bodoni Moda', serif; font-style: italic; font-weight: 500; font-size: 70px; line-height: 1;
+    font-variation-settings: 'opsz' 40; color: var(--flav); margin-top: 40px; }
+  .desc { font-weight: 600; font-size: 22px; letter-spacing: .34em; margin: 18px -.34em 0 0; color: var(--ivory); }
+  .foot { margin-top: auto; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .net { font-weight: 600; font-size: 26px; letter-spacing: .2em; }
+  .net b { font-weight: 700; font-size: 34px; letter-spacing: .04em; margin-left: 6px; }
+  .veg { width: 42px; height: 42px; background: #fff; border: 4px solid #0B8A3E; display: grid; place-items: center; outline: 3px solid #fff; }
+  .veg::after { content: ''; width: 20px; height: 20px; border-radius: 50%; background: #0B8A3E; }
+
+  /* left */
+  .p-left .kick + .body { margin-top: 14px; }
+  .p-left .rule, .p-right .rule { width: 100%; height: 2px; margin: 34px 0 30px; opacity: .9; }
+  .nut-sub { margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  td { font-weight: 500; font-size: 27px; line-height: 1; padding: 10px 0; border-bottom: 1.5px solid rgb(245 238 223 / .24); }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.sub td:first-child { padding-left: 26px; color: var(--ivory-2); }
+  .p-left .adv { margin-top: auto; }
+
+  /* right */
+  .fssai { display: flex; align-items: center; gap: 18px; }
+  .fssai b { font-weight: 700; font-size: 44px; letter-spacing: -.02em; color: var(--ivory); line-height: 1; }
+  .fssai span { font-size: 24px; color: var(--ivory-2); line-height: 1.25; }
+  .p-right .kick { margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: auto 1fr; gap: 9px 22px; font-size: 26px; font-weight: 500; }
+  .grid dt { color: var(--ivory-2); } .grid dd { color: var(--ivory); }
+  .grid dd.blank { border-bottom: 1.5px solid rgb(245 238 223 / .5); }
+  .mrp { margin-top: 26px; display: flex; align-items: baseline; gap: 14px; }
+  .mrp b { font-size: 34px; font-weight: 700; }
+  .lower { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .bar { background: #fff; padding: 12px 14px 8px; width: 286px; }
+  .bar svg { display: block; width: 100%; height: 92px; }
+  .bar div { font: 600 19px/1 'Hanken Grotesk'; color: #111; letter-spacing: .14em; text-align: center; margin-top: 6px; }
+
   body.foil { background: #000; }
-  body.foil .paper, body.foil .t, body.foil .f, body.foil .logo, body.foil .tooth, body.foil .outline { display: none; }
-  body.foil .rule { fill: #fff; }
+  body.foil * { visibility: hidden; }
+  body.foil .rule { visibility: visible; background: #fff; opacity: 1; }
 </style></head>
 <body>
-<svg viewBox="0 0 2400 1200">
-  <defs>
-    <mask id="cut">
-      <rect width="2400" height="1200" fill="#fff"/>
-      <use href="#word" fill="#000"/>
-    </mask>
-    <g id="word" font-family="Bodoni Moda" font-weight="700" font-size="360" text-anchor="middle" letter-spacing="10" style="font-variation-settings:'opsz' 6">
-      <text x="400" y="700">HO</text>
-      <text x="1200" y="700">NEI</text>
-      <text x="2000" y="700">SH</text>
-    </g>
-    <pattern id="grain" width="9" height="9" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="3" r="1" fill="#7a5a32"/><circle cx="6.5" cy="7" r=".8" fill="#7a5a32"/>
-    </pattern>
-  </defs>
-  <g mask="url(#cut)">
-    <rect class="paper" x="0" y="150" width="2400" height="900"/>
-    <rect class="tooth" x="0" y="150" width="2400" height="900" fill="url(#grain)"/>
-  </g>
-  <use class="outline" href="#word"/>
-  <rect class="rule" x="110" y="262" width="2180" height="4"/>
-  <rect class="rule" x="110" y="842" width="2180" height="4"/>
-  <!-- top row -->
-  <text class="t" x="400" y="232" text-anchor="middle">NATURE’S PROMISE</text>
-  <image class="logo" href="../../../brand/honeish-logo-1000.png" x="1958" y="176" width="64" height="84"/>
-  <!-- bottom row -->
-  <text class="t" x="400" y="958" text-anchor="middle">BATCH ________</text>
-  <text class="f" id="flav" x="1200" y="972" text-anchor="middle">Original Honey</text>
-  <text class="t" x="2000" y="958" text-anchor="middle">NET WT. 250 g</text>
-</svg>
+<div class="band"></div>
+
+<section class="panel p-left">
+  <p class="kick">Ingredients</p>
+  <p class="body" id="ing">Honey (100%).</p>
+  <div class="rule"></div>
+  <p class="kick">Nutrition information</p>
+  <p class="small nut-sub">Approx. values per 100 g</p>
+  <table>
+    <tr><td>Energy</td><td>304 kcal</td></tr>
+    <tr><td>Protein</td><td>0.3 g</td></tr>
+    <tr><td>Carbohydrate</td><td>82.4 g</td></tr>
+    <tr class="sub"><td>Total sugars</td><td>82.1 g</td></tr>
+    <tr class="sub"><td>Added sugars</td><td>0 g</td></tr>
+    <tr><td>Total fat</td><td>0 g</td></tr>
+    <tr><td>Sodium</td><td>4 mg</td></tr>
+  </table>
+  <p class="small adv">Store in a cool, dry place. Honey may crystallise naturally; warm gently to restore. Not for infants under 12&nbsp;months.</p>
+</section>
+
+<section class="panel p-front">
+  <img class="emb" src="../../../brand/honeish-logo-1000.png" alt="">
+  <p class="name" id="name">HONEISH</p>
+  <p class="tag">NATURE’S PROMISE</p>
+  <div class="rule"></div>
+  <p class="flav" id="flav">Original</p>
+  <p class="desc" id="desc">PURE HONEY</p>
+  <div class="foot"><div class="veg" title="Vegetarian"></div><p class="net">NET WT.<b>250 g</b></p></div>
+</section>
+
+<section class="panel p-right">
+  <div class="fssai"><b>fssai</b><span>Lic. No.<br>1XXXXXXXXXXXXX</span></div>
+  <div class="rule"></div>
+  <p class="kick">Mfd. &amp; Mktd. by</p>
+  <p class="body">HONEISH<br><span class="small">XX, XXXXXXX Road, XXXXXXX,<br>XXXXXXX – XXX XXX, India</span></p>
+  <div class="rule"></div>
+  <dl class="grid">
+    <dt>Batch No.</dt><dd class="blank"></dd>
+    <dt>Mfd. on</dt><dd class="blank"></dd>
+    <dt>Best before</dt><dd>24 months from mfd.</dd>
+  </dl>
+  <p class="mrp"><span class="small">MRP</span><b>₹ XXX.00</b><span class="small">incl. of all taxes</span></p>
+  <div class="lower">
+    <p class="small">Customer care<br>+91 XXXXX XXXXX<br>care@XXXXXXX.XX</p>
+    <div class="bar"><svg id="bars" viewBox="0 0 95 60" preserveAspectRatio="none"></svg><div>8 90XXXX XXXXXX</div></div>
+  </div>
+</section>
+
 <script>
-  // ?foil  ?ol (forest keyline round the letters)  ?dark (forest band)  ?flavour=Ginger&flav=%23B96B43
+  const F = {
+    original: ['Original', '#D8B471', 'Honey (100%).', 'PURE HONEY'],
+    ginger:   ['Ginger',   '#CE997A', 'Honey (97%), dried ginger (3%).', 'HONEY WITH GINGER'],
+    lemon:    ['Lemon',    '#DFCB81', 'Honey (97%), dried lemon peel (3%).', 'HONEY WITH LEMON'],
+    cinnamon: ['Cinnamon', '#B78F7C', 'Honey (98%), cinnamon (2%).', 'HONEY WITH CINNAMON'],
+    cardamom: ['Cardamom', '#A8AD89', 'Honey (98%), cardamom (2%).', 'HONEY WITH CARDAMOM'],
+  };
   const q = new URLSearchParams(location.search);
-  for (const k of ['foil', 'ol', 'dark']) if (q.has(k)) document.body.classList.add(k);
-  if (q.get('flavour')) document.getElementById('flav').textContent = q.get('flavour') + ' Honey';
-  if (q.get('flav')) document.documentElement.style.setProperty('--flav', q.get('flav'));
+  if (q.has('foil')) document.body.classList.add('foil');
+  const [name, col, ing, desc] = F[(q.get('flavour') || 'original').toLowerCase()] || F.original;
+  document.getElementById('flav').textContent = name;
+  document.documentElement.style.setProperty('--flav', col);
+  document.getElementById('ing').textContent = ing;
+  document.getElementById('desc').textContent = desc;
+  // fit HONEISH to 690 px (the 800 px face less 55 px each side, clear of the glass folds)
+  document.fonts.ready.then(() => { const n = document.getElementById('name'); n.style.fontSize = (140 * 690 / n.getBoundingClientRect().width) + 'px'; });
+  // placeholder EAN-13 style bars (not a real code): guard bars + 12 digit groups of 7 modules
+  let s = 2309, x = 3, out = '';
+  const bar = (w, h) => { out += `<rect x="${x}" y="0" width="${w}" height="${h}" fill="#111"/>`; };
+  const guard = () => { bar(1, 60); x += 2; bar(1, 60); x += 1; };
+  guard();
+  for (let d = 0; d < 12; d++) {
+    if (d === 6) { x += 1; bar(1, 60); x += 2; bar(1, 60); x += 2; }
+    for (let k = 0; k < 2; k++) { s = (s * 9301 + 49297) % 233280; const w = 1 + (s % 3); bar(w, 52); x += w + 1 + ((s >> 3) % 2); }
+  }
+  guard();
+  document.getElementById('bars').setAttribute('viewBox', `0 0 ${x + 3} 60`);
+  document.getElementById('bars').innerHTML = out;
 </script>
 </body></html>

@@ -683,52 +683,6 @@ p, li, dd { text-wrap: pretty; }
 .h-tile-stage .spin-jar img { filter: drop-shadow(0 22px 16px rgb(40 30 10 / 0.2)); }
 .spin-jar.no-drag { cursor: inherit; touch-action: auto; }
 
-/* "One drop" story (SplashScroll): pinned stage; phases come in as --grow --fall --burst --l1..3 (0..1) */
-.h-splash { position: relative; height: 320vh; background: var(--stone); }
-.h-splash-stage { position: sticky; top: var(--header-h); height: calc(100svh - var(--header-h)); overflow: hidden; }
-.h-splash-kicker { position: absolute; left: 0; right: 0; bottom: 1.6rem; margin: 0; text-align: center; font-size: 0.78rem;
-  letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-h-soft); opacity: var(--kick, 1); z-index: 3; }
-.h-story-lines { position: absolute; z-index: 0; left: max(var(--gutter), calc((100% - 1320px) / 2)); top: 50%; translate: 0 -50%;
-  margin: 0; width: 42%; font-size: clamp(2.6rem, 6.6vw, 7rem); line-height: 0.95; }
-.h-story-line { position: absolute; left: 0; top: 0; translate: 0 -50%; opacity: 0; white-space: nowrap; transition: none; }
-.h-story-line.l1 { opacity: var(--l1, 1); translate: 0 calc(-50% - (1 - var(--l1, 1)) * 40px); }
-.h-story-line.l2 { opacity: var(--l2, 0); translate: 0 calc(-50% + (1 - var(--l2, 0)) * 40px); }
-.h-story-line.l3 { opacity: var(--l3, 0); translate: 0 calc(-50% + (1 - var(--l3, 0)) * 40px); }
-/* the dipper hangs at the top; it lifts a little once the drop lets go */
-/* after letting go, the dipper withdraws upward out of frame as the splash bursts */
-.h-story-dipper { position: absolute; z-index: 2; left: 58%; top: -3%; height: 36%; width: auto;
-  translate: -50% calc(var(--fall, 0) * -10% - var(--burst, 0) * 130%); opacity: calc(1 - var(--burst, 0) * 0.6);
-  filter: drop-shadow(0 18px 18px rgb(90 45 0 / 0.18)); }
-/* the drop: swells at the tip, then falls and stretches; gone at impact */
-.h-story-drop { position: absolute; z-index: 2; left: 58%; top: 31%; width: clamp(26px, 3vw, 46px); height: auto; transform-origin: 50% 0;
-  translate: -50% calc(var(--fall, 0) * var(--fall, 0) * 33svh);
-  scale: calc(0.2 + var(--grow, 0) * 0.8) calc((0.2 + var(--grow, 0) * 0.8) * (1 + var(--fall, 0) * 0.7));
-  opacity: calc(1 - var(--burst, 0) * 10); }
-/* where it lands, the splash bursts up from the impact point and turns */
-.h-splash-img { position: absolute; z-index: 1; left: 58%; bottom: 30%; height: 56%; width: auto; max-width: none;
-  transform-origin: 50% 100%; translate: -50% 0; scale: calc(0.05 + var(--burst, 0) * 0.95);
-  opacity: calc(var(--burst, 0) * 6); filter: drop-shadow(0 40px 40px rgb(90 45 0 / 0.22)); pointer-events: none; }
-@media (max-width: 899px) {
-  .h-splash { height: 260vh; }
-  .h-story-lines { left: 0; right: 0; width: auto; top: auto; bottom: 4.2rem; translate: none; text-align: center; font-size: clamp(2.2rem, 11vw, 3.4rem); }
-  .h-story-line { left: 0; right: 0; translate: 0 0; }
-  .h-story-line.l1 { translate: 0 calc((1 - var(--l1, 1)) * -30px); }
-  .h-story-line.l2 { translate: 0 calc((1 - var(--l2, 0)) * 30px); }
-  .h-story-line.l3 { translate: 0 calc((1 - var(--l3, 0)) * 30px); }
-  .h-story-dipper, .h-story-drop, .h-splash-img { left: 50%; }
-  .h-story-dipper { height: 30%; }
-  .h-story-drop { top: 26%; }
-  .h-splash-img { bottom: 36%; height: 44%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .h-splash { height: auto; }
-  .h-splash-stage { position: relative; top: auto; height: min(90svh, 760px); }
-  .h-story-drop, .h-story-dipper, .h-splash-kicker { display: none; }
-  .h-splash-img { scale: 1; opacity: 1; }
-  .h-story-line, .h-story-line.l1, .h-story-line.l2, .h-story-line.l3 { position: static; display: block; opacity: 1; translate: none; }
-  .h-story-lines { top: 50%; }
-}
-
 /* Lenis smooth scroll (components/motion/SmoothScroll) */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }

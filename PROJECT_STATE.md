@@ -122,16 +122,22 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
   expects "view 1 of 16" first.
 - The jar is being changed to a hexagonal jar with black text by the "HONEISH logo from owner's image" session.
 
-## Realistic 250 g hex jar, five flavours (2026-12-05) — approved by the owner, not on the website yet
+## Realistic 250 g hex jar, five flavours (2026-12-05) — on the website
 - `assets/3d/honeish-jar-250g/` (README there): renders, .blend and web .glb per flavour (original, ginger, lemon,
   cinnamon, cardamom), built by `assets/3d/scripts/hex_jar_250g.py`. Natural daylight scene (Poly Haven CC0), no
   reflections on the product (owner rule), honey colour measured against real amber.
-- Label "Honey is the ink": HONEISH knocked out of a forest band so the honey fills the letters (HO | NEI | SH, one group
-  per face); flavour names/colours from the catalogue. Owner rejected: glowing-pad/splash look, centred badge labels.
-- On the website (local, 2026-12-05, not committed/deployed): hero `hero-jar.webp`, flavour stills `jar/jar-<f>.webp`,
+- Label v4 "Three panels" (2026-12-05, replaced "Honey is the ink", whose split HO | NEI | SH name the owner rejected):
+  front face = honeycomb-H emblem + the full word HONEISH as large as the face allows, flavour, veg mark, net weight;
+  left face = ingredients, nutrition per 100 g, storage/infant advice; right face = FSSAI, manufacturer, batch/dates,
+  MRP, customer care, barcode. Assumed (owner to confirm): flavoured-honey percentages, best before 24 months;
+  licence/address/phone/email/MRP/barcode are X-ed placeholders; nutrition = typical published honey values.
+- Home page: the "One drop" dipper/drop/splash scroll story (SplashScroll) and its 26 images removed (owner: makes no
+  sense); hero-pour.webp removed. Home = hero, flavour showcase, collection, Look closer, footer.
+- Web images rebuilt with `assets/3d/scripts/jar_web_assets.py` from the cut-out renders (see jar README).
+- On the website (first published 2026-12-05, commit e97a55d): hero `hero-jar.webp`, flavour stills `jar/jar-<f>.webp`,
   16-frame turntables `spin/jar-<f>-NN.webp`, `lineup-flavours.webp`, all transparent cut-outs from
   `hex_jar_250g.py --cutout --no-props --square --lens 160 [--turns 16]` (table hidden from camera, still refracted;
-  label back = plain ink). `hero-pour.webp` is now unused. tsc, lint, unit 19/19, e2e 60 passed / 13 skipped.
+  label back = plain ink). Label v4 checks: tsc, lint, unit 19/19, e2e 60 passed / 13 skipped, home 1440/390 clean.
 
 ## Next (option B)
 1. LCP 2.7–3.1 s (simulated mobile) vs 2.5 s target: investigate render delay on the hero render and text.

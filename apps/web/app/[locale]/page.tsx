@@ -8,10 +8,8 @@ import { HomeBees } from '@/components/home/HomeBees';
 import { FlavourShowcase, type ShowcaseFlavour } from '@/components/home/FlavourShowcase';
 import { rv } from '@/lib/renders';
 import { MotionFX } from '@/components/motion/MotionFX';
-import { SplashScroll } from '@/components/motion/SplashScroll';
 import { SpinJar } from '@/components/motion/SpinJar';
 
-const SPLASH = Array.from({ length: 24 }, (_, n) => rv(`/renders/site/splash/splash-${String(n).padStart(2, '0')}.webp`));
 const SPINS = new Set(['jar', 'stick-tube']); // formats with 16-angle turntables
 
 const BEES = [
@@ -66,8 +64,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       <MotionFX />
-      <SplashScroll frames={SPLASH} dipper={rv('/renders/site/story/dipper.webp')} drop={rv('/renders/site/story/drop.webp')}
-        lines={{ kicker: h.splash.kicker, drop: h.splash.drop, burst: h.splash.burst, flavours: h.splash.flavours }} />
       <FlavourShowcase locale={locale} flavours={flavours} t={{ title: ch.flavours?.title ?? '', body: ch.flavours?.body ?? '', choose: m.flavours.choose,
         proposed: m.common.proposedFlavour, cta: h.flavoursCta, seeProducts: m.flavours.seeProducts }} />
 
