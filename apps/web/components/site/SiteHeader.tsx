@@ -9,6 +9,7 @@ import { Icon } from '../icons/Icon';
 import { plain } from '@/lib/tokens';
 import { Txt } from '@/components/site/Txt';
 import { STATIC_SITE } from '@/lib/site-mode';
+import { demoCount, useDemo } from '@/lib/demo-cart';
 
 export type NavGroup = { id: string; label: string; links: { href: string; label: string; note: string }[] };
 type Props = { locale: string; groups: NavGroup[]; enquire: { href: string; label: string };
@@ -20,6 +21,7 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
   const router = useRouter();
   const { lines } = useEnquiry();
   const shop = useShop();
+  const demoCart = demoCount(useDemo()); // static preview only
   const [open, setOpen] = useState(false);          // mobile menu
   const [panel, setPanel] = useState<string | null>(null); // desktop group
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -92,6 +94,7 @@ export function SiteHeader({ locale, groups, enquire, t, locales }: Props) {
             <Link className="icon-link" href={`/${locale}/account`} aria-label={shop.me ? `Your account (${shop.me.name})` : 'Sign in or create an account'}><Icon name="users" /><span className="icon-link-label">{shop.me ? 'Account' : 'Sign in'}</span></Link>
             <Link className="icon-link" href={`/${locale}/cart`} aria-label={`Cart, ${shop.cartCount} item${shop.cartCount === 1 ? '' : 's'}`}><Icon name="basket" />{shop.cartCount > 0 && <span className="badge" aria-hidden="true">{shop.cartCount}</span>}</Link>
           </>}
+          {STATIC_SITE && <Link className="icon-link" href={`/${locale}/cart`} aria-label={`Cart, ${demoCart} item${demoCart === 1 ? '' : 's'}`}><Icon name="basket" />{demoCart > 0 && <span className="badge" aria-hidden="true">{demoCart}</span>}</Link>}
           {!STATIC_SITE && <Link className="enquire-cta" href={enquire.href} aria-label={count ? `${plain(enquire.label)}, ${t.enquiry}: ${count}` : plain(enquire.label)}>
             <Txt>{enquire.label}</Txt>{count > 0 && <span className="badge" aria-hidden="true">{count}</span>}
           </Link>}

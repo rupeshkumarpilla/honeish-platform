@@ -59,6 +59,10 @@ _Updated 2026-12-03 (e-commerce)._ New monorepo in this folder. The previous pro
 - Rebuild/publish: API running → `cd apps/web && node scripts/build-pages.mjs` (writes `dist-pages/`, git-ignored) →
   push `dist-pages` as `gh-pages`. Static mode (`lib/site-mode.ts`): ordering, accounts, admin, enquiry and forms show a
   preview notice; set `NEXT_PUBLIC_CONTACT_EMAIL` at build time to add a mailto (not set: no address invented).
+- Demo cart (owner, 2026-12-05): on the preview, Add to cart, Save to wishlist, the header cart count and `/en/cart`
+  work from `localStorage` only (`lib/demo-cart.ts`, `components/shop/DemoCart.tsx`); labelled as a demo, stock not
+  shown, max 20 per line, checkout disabled, nothing is sent. Prices are the site's existing ones (awaiting owner
+  confirmation). The live server shop is unchanged.
 - Verified live: 24 page checks (1440/390) clean, 1294 internal links resolve, scroll story works, Lighthouse
   home 94 / collection 100 / story 97 performance, 100 accessibility, best practices and SEO.
 

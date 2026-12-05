@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Static GitHub Pages preview of the public site (owner request, 2026-12-05).
 // Builds the real Next.js site with the Pages sub-path, runs it locally, saves every public page as static HTML and
-// copies the built assets. Ordering, accounts, admin and forms are switched off in this build (lib/site-mode.ts).
+// copies the built assets. Ordering, accounts, admin and forms are switched off; the cart page is a browser-only demo cart (lib/demo-cart.ts) in this build (lib/site-mode.ts).
 // Needs the local API running (product data is read at build time).
 //   node scripts/build-pages.mjs [--base /honeish-platform] [--out ../../dist-pages]
 import { spawn, execFileSync } from 'node:child_process';
@@ -15,7 +15,7 @@ const BASE = arg('--base', '/honeish-platform');
 const OUT = resolve(ROOT, arg('--out', '../../dist-pages'));
 const PORT = 3100;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
-const SKIP = /\/(cart|checkout|account|enquiry|trace|admin)(\/|$)|[?#]/;
+const SKIP = /\/(checkout|account|enquiry|trace|admin)(\/|$)|[?#]/;
 const env = { ...process.env, PAGES_BASE_PATH: BASE, NEXT_TELEMETRY_DISABLED: '1' };
 
 console.log(`build → ${BASE}`);

@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
             {p.availability && <><dt><Txt>{c.availability}</Txt></dt><dd>{p.availability === 'in_stock' ? 'In stock' : 'Currently unavailable'}</dd></>}
           </dl>
           {p.shop && <AddToCart slug={p.slug} name={p.name} price={p.shop.price} stock={p.shop.stock} maxQty={p.shop.max_qty} locale={locale} />}
-          {p.shop && <WishlistButton slug={p.slug} locale={locale} />}
+          {p.shop && <WishlistButton slug={p.slug} name={p.name} price={p.shop.price} locale={locale} />}
           <AddToEnquiry slug={p.slug} name={p.name} locale={locale} t={{ add: m.common.addToEnquiry, added: m.common.inEnquiry, view: m.nav.enquiry }} />
           {!!p.public_batches && <p style={{ marginTop: '1rem' }}><Link href={`/${locale}/lab-reports?product=${p.slug}`}>{interpolate(c.batchesPublished, { n: p.public_batches })}</Link></p>}
         </div>

@@ -7,7 +7,7 @@ import { errText, inr, isShopError, newKey, shop, type Address, type Cart, type 
 import { useShop } from './ShopContext';
 import { EmptyState } from './EmptyState';
 import { STATIC_SITE } from '@/lib/site-mode';
-import { StaticNotice } from '@/components/site/StaticNotice';
+import { DemoAddToCart, DemoCartView } from './DemoCart';
 
 const EMPTY_TEXT = 'Explore the collection to find a flavour and format for you.';
 
@@ -41,7 +41,7 @@ function AddToCartLive({ slug, name, price, stock, maxQty, locale }: { slug: str
 }
 
 // ------------------------------------------------------------------ cart
-export function CartView({ locale }: { locale: string }) {
+function CartViewLive({ locale }: { locale: string }) {
   const { setCart: setCount, ready, enabled } = useShop();
   const [cart, setCart] = useState<Cart | null>(null); const [err, setErr] = useState(''); const [ship, setShip] = useState('standard');
   const [emptied, setEmptied] = useState(false); // the user just removed the last item
@@ -262,5 +262,9 @@ export function OrderView({ number, locale }: { number: string; locale: string }
 
 /** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
 export function AddToCart(props: Parameters<typeof AddToCartLive>[0]) {
-  return STATIC_SITE ? <StaticNotice kind="order" /> : <AddToCartLive {...props} />;
+  return STATIC_SITE ? <DemoAddToCart {...props} /> : <AddToCartLive {...props} />;
+}
+/** Static preview: the browser-only demo cart (lib/demo-cart). */
+export function CartView(props: { locale: string }) {
+  return STATIC_SITE ? <DemoCartView {...props} /> : <CartViewLive {...props} />;
 }

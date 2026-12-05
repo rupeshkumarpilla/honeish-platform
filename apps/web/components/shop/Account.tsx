@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { errText, inr, isShopError, shop, type Address, type CartLine, type Me, type OrderSummary } from '@/lib/shop';
 import { useShop } from './ShopContext';
 import { EmptyState } from './EmptyState';
+import { DemoWishlistButton } from './DemoCart';
 import { STATIC_SITE } from '@/lib/site-mode';
 
 const Alert = ({ msg, ok }: { msg: string; ok?: boolean }) => (msg ? <p className={`notice ${ok ? 'success' : 'error'}`} role={ok ? 'status' : 'alert'}>{msg}</p> : null);
@@ -179,6 +180,6 @@ function WishlistButtonLive({ slug, locale }: { slug: string; locale: string }) 
 }
 
 /** Static GitHub Pages preview: no server to send to (see lib/site-mode). */
-export function WishlistButton(props: Parameters<typeof WishlistButtonLive>[0]) {
-  return STATIC_SITE ? null : <WishlistButtonLive {...props} />;
+export function WishlistButton({ name, price, ...props }: Parameters<typeof WishlistButtonLive>[0] & { name: string; price: string }) {
+  return STATIC_SITE ? <DemoWishlistButton slug={props.slug} name={name} price={price} /> : <WishlistButtonLive {...props} />;
 }
